@@ -1,6 +1,7 @@
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Lenis from "lenis";
+import { enableHeroFrames } from "./heroFrames";
 
 gsap.registerPlugin(ScrollTrigger);
 ScrollTrigger.config({ ignoreMobileResize: true });
@@ -24,6 +25,9 @@ export function enableMotion(high: boolean) {
       },
     );
   }
+  // Created before the other triggers so its pin spacing is in place when
+  // they measure where their sections start.
+  const cleanHero = enableHeroFrames();
   const context = gsap.context(() => {
     const desktop = matchMedia("(min-width: 761px)");
     gsap.fromTo(
@@ -79,19 +83,6 @@ export function enableMotion(high: boolean) {
         .to(`[data-color-grade="${nextGrade}"]`, { autoAlpha: 1 }, 0);
       previousGrade = nextGrade ?? previousGrade;
     }
-    const heroExit = gsap.timeline({
-      defaults: { ease: "none" },
-      scrollTrigger: {
-        trigger: ".hero-track",
-        start: "top top",
-        end: "bottom 24%",
-        scrub: 0.25,
-        invalidateOnRefresh: true,
-      },
-    });
-    heroExit
-      .to(".hero-scene", { scale: 1.055, yPercent: 8 }, 0)
-      .to(".hero-shade", { "--scroll-shade": 0.7 }, 0);
 
     if (high && desktop.matches) {
       gsap.utils.toArray<HTMLElement>(".photo-chapter").forEach((chapter) => {
@@ -256,30 +247,10 @@ export function enableMotion(high: boolean) {
       },
     });
   });
-  const host = document.querySelector<HTMLElement>(".hero");
   const nav = document.querySelector<HTMLElement>(".nav-shell");
   const pointerEffects = matchMedia(
     "(hover: hover) and (pointer: fine)",
   ).matches;
-  const letters = host?.querySelectorAll<HTMLElement>("[data-letter]");
-  let frame = 0;
-
-  function follow(event: PointerEvent) {
-    if (event.pointerType !== "mouse" || !letters || document.hidden) return;
-    cancelAnimationFrame(frame);
-    frame = requestAnimationFrame(() => {
-      const x = (event.clientX / innerWidth - 0.5) * 2;
-      const y = (event.clientY / innerHeight - 0.5) * 2;
-      letters.forEach((letter, index) => {
-        const shift = Math.sin(index * 0.28 + x * 1.2);
-        letter.style.transform = `translate3d(${x * shift * 5}px,${y * shift * 8}px,0) rotate(${shift * x * 2}deg)`;
-      });
-    });
-  }
-  function unfollow() {
-    cancelAnimationFrame(frame);
-    letters?.forEach((letter) => letter.style.removeProperty("transform"));
-  }
   function reflect(event: PointerEvent) {
     if (!nav || event.pointerType !== "mouse") return;
     const bounds = nav.getBoundingClientRect();
@@ -355,17 +326,14 @@ export function enableMotion(high: boolean) {
       link.addEventListener("pointermove", drawMagnet);
       link.addEventListener("pointerleave", releaseMagnet);
     });
-    host?.addEventListener("pointermove", follow);
-    host?.addEventListener("pointerleave", unfollow);
     document.addEventListener("pointerover", ripple);
   }
   return () => {
     context.revert();
+    cleanHero();
     nav?.removeEventListener("pointermove", reflect);
     nav?.style.removeProperty("--glass-x");
     media.revert();
-    host?.removeEventListener("pointermove", follow);
-    host?.removeEventListener("pointerleave", unfollow);
     document.removeEventListener("pointerover", ripple);
     magnetic.forEach((link) => {
       link.removeEventListener("pointermove", drawMagnet);
@@ -373,6 +341,5 @@ export function enableMotion(high: boolean) {
     });
     gsap.killTweensOf(magnetic);
     gsap.set(magnetic, { clearProps: "transform" });
-    unfollow();
   };
 }

@@ -46,6 +46,56 @@
     </script>
   </head>
   <body>
+    <!--
+      The hero is plain HTML so it paints before JavaScript runs. React never
+      replaces it: src/App.tsx renders the rest of the page into the slots.
+    -->
+    <div class="site" id="site">
+      <div class="slot" id="site-top"></div>
+      <main id="main">
+        <section id="home" class="hero-track">
+          <div class="hero hero--flashlight" id="hero">
+            <div class="hero-photo-layer">
+              <div class="hero-scene">
+                <img
+                  class="flashlight-photo"
+                  src="/images/hero.webp"
+                  srcset="/images/hero-small.webp 768w, /images/hero.webp 1536w"
+                  sizes="100vw"
+                  alt="A bride and groom sharing a quiet moment in a stone mandapam"
+                  fetchpriority="high"
+                  width="1536"
+                  height="1024"
+                />
+              </div>
+            </div>
+            <div class="slot" id="hero-card-slot"></div>
+            <div class="hero-shade"></div>
+            <div class="wrap hero-inner">
+              <h1><span>Your wedding,</span> <em>the way it felt.</em></h1>
+              <p class="hero-description">
+                Tamil wedding photographs and films from Kaviarasu, made to
+                bring the day back the moment you open them.
+              </p>
+              <div class="hero-actions">
+                <a
+                  class="button button-gold"
+                  href="https://wa.me/919566475518?text=Hello%20Kaviarasu%2C%20I%E2%80%99d%20like%20to%20check%20if%20you%E2%80%99re%20available%20for%20our%20wedding.%20Date%3A%20___%20Place%3A%20___"
+                  target="_blank"
+                  rel="noreferrer"
+                  >Check my date on WhatsApp</a
+                >
+                <a class="button button-outline" href="#portfolio"
+                  >See the work</a
+                >
+              </div>
+              <div class="slot" id="hero-controls-slot"></div>
+            </div>
+            <div class="slot" id="hero-foot-slot"></div>
+          </div>
+        </section>
+      </main>
+    </div>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

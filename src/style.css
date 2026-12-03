@@ -121,6 +121,10 @@ section[id] {
 .site {
   overflow: clip;
 }
+/* Mount points for React around the static hero (see index.html). */
+.slot {
+  display: contents;
+}
 .skip {
   position: fixed;
   z-index: 90;
@@ -359,17 +363,6 @@ section[id] {
   color: #efd5a9;
   font-weight: 400;
   margin-top: 0.13em;
-}
-.hero-word {
-  display: inline-block;
-  white-space: pre;
-}
-.hero-word + .hero-word {
-  margin-left: 0.04em;
-}
-[data-letter] {
-  display: inline-block;
-  transition: transform 0.26s ease-out;
 }
 .hero-description {
   margin-top: 33px;
@@ -1294,29 +1287,6 @@ html:has([data-quality="low"]) {
   content: "";
 }
 
-.hero-inner > .eyebrow,
-.hero-inner > h1,
-.hero-inner > .hero-description,
-.hero-inner > .hero-actions {
-  animation: hero-rise 0.78s cubic-bezier(0.2, 0.7, 0.2, 1) both;
-}
-.hero-inner > h1 {
-  animation-delay: 50ms;
-}
-.hero-inner > .hero-description {
-  animation-delay: 115ms;
-}
-.hero-inner > .hero-actions {
-  animation-delay: 160ms;
-}
-@keyframes hero-rise {
-  from {
-    transform: translateY(14px);
-  }
-  to {
-    transform: translateY(0);
-  }
-}
 
 .about-photo {
   position: relative;
@@ -1492,6 +1462,30 @@ html:has([data-quality="low"]) {
 .hero-scene {
   isolation: isolate;
   z-index: -4;
+}
+/* Scroll-scrubbed camera move, drawn over the photograph once frames load
+   (src/animations/heroFrames.ts). */
+.hero-frames {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.hero-frames.is-ready {
+  opacity: 1;
+}
+/* While the camera move runs, the hero stays on screen for 120vh of scroll. */
+/* A spacer, not padding: sticky stays inside its parent's content box. */
+.hero-track.is-scrubbing::after {
+  content: "";
+  display: block;
+  height: 120vh;
+}
+.hero-track.is-scrubbing .hero {
+  position: sticky;
+  top: 0;
 }
 
 .hero-shade::after {
@@ -2042,10 +2036,21 @@ html:has([data-quality="low"]) {
   .hero--flashlight .hero-shade {
     background: linear-gradient(
       180deg,
-      #050605ed 0%,
-      #050605b9 53%,
-      #05060566 100%
+      #050605e0 0%,
+      #0506058c 48%,
+      #05060514 72%,
+      #05060599 100%
     );
+  }
+  /* The visiting card sat on top of the couple on phones; contact details
+     are one tap away in the header and the floating WhatsApp button. */
+  .hero-card-layer,
+  .flashlight-toggle {
+    display: none;
+  }
+  /* Keep the couple, not the empty corridor, in a portrait crop. */
+  .flashlight-photo {
+    object-position: 66% 50%;
   }
   .hero--flashlight h1 {
     font-size: clamp(3rem, 10vw, 5.5rem);
@@ -2633,7 +2638,21 @@ html:has([data-quality="low"]) {
 .pathirikai-paper [lang="ta"] {
   font-family: var(--font-tamil);
   color: inherit;
-  font-size: 1.06rem;
+  /* Tamil vowel signs sit above and below the line, and tracking or
+     uppercasing inherited from Latin labels breaks the letter shapes. */
+  line-height: 1.45;
+  letter-spacing: 0;
+  text-transform: none;
+}
+/* The Tamil name is the chapter's display line, not a small label. */
+.chapter-tamil {
+  display: block;
+  font-size: clamp(1.75rem, 3.4vw, 2.9rem);
+  font-weight: 500;
+}
+.pathirikai-paper [lang="ta"] {
+  font-size: 1.4rem;
+  font-weight: 500;
 }
 
 .chapter-copy h2,

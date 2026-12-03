@@ -27,8 +27,7 @@ export const navigation = [
 ] as const;
 
 export const hero = {
-  firstLine: "Capturing Moments.",
-  secondLine: "Preserving Emotions.",
+  // The hero headline and copy live in index.html so they paint before JS.
   image: "/images/hero.webp",
   smallImage: "/images/hero-small.webp",
   alt: "A bride and groom sharing a quiet moment in a stone mandapam",
@@ -188,6 +187,9 @@ export const processSteps = [
 ] as const;
 
 export const album: { name: string; quote: string; image: string }[] = [];
+
+export const dateCheckMessage =
+  "Hello Kaviarasu, I’d like to check if you’re available for our wedding. Date: ___ Place: ___";
 
 export function whatsapp(
   text = "Hello Kaviarasu, I’d like to enquire about a photography booking.",

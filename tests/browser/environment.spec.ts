@@ -12,7 +12,7 @@ test("serves a usable portfolio with accessible markup and photography", async (
   await expect(
     page.getByRole("heading", {
       level: 1,
-      name: "Capturing Moments. Preserving Emotions.",
+      name: "Your wedding, the way it felt.",
     }),
   ).toBeVisible();
   await expect(page.locator(".flashlight-photo")).toHaveJSProperty(
@@ -32,7 +32,7 @@ test("serves a usable portfolio with accessible markup and photography", async (
       .click();
     await expect(page.getByRole("button", { name: "Open menu" })).toBeVisible();
   } else {
-    await page.getByRole("link", { name: "Explore Portfolio" }).click();
+    await page.getByRole("link", { name: "See the work" }).click();
   }
   await expect(page).toHaveURL(/#portfolio$/);
   expect(
@@ -143,17 +143,29 @@ test("the hero camera follows scroll in both directions and respects reduced mot
     Object.defineProperty(navigator, "hardwareConcurrency", { get: () => 8 }),
   );
   await page.goto("/");
-  const scene = page.locator(".hero-scene");
   await expect(page.locator("#home + #portfolio")).toHaveCount(1);
-  const scale = () =>
-    scene.evaluate((element) => {
-      const transform = getComputedStyle(element).transform;
-      return transform === "none" ? 1 : new DOMMatrixReadOnly(transform).a;
-    });
+  // The camera move is a scroll-scrubbed frame sequence on a canvas.
+  const frames = page.locator(".hero-frames");
+  await expect(frames).toHaveCount(1);
+  // Frames wait for the first scroll so they never compete with first paint.
+  expect(
+    await page.evaluate(
+      () =>
+        performance
+          .getEntriesByType("resource")
+          .filter((entry) => entry.name.includes("/hero-frames/")).length,
+    ),
+  ).toBe(0);
+  const frame = () => frames.evaluate((el) => Number(el.dataset.frame));
   await page.evaluate(() =>
     window.scrollTo({ top: innerHeight * 0.55, behavior: "instant" }),
   );
-  await expect.poll(scale).toBeGreaterThan(1.015);
+  await expect(frames).toHaveClass(/is-ready/);
+  await expect.poll(frame).toBeGreaterThan(20);
+  await expect(page.locator(".hero")).toBeInViewport({ ratio: 0.9 });
+  await page.evaluate(() =>
+    window.scrollTo({ top: innerHeight, behavior: "instant" }),
+  );
   await expect
     .poll(() =>
       page
@@ -164,13 +176,12 @@ test("the hero camera follows scroll in both directions and respects reduced mot
     )
     .toBeGreaterThan(0.17);
   await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
-  await expect.poll(scale).toBeLessThan(1.005);
+  await expect.poll(frame).toBeLessThan(3);
   await page.emulateMedia({ reducedMotion: "reduce" });
   await expect(page.locator(".site")).toHaveAttribute("data-quality", "low");
-  await page.evaluate(() =>
-    window.scrollTo({ top: innerHeight * 0.55, behavior: "instant" }),
-  );
-  await expect.poll(scale).toBe(1);
+  // Reduced motion keeps the still photograph and no scroll pin.
+  await expect(frames).toHaveCount(0);
+  await expect(page.locator(".flashlight-photo")).toBeVisible();
 });
 
 test("the story flows from the mandapam through films to booking", async ({
@@ -182,7 +193,6 @@ test("the story flows from the mandapam through films to booking", async ({
   );
   await page.goto("/");
   await expect(page.locator("#home + #portfolio + #films")).toHaveCount(1);
-  await expect(page.locator(".hero")).not.toHaveCSS("position", "sticky");
   await expect(page.locator(".story-pillar")).toHaveCount(0);
   const curtainProgress = () =>
     page
@@ -211,14 +221,15 @@ test("the wedding photo is visible before the flashlight reveals the visiting ca
   await page.goto("/");
   const surface = page.locator(".hero-card-layer");
   const card = page.locator(".visiting-card");
-  await expect(card).toBeVisible();
   const photo = page.locator(".hero-photo-layer");
   await expect(photo).toHaveCSS("mask-image", "none");
   await expect(photo).toHaveCSS("opacity", "1");
   if (isMobile) {
-    await expect(surface).toHaveCSS("mask-image", "none");
+    // On phones the card covered the couple, so the photo stands alone.
+    await expect(card).toBeHidden();
     return;
   }
+  await expect(card).toBeAttached();
 
   await expect(surface).toHaveCSS("opacity", "0");
   await page.mouse.move(235, 240);
