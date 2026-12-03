@@ -1,3 +1,4 @@
+import { WeddingBackdrop } from "../components/WeddingBackdrop";
 import { useState } from "react";
 import { BookOpen, Plus } from "lucide-react";
 import { photographs } from "../content";
@@ -65,7 +66,9 @@ export function FeaturedStory() {
       className="featured-story"
       id="featured-story"
       aria-labelledby="story-title"
+      data-wedding-backdrop
     >
+      <WeddingBackdrop base="reception" reveal="courtyard" />
       <div className="wrap story-layout">
         <div className="story-copy">
           <p className="eyebrow">
@@ -116,7 +119,13 @@ export function FeaturedStory() {
 
 export function BookingFaq() {
   return (
-    <section className="booking-faq" id="faq" aria-labelledby="faq-title">
+    <section
+      className="booking-faq"
+      id="faq"
+      aria-labelledby="faq-title"
+      data-wedding-backdrop
+    >
+      <WeddingBackdrop base="silk" reveal="courtyard" />
       <div className="wrap faq-layout">
         <div>
           <p className="eyebrow">Booking questions</p>

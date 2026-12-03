@@ -3100,3 +3100,108 @@ html:has([data-quality="low"]) {
     display: none;
   }
 }
+
+[data-wedding-backdrop] {
+  position: relative;
+  isolation: isolate;
+}
+
+.wedding-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  pointer-events: none;
+  --backdrop-rest: 0.09;
+  --backdrop-revealed: 0.32;
+}
+
+.wedding-backdrop-base {
+  opacity: var(--backdrop-rest);
+}
+.wedding-backdrop-reveal {
+  opacity: var(--backdrop-revealed);
+}
+:is(
+    .film,
+    .featured-story,
+    .footer,
+    .wedding-edit,
+    .wedding-coverage,
+    .contact-sheet,
+    .photo-chapter[data-day-grade="night"]
+  )
+  > .wedding-backdrop {
+  --backdrop-rest: 0.14;
+  --backdrop-revealed: 0.4;
+}
+
+@media (prefers-reduced-motion: reduce), (hover: none), (pointer: coarse) {
+  .wedding-backdrop-reveal {
+    display: none;
+  }
+}
+[data-quality="low"] .wedding-backdrop-reveal {
+  display: none;
+}
+
+.footer {
+  background: #281612;
+  color: #fff1dc;
+  padding-top: clamp(2.5rem, 7vw, 6rem);
+}
+
+.footer-invitation {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(8rem, 18rem);
+  align-items: center;
+  gap: clamp(1.5rem, 6vw, 5rem);
+  padding-bottom: clamp(2rem, 6vw, 4rem);
+  border-color: #8d715a;
+}
+
+.footer-invitation h2 {
+  font: 400 clamp(3.25rem, 8vw, 8rem)/0.93 var(--serif);
+}
+
+.footer-invitation h2 em {
+  color: #f0c892;
+}
+.footer-invitation p {
+  margin-block: 1rem 1.5rem;
+}
+.footer-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+.footer-invitation img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  object-position: center 64%;
+  border: 1px solid #ba8c67;
+  border-radius: 50% 50% 0.25rem 0.25rem / 42% 42% 0.25rem 0.25rem;
+}
+.footer-main nav {
+  align-items: start;
+}
+.footer-main nav a,
+.footer-contact a {
+  padding-block: 0.3rem;
+}
+.footer-end {
+  border-color: #8d715a;
+}
+
+@media (max-width: 560px) {
+  .footer-invitation {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .footer-invitation img {
+    width: min(100%, 14rem);
+  }
+}

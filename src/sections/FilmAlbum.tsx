@@ -1,3 +1,4 @@
+import { WeddingBackdrop } from "../components/WeddingBackdrop";
 import { useEffect, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight, Clapperboard, Play, X } from "lucide-react";
 import { album, film } from "../content";
@@ -10,7 +11,8 @@ export function FilmShowcase() {
     if (open) dialog.current?.showModal();
   }, [open]);
   return (
-    <section id="films" className="film">
+    <section id="films" className="film" data-wedding-backdrop>
+      <WeddingBackdrop base="mandapam" reveal="reception" />
       <span
         className="day-grade-band"
         data-grade-transition="golden-hour"
@@ -150,7 +152,12 @@ export function Album({ motion }: { motion: boolean }) {
   const oldSpread = album[previous];
   if (!spread || !oldSpread) return null;
   return (
-    <section className="testimonials" aria-labelledby="album-title">
+    <section
+      className="testimonials"
+      aria-labelledby="album-title"
+      data-wedding-backdrop
+    >
+      <WeddingBackdrop base="silk" reveal="reception" />
       <div className="wrap album-grid">
         <div data-reveal>
           <p className="eyebrow">Studio album</p>

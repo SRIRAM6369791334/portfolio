@@ -1,3 +1,4 @@
+import { WeddingBackdrop } from "../components/WeddingBackdrop";
 import { useEffect, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { CalendarDays, Mail, MessageCircle, Phone } from "lucide-react";
@@ -109,7 +110,8 @@ export function Contact({
   }
 
   return (
-    <section id="contact" className="contact">
+    <section id="contact" className="contact" data-wedding-backdrop>
+      <WeddingBackdrop base="reception" reveal="silk" />
       <span
         className="day-grade-band"
         data-grade-transition="night"

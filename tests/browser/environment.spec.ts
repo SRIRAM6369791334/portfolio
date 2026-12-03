@@ -341,3 +341,32 @@ test("opens the wedding edit and routes coverage enquiries to the booking form",
     .click();
   await expect(page.getByRole("combobox")).toHaveValue("Wedding Photography");
 });
+
+test("reveals wedding backdrop with a fluid pointer trail and keeps the footer usable", async ({
+  page,
+  isMobile,
+}) => {
+  if (!isMobile) await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/#services");
+  await expect(page.locator("#home .wedding-backdrop")).toHaveCount(0);
+  const services = page.locator("#services");
+  const heading = services.getByRole("heading", { name: "Made for your day." });
+  await heading.scrollIntoViewIfNeeded();
+  const image = services.locator(".wedding-backdrop-reveal");
+  await expect(image).toHaveAttribute("href", "/images/backdrop-mandapam.webp");
+  const mask = services.locator("mask path");
+  if (isMobile) {
+    await expect(image).toHaveCSS("display", "none");
+  } else {
+    await heading.hover();
+    await expect(mask).toHaveAttribute("d", /^M/);
+    await page.mouse.move(3, 3);
+    await expect(mask).toHaveAttribute("d", "");
+  }
+  const footer = page.getByRole("contentinfo");
+  await expect(
+    footer.getByRole("link", { name: "Chat on WhatsApp" }),
+  ).toHaveAttribute("href", /^https:\/\/wa\.me\//);
+  await footer.getByRole("link", { name: "Wedding Edit" }).click();
+  await expect(page).toHaveURL(/#wedding-edit$/);
+});

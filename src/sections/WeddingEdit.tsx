@@ -1,3 +1,4 @@
+import { WeddingBackdrop } from "../components/WeddingBackdrop";
 import { Maximize2 } from "lucide-react";
 
 import { weddingEdit } from "../content";
@@ -12,7 +13,9 @@ export function WeddingEdit({
       id="wedding-edit"
       className="wedding-edit"
       aria-labelledby="wedding-edit-title"
+      data-wedding-backdrop
     >
+      <WeddingBackdrop base="mandapam" reveal="silk" />
       <div className="wedding-edit-heading">
         <h2 id="wedding-edit-title">
           The wedding <em>edit.</em>
@@ -48,7 +51,12 @@ export function WeddingEdit({
 
 export function WeddingCoverage() {
   return (
-    <section className="wedding-coverage" aria-labelledby="coverage-title">
+    <section
+      className="wedding-coverage"
+      aria-labelledby="coverage-title"
+      data-wedding-backdrop
+    >
+      <WeddingBackdrop base="reception" reveal="mandapam" />
       <div className="wrap wedding-coverage-layout">
         <img
           src="/images/wedding-reception.webp"

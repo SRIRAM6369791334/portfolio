@@ -1,3 +1,4 @@
+import { WeddingBackdrop } from "./components/WeddingBackdrop";
 import { useEffect, useRef, useState } from "react";
 import {
   Aperture,
@@ -15,6 +16,7 @@ import {
   profile,
   services,
   studio,
+  whatsapp,
 } from "./content";
 import { Contact } from "./sections/Contact";
 import { KolamRail } from "./components/KolamRail";
@@ -374,7 +376,8 @@ export default function App() {
         <Gallery />
         <FilmShowcase />
         <Album motion={quality !== "low"} />
-        <section id="about" className="about">
+        <section id="about" className="about" data-wedding-backdrop>
+          <WeddingBackdrop base="mandapam" reveal="courtyard" />
           <div className="wrap about-grid">
             <figure className="about-photo" data-reveal>
               <AsciiPortrait
@@ -405,7 +408,8 @@ export default function App() {
         </section>
         <FeaturedStory />
         <WeddingCoverage />
-        <section id="services" className="services">
+        <section id="services" className="services" data-wedding-backdrop>
+          <WeddingBackdrop base="silk" reveal="mandapam" />
           <div className="wrap">
             <div className="section-heading" data-reveal>
               <div>
@@ -451,7 +455,8 @@ export default function App() {
             </div>
           </div>
         </section>
-        <section className="process">
+        <section className="process" data-wedding-backdrop>
+          <WeddingBackdrop base="courtyard" reveal="silk" />
           <div className="wrap">
             <div className="section-heading" data-reveal>
               <div>
@@ -477,15 +482,32 @@ export default function App() {
         <BookingFaq />
         <Contact selection={enquiry} animateInvitation={quality !== "low"} />
       </main>
-      <footer className="footer">
+      <footer className="footer" data-wedding-backdrop>
+        <WeddingBackdrop base="reception" reveal="mandapam" />
         <div className="wrap">
           <div className="footer-invitation">
-            <h2>
-              Have a day <em>in mind?</em>
-            </h2>
-            <a className="button button-outline" href="#contact">
-              Book Your Date
-            </a>
+            <div>
+              <h2>
+                Let’s keep <em>the day.</em>
+              </h2>
+              <p>Tell us when and where you’re celebrating.</p>
+              <div className="footer-actions">
+                <a className="button button-gold" href="#contact">
+                  Book Your Date
+                </a>
+                <a className="button button-outline" href={whatsapp()}>
+                  Chat on WhatsApp
+                </a>
+              </div>
+            </div>
+            <img
+              src="/images/wedding-mandapam.webp"
+              width="500"
+              height="1000"
+              alt=""
+              loading="lazy"
+              decoding="async"
+            />
           </div>
           <div className="footer-main">
             <div>
@@ -501,6 +523,7 @@ export default function App() {
                   {label}
                 </a>
               ))}
+              <a href="#wedding-edit">Wedding Edit</a>
               <a href="#faq">Booking FAQ</a>
             </nav>
             <div className="footer-contact">

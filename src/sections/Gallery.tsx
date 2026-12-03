@@ -1,3 +1,4 @@
+import { WeddingBackdrop } from "../components/WeddingBackdrop";
 import { useEffect, useRef, useState } from "react";
 import { Images, Maximize2 } from "lucide-react";
 import {
@@ -102,7 +103,8 @@ export function Gallery() {
         data-grade-transition="muhurtham"
         aria-hidden="true"
       />
-      <div className="portfolio-paper">
+      <div className="portfolio-paper" data-wedding-backdrop>
+        <WeddingBackdrop base="courtyard" reveal="mandapam" />
         <div className="wrap">
           <div className="section-heading" data-reveal>
             <div>

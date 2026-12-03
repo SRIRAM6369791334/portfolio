@@ -1,3 +1,4 @@
+import { WeddingBackdrop } from "../components/WeddingBackdrop";
 import { useEffect, useRef } from "react";
 import { Maximize2 } from "lucide-react";
 import chapters from "../../content/chapters.json";
@@ -27,7 +28,12 @@ export function PhotoChapters({ open }: { open: OpenPhoto }) {
             data-day-grade={chapter.grade}
             key={chapter.id}
             aria-labelledby={`title-${chapter.id}`}
+            data-wedding-backdrop
           >
+            <WeddingBackdrop
+              base={chapter.id === "night" ? "reception" : "courtyard"}
+              reveal={chapter.id === "muhurtham" ? "silk" : "mandapam"}
+            />
             <div className="chapter-copy" data-reveal>
               <span lang="ta" className="chapter-tamil">
                 {chapter.tamil}
@@ -72,7 +78,12 @@ export function ContactSheet({ open }: { open: OpenPhoto }) {
   };
 
   return (
-    <section className="contact-sheet" aria-labelledby="sheet-title">
+    <section
+      className="contact-sheet"
+      aria-labelledby="sheet-title"
+      data-wedding-backdrop
+    >
+      <WeddingBackdrop base="silk" reveal="reception" />
       <div className="sheet-heading">
         <div>
           <p className="eyebrow">Selected photographs</p>
