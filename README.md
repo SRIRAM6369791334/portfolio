@@ -35,3 +35,18 @@ To connect a form service, set `VITE_ENQUIRY_ENDPOINT` to an approved HTTP endpo
 Scroll and cursor effects are in `src/animations`. Desktop 3D motion loads separately and falls back on constrained devices. The footer provides a reduced-motion control, and the site respects the operating-system preference.
 
 The Wrangler configs target local Pages and Workers static-asset previews using `npm run preview:pages` and `npm run preview:worker`. Build first. To generate the canonical URL, absolute sharing image and sitemap for an approved release, set `SITE_ORIGIN` to the actual public origin at build time. With the default private build, robots.txt requests exclusion from indexing.
+
+### Render Static Site
+
+In Render, choose **New → Blueprint** and select this repository to use `render.yaml`. The Blueprint creates a Static Site from `main` with automatic deploys disabled. To configure it manually, choose **New → Static Site** and use these settings.
+
+| Setting           | Value                                   |
+| ----------------- | --------------------------------------- |
+| Branch            | `main`                                  |
+| Root Directory    | Repository root                         |
+| Build Command     | `npm ci --include=dev && npm run build` |
+| Publish Directory | `dist`                                  |
+| Node.js           | 24, selected by `.nvmrc`                |
+| Auto-Deploy       | Off for manual releases                 |
+
+Once Render assigns the live URL, set `SITE_ORIGIN` to that HTTPS origin or your custom domain and rebuild to generate the canonical URL, sharing metadata and sitemap. Render serves the built files as a static site. Leave `VITE_ENQUIRY_ENDPOINT` unset to retain the WhatsApp and email draft flow, or set it to an independently hosted endpoint you control.
