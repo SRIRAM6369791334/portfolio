@@ -17,7 +17,7 @@ export function WeddingEdit({
     >
       <WeddingBackdrop base="mandapam" reveal="silk" />
       <div className="wedding-edit-heading">
-        <h2 id="wedding-edit-title">
+        <h2 data-text-reveal id="wedding-edit-title">
           The wedding <em>edit.</em>
         </h2>
         <p>Illustrative wedding imagery</p>
@@ -67,7 +67,7 @@ export function WeddingCoverage() {
           decoding="async"
         />
         <div>
-          <h2 id="coverage-title">
+          <h2 data-text-reveal id="coverage-title">
             From the first ritual <em>to the last dance.</em>
           </h2>
           <p>

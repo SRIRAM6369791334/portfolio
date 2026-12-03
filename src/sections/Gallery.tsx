@@ -112,7 +112,7 @@ export function Gallery() {
               <p className="eyebrow">
                 <Images size={14} /> Selected frames
               </p>
-              <h2>
+              <h2 data-text-reveal>
                 Stories in <em>still.</em>
               </h2>
             </div>

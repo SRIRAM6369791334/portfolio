@@ -109,7 +109,7 @@ export function Contact({
           <p className="eyebrow">
             <CalendarDays size={14} /> Booking enquiries
           </p>
-          <h2>
+          <h2 data-text-reveal>
             Let’s tell
             <br />
             <em>your story.</em>

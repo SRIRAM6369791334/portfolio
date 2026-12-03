@@ -75,7 +75,7 @@ export function FeaturedStory() {
           <p className="eyebrow">
             <BookOpen size={14} /> Featured story · Studio sample
           </p>
-          <h2 id="story-title">
+          <h2 data-text-reveal id="story-title">
             A wedding day <em>in three frames.</em>
           </h2>
           <div
@@ -165,7 +165,7 @@ export function BookingFaq() {
       <div className="wrap faq-layout">
         <div>
           <p className="eyebrow">Booking questions</p>
-          <h2 id="faq-title">
+          <h2 data-text-reveal id="faq-title">
             Before <em>we meet.</em>
           </h2>
           <a className="text-link" href="#contact">

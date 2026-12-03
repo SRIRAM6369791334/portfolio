@@ -24,11 +24,13 @@ export function FilmShowcase() {
             <p className="eyebrow">
               <Clapperboard size={15} /> Wedding films
             </p>
-            <h2>
+            <h2 data-text-reveal>
               Stories in <em>motion.</em>
             </h2>
           </div>
-          <p>The same care for the quiet moments, now in motion.</p>
+          <p data-text-reveal>
+            The same care for the quiet moments, now in motion.
+          </p>
         </div>
         {film.source || film.embed ? (
           <button
@@ -161,7 +163,7 @@ export function Album({ motion }: { motion: boolean }) {
       <div className="wrap album-grid">
         <div data-reveal>
           <p className="eyebrow">Studio album</p>
-          <h2 id="album-title">
+          <h2 data-text-reveal id="album-title">
             Words to <em>keep.</em>
           </h2>
           <p>Sample testimonials shown as an album preview.</p>

@@ -185,6 +185,25 @@ export function enableMotion(high: boolean) {
       },
     );
 
+    for (const text of document.querySelectorAll<HTMLElement>(
+      "[data-text-reveal]",
+    )) {
+      gsap.fromTo(
+        text,
+        { y: 12, opacity: 0.45, clipPath: "inset(0 -0.25em 85% -0.25em)" },
+        {
+          y: 0,
+          opacity: 1,
+          clipPath: "inset(-0.25em)",
+          clearProps: "transform,opacity,clipPath",
+          immediateRender: false,
+          duration: text.tagName === "H2" ? 0.64 : 0.46,
+          ease: "power2.out",
+          scrollTrigger: { trigger: text, start: "top 96%", once: true },
+        },
+      );
+    }
+
     gsap.utils.toArray<HTMLElement>("[data-reveal]").forEach((element) => {
       gsap.from(element, {
         y: 22,

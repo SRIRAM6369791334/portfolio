@@ -392,11 +392,11 @@ export default function App() {
               <p className="eyebrow">
                 <Aperture size={14} /> Behind the lens
               </p>
-              <h2>
+              <h2 data-text-reveal>
                 A feeling
                 <br /> <em>worth keeping.</em>
               </h2>
-              <p>{profile.intro}</p>
+              <p data-text-reveal>{profile.intro}</p>
               <p>{profile.philosophy}</p>
               <div className="signature" aria-label="Kaviarasu">
                 Kaviarasu
@@ -426,7 +426,7 @@ export default function App() {
                 <p className="eyebrow">
                   <Camera size={14} /> What I do
                 </p>
-                <h2>
+                <h2 data-text-reveal>
                   Made for <em>your day.</em>
                 </h2>
               </div>
@@ -485,7 +485,7 @@ export default function App() {
             <div className="section-heading" data-reveal>
               <div>
                 <p className="eyebrow">The process</p>
-                <h2>
+                <h2 data-text-reveal>
                   From hello <em>to keepsake.</em>
                 </h2>
               </div>
@@ -511,10 +511,10 @@ export default function App() {
         <div className="wrap">
           <div className="footer-invitation">
             <div>
-              <h2>
+              <h2 data-text-reveal>
                 Let’s keep <em>the day.</em>
               </h2>
-              <p>Tell us when and where you’re celebrating.</p>
+              <p data-text-reveal>Tell us when and where you’re celebrating.</p>
               <div className="footer-actions">
                 <a className="button button-gold" href="#contact">
                   Book Your Date

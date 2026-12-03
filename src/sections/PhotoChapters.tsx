@@ -38,8 +38,10 @@ export function PhotoChapters({ open }: { open: OpenPhoto }) {
               <span lang="ta" className="chapter-tamil">
                 {chapter.tamil}
               </span>
-              <h2 id={`title-${chapter.id}`}>{chapter.title}</h2>
-              <p>{chapter.description}</p>
+              <h2 data-text-reveal id={`title-${chapter.id}`}>
+                {chapter.title}
+              </h2>
+              <p data-text-reveal>{chapter.description}</p>
             </div>
             <button
               type="button"
@@ -113,7 +115,9 @@ export function ContactSheet({ open }: { open: OpenPhoto }) {
       <div className="sheet-heading">
         <div>
           <p className="eyebrow">Selected photographs</p>
-          <h2 id="sheet-title">The contact sheet</h2>
+          <h2 data-text-reveal id="sheet-title">
+            The contact sheet
+          </h2>
         </div>
         <a className="text-link" href="#films">
           Skip the contact sheet
