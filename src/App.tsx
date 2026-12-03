@@ -80,7 +80,7 @@ export default function App() {
   const [active, setActive] = useState("home");
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  const [backgroundOpen, setBackgroundOpen] = useState(false);
+  const [cardOpen, setCardOpen] = useState(false);
   const [enquiry, setEnquiry] = useState({ type: "", count: 0 });
   const progress = useRef<HTMLDivElement>(null);
   const menuButton = useRef<HTMLButtonElement>(null);
@@ -216,12 +216,12 @@ export default function App() {
         <section id="home" className="hero-track">
           <div
             className="hero hero--flashlight"
-            data-background-open={backgroundOpen}
+            data-card-open={cardOpen}
             onPointerMove={(event) => {
               if (
                 event.pointerType !== "mouse" ||
                 quality === "low" ||
-                backgroundOpen
+                cardOpen
               )
                 return;
               const stage = event.currentTarget;
@@ -240,26 +240,23 @@ export default function App() {
               delete event.currentTarget.dataset.lightOn
             }
           >
-            <div
-              className="flashlight-surface"
-              id="hero-background"
-              aria-hidden="true"
-            >
+            <div className="hero-photo-layer">
               <div className="hero-scene">
                 <img
                   className="flashlight-photo"
                   src={hero.image}
                   srcSet={`${hero.smallImage} 768w, ${hero.image} 1536w`}
                   sizes="100vw"
-                  alt=""
+                  alt={hero.alt}
+                  fetchPriority="high"
                   width="1536"
                   height="1024"
                   decoding="async"
                 />
               </div>
-              <div className="hero-foreground" />
+              <div className="hero-foreground" aria-hidden="true" />
             </div>
-            <div className="hero-card-layer">
+            <div className="hero-card-layer" id="studio-card">
               <div
                 className="visiting-card"
                 aria-label="Kaviarasu Photography visiting card"
@@ -278,8 +275,7 @@ export default function App() {
                   src={hero.smallImage}
                   srcSet={`${hero.smallImage} 768w, ${hero.image} 1536w`}
                   sizes="(max-width: 760px) 42vw, 23vw"
-                  alt={hero.alt}
-                  fetchPriority="high"
+                  alt=""
                   width="1536"
                   height="1024"
                   draggable={false}
@@ -313,12 +309,12 @@ export default function App() {
               <button
                 className="flashlight-toggle"
                 type="button"
-                aria-controls="hero-background"
-                aria-pressed={backgroundOpen}
-                onClick={() => setBackgroundOpen((visible) => !visible)}
+                aria-controls="studio-card"
+                aria-pressed={cardOpen}
+                onClick={() => setCardOpen((visible) => !visible)}
               >
                 <Flashlight size={16} aria-hidden="true" />
-                {backgroundOpen ? "Hide background" : "Reveal background"}
+                {cardOpen ? "Hide visiting card" : "Reveal visiting card"}
               </button>
             </div>
             <div className="hero-foot">

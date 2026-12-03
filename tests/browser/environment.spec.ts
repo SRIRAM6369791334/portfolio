@@ -15,10 +15,13 @@ test("serves a usable portfolio with accessible markup and photography", async (
       name: "Capturing Moments. Preserving Emotions.",
     }),
   ).toBeVisible();
-  await expect(page.locator(".hero-image")).toHaveJSProperty("complete", true);
+  await expect(page.locator(".flashlight-photo")).toHaveJSProperty(
+    "complete",
+    true,
+  );
   expect(
     await page
-      .locator(".hero-image")
+      .locator(".flashlight-photo")
       .evaluate((element: HTMLImageElement) => element.naturalWidth),
   ).toBeGreaterThan(0);
   if (isMobile) {
@@ -126,8 +129,8 @@ test("reduced motion retains the hero photograph and persists the manual setting
   await page.goto("/");
   const site = page.locator(".site");
   await expect(site).toHaveAttribute("data-quality", "low");
-  await expect(page.locator(".hero-image")).toBeVisible();
-  await expect(page.locator(".flashlight-surface")).toHaveCSS(
+  await expect(page.locator(".flashlight-photo")).toBeVisible();
+  await expect(page.locator(".hero-card-layer")).toHaveCSS(
     "mask-image",
     "none",
   );
@@ -229,17 +232,17 @@ test("the story flows from the mandapam through the film and album to booking", 
   ).toBeVisible();
 });
 
-test("the visiting card is visible before the flashlight reveals the background", async ({
+test("the wedding photo is visible before the flashlight reveals the visiting card", async ({
   page,
   isMobile,
 }) => {
   await page.goto("/");
-  const surface = page.locator(".flashlight-surface");
+  const surface = page.locator(".hero-card-layer");
   const card = page.locator(".visiting-card");
-  await expect(card.locator(".hero-image")).toBeVisible();
-  expect(
-    await card.evaluate((element) => !element.closest(".flashlight-surface")),
-  ).toBe(true);
+  await expect(card).toBeVisible();
+  const photo = page.locator(".hero-photo-layer");
+  await expect(photo).toHaveCSS("mask-image", "none");
+  await expect(photo).toHaveCSS("opacity", "1");
   if (isMobile) {
     await expect(surface).toHaveCSS("mask-image", "none");
     return;
@@ -258,9 +261,9 @@ test("the visiting card is visible before the flashlight reveals the background"
     )
     .not.toBe(firstMask);
 
-  await page.getByRole("button", { name: "Reveal background" }).click();
+  await page.getByRole("button", { name: "Reveal visiting card" }).click();
   await expect(surface).toHaveCSS("mask-image", "none");
   await expect(
-    page.getByRole("button", { name: "Hide background" }),
+    page.getByRole("button", { name: "Hide visiting card" }),
   ).toHaveAttribute("aria-pressed", "true");
 });

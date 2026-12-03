@@ -2007,7 +2007,7 @@ html:has([data-quality="low"]) {
   object-fit: cover;
   object-position: 50% 48%;
 }
-.flashlight-surface {
+.hero-photo-layer {
   position: absolute;
   inset: 0;
   z-index: -3;
@@ -2092,8 +2092,8 @@ html:has([data-quality="low"]) {
 @supports (mask-image: radial-gradient(#000, transparent)) {
   @media (min-width: 761px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
     .site:not([data-quality="low"])
-      .hero--flashlight:not([data-background-open="true"])
-      .flashlight-surface {
+      .hero--flashlight:not([data-card-open="true"])
+      .hero-card-layer {
       mask-image: radial-gradient(
         circle clamp(220px, 29vw, 420px) at var(--light-x, 50%)
           var(--light-y, 50%),
@@ -2106,7 +2106,7 @@ html:has([data-quality="low"]) {
     }
     .site:not([data-quality="low"])
       .hero--flashlight[data-light-on="true"]
-      .flashlight-surface {
+      .hero-card-layer {
       opacity: 1;
     }
     .site:not([data-quality="low"]) .flashlight-toggle {
