@@ -1,0 +1,37 @@
+# Kaviarasu Photography
+
+React, TypeScript and Vite portfolio for wedding photography and films. The current build is a private Cloud preview.
+
+## Development
+
+Use Node.js 24 LTS and run:
+
+```sh
+npm ci
+npm run dev
+npm run build
+npm test
+npm run lint
+npm run format:check
+npm run test:browser
+```
+
+Playwright uses system Chromium when available. Otherwise run `npx playwright install chromium`. To test an already running build, set `PLAYWRIGHT_BASE_URL` to its URL. `npm run audit:browser` audits the preview on port 3000. Cloud Desktop can open `http://127.0.0.1:3000/` while the service runs.
+
+## Editorial content
+
+Edit `src/content.ts` to update contact links, photograph captions and categories, service descriptions, the studio profile, films and album pages. Contact email and phone are from the supplied reference site. Add a confirmed Instagram URL to show that link.
+
+The portfolio imagery, studio portrait and silent sample reel use generated illustrations. Replace them with approved studio material before presenting them as client work. Keep the gallery images square or update the PhotoSwipe dimensions in `src/sections/Gallery.tsx`. Replace the sample album quotes only with genuine approved testimonials. For hosted films, use a YouTube or Vimeo embed URL in `film.embed`. The player is loaded on request.
+
+## Booking enquiries
+
+The default form validates the enquiry and prepares a draft for WhatsApp or email. The visitor reviews and sends it from the selected app.
+
+To connect a form service, set `VITE_ENQUIRY_ENDPOINT` to an approved HTTP endpoint such as `/api/enquiry`. The client sends JSON with `name`, `phone`, `email`, `type`, `date`, `location` and `message`. Return a 2xx status only after accepting the enquiry. Validate the request again on the server, enforce an abuse limit or challenge, and store credentials in Cloudflare secret bindings. Configure CORS if using another origin. Vite environment variables beginning with `VITE_` are visible to the browser.
+
+## Motion and hosting
+
+Scroll and cursor effects are in `src/animations`. Desktop 3D motion loads separately and falls back on constrained devices. The footer provides a reduced-motion control, and the site respects the operating-system preference.
+
+The Wrangler configs target local Pages and Workers static-asset previews using `npm run preview:pages` and `npm run preview:worker`. Build first. To generate the canonical URL, absolute sharing image and sitemap for an approved release, set `SITE_ORIGIN` to the actual public origin at build time. With the default private build, robots.txt requests exclusion from indexing.

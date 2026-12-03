@@ -3,6 +3,9 @@ import { existsSync } from "node:fs";
 
 const chromium = process.env.CHROMIUM_PATH ?? "/usr/bin/chromium";
 
+const existingPreview = process.env.PLAYWRIGHT_BASE_URL;
+const localPreview = "http://127.0.0.1:4173";
+
 export default defineConfig({
   testDir: "./tests/browser",
   projects: [
@@ -13,13 +16,15 @@ export default defineConfig({
     },
   ],
   use: {
-    baseURL: "http://127.0.0.1:4173",
+    baseURL: existingPreview ?? localPreview,
     launchOptions: existsSync(chromium) ? { executablePath: chromium } : {},
     trace: "retain-on-failure",
   },
-  webServer: {
-    command:
-      "vite preview --host 127.0.0.1 --port 4173 --strictPort --bypass-lock",
-    url: "http://127.0.0.1:4173",
-  },
+  webServer: existingPreview
+    ? undefined
+    : {
+        command:
+          "vite preview --host 127.0.0.1 --port 4173 --strictPort --bypass-lock",
+        url: localPreview,
+      },
 });

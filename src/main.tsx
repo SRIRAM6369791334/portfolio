@@ -1,8 +1,7 @@
 import { createRoot } from "react-dom/client";
+import App from "./App";
 import "./style.css";
 
-createRoot(document.getElementById("root")!).render(
-  <main className="mx-auto max-w-xl px-6 py-16">
-    <h1 className="text-3xl font-semibold">Development environment ready</h1>
-  </main>,
-);
+const root = document.getElementById("root");
+if (!root) throw new Error("The application root is missing.");
+createRoot(root).render(<App />);

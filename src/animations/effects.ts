@@ -1,0 +1,198 @@
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import Lenis from "lenis";
+
+gsap.registerPlugin(ScrollTrigger);
+
+export function enableMotion(high: boolean) {
+  const lenis = high ? new Lenis({ anchors: false, autoRaf: true }) : null;
+  const context = gsap.context(() => {
+    gsap.utils.toArray<HTMLElement>("[data-reveal]").forEach((element) => {
+      gsap.from(element, {
+        y: 22,
+        duration: 0.7,
+        ease: "power2.out",
+        scrollTrigger: { trigger: element, start: "top 93%", once: true },
+      });
+    });
+    gsap.from(".about-photo img", {
+      clipPath: "inset(8% 0 8% 0)",
+      scrollTrigger: {
+        trigger: ".about-photo",
+        start: "top 90%",
+        end: "top 50%",
+        scrub: true,
+      },
+    });
+    gsap.fromTo(
+      ".process-line",
+      { scaleX: 0 },
+      {
+        scaleX: 1,
+        scrollTrigger: {
+          trigger: ".process",
+          start: "top 83%",
+          end: "center 54%",
+          scrub: true,
+        },
+      },
+    );
+    gsap.to(".contact", {
+      "--sunset": 1,
+      scrollTrigger: {
+        trigger: ".contact",
+        start: "top bottom",
+        end: "top 32%",
+        scrub: true,
+      },
+    });
+  });
+  const trail = document.querySelector<HTMLElement>("[data-trail]");
+  const host = document.querySelector<HTMLElement>(".hero");
+  const letters = host?.querySelectorAll<HTMLElement>("[data-letter]");
+  const photos = Array.from(
+    trail?.querySelectorAll<HTMLElement>(".trail-item") ?? [],
+  );
+  let next = 0;
+  let oldX = -100;
+  let oldY = -100;
+  let frame = 0;
+
+  function follow(event: PointerEvent) {
+    if (event.pointerType !== "mouse" || !letters || document.hidden) return;
+    cancelAnimationFrame(frame);
+    frame = requestAnimationFrame(() => {
+      const x = (event.clientX / innerWidth - 0.5) * 2;
+      const y = (event.clientY / innerHeight - 0.5) * 2;
+      letters.forEach((letter, index) => {
+        const shift = Math.sin(index * 0.28 + x * 1.2);
+        letter.style.transform = `translate3d(${x * shift * 3}px,${y * shift * 5}px,0) rotate(${shift * x * 2}deg)`;
+      });
+    });
+  }
+  function unfollow() {
+    cancelAnimationFrame(frame);
+    letters?.forEach((letter) => letter.style.removeProperty("transform"));
+  }
+  function trace(event: PointerEvent) {
+    if (
+      event.pointerType !== "mouse" ||
+      !trail ||
+      !photos.length ||
+      document.hidden
+    )
+      return;
+    const { left, top } = trail.getBoundingClientRect();
+    const x = event.clientX - left;
+    const y = event.clientY - top;
+    if (Math.hypot(x - oldX, y - oldY) < 57) return;
+    oldX = x;
+    oldY = y;
+    const image = photos[next % photos.length];
+    const rotation = ((next++ % 7) - 3) * 4;
+    gsap.killTweensOf(image);
+    gsap.fromTo(
+      image,
+      { x: x - 57, y: y - 57, rotation, opacity: 1, scale: 0.78 },
+      {
+        y: y - 82,
+        rotation: rotation + 9,
+        opacity: 0,
+        scale: 1.08,
+        duration: 0.75,
+        ease: "power2.out",
+      },
+    );
+  }
+  function ripple(event: PointerEvent) {
+    if (event.pointerType !== "mouse" || !(event.target instanceof Element))
+      return;
+    const element = event.target.closest<HTMLElement>(".ripple");
+    if (!element || element.contains(event.relatedTarget as Node | null))
+      return;
+    const rect = element.getBoundingClientRect();
+    element.style.setProperty("--ripple-x", `${event.clientX - rect.left}px`);
+    element.style.setProperty("--ripple-y", `${event.clientY - rect.top}px`);
+    element
+      .getAnimations({ subtree: true })
+      .filter((animation) => animation.id === "pond")
+      .forEach((animation) => animation.cancel());
+    const animation = element.querySelector("img")?.animate(
+      [
+        { transform: "scale(1.01) skew(0deg)", filter: "brightness(1)" },
+        {
+          transform: "scale(1.035) skew(0.65deg, -0.45deg)",
+          filter: "brightness(1.08)",
+        },
+        { transform: "scale(1.02) skew(0deg)", filter: "brightness(1)" },
+      ],
+      { duration: 650, easing: "ease-out" },
+    );
+    if (animation) animation.id = "pond";
+    element.querySelector(".ripple-ring")?.animate(
+      [
+        { opacity: 0, scale: "0.4" },
+        { opacity: 0.58, offset: 0.22 },
+        { opacity: 0, scale: "12" },
+      ],
+      { duration: 730, easing: "ease-out" },
+    );
+  }
+
+  const magnetic = [
+    ...document.querySelectorAll<HTMLElement>(
+      ".hero-actions a, .service-list .text-link",
+    ),
+  ];
+  function drawMagnet(event: PointerEvent) {
+    if (
+      event.pointerType !== "mouse" ||
+      !(event.currentTarget instanceof HTMLElement)
+    )
+      return;
+    const link = event.currentTarget;
+    const { left, top, width, height } = link.getBoundingClientRect();
+    gsap.to(link, {
+      x: (event.clientX - left - width / 2) * 0.12,
+      y: (event.clientY - top - height / 2) * 0.14,
+      duration: 0.25,
+      overwrite: "auto",
+    });
+  }
+  function releaseMagnet(event: PointerEvent) {
+    gsap.to(event.currentTarget, {
+      x: 0,
+      y: 0,
+      duration: 0.28,
+      overwrite: "auto",
+    });
+  }
+
+  if (high) {
+    magnetic.forEach((link) => {
+      link.addEventListener("pointermove", drawMagnet);
+      link.addEventListener("pointerleave", releaseMagnet);
+    });
+    host?.addEventListener("pointermove", follow);
+    host?.addEventListener("pointerleave", unfollow);
+    trail?.addEventListener("pointermove", trace);
+    document.addEventListener("pointerover", ripple);
+  }
+  return () => {
+    context.revert();
+    lenis?.destroy();
+    host?.removeEventListener("pointermove", follow);
+    host?.removeEventListener("pointerleave", unfollow);
+    trail?.removeEventListener("pointermove", trace);
+    document.removeEventListener("pointerover", ripple);
+    magnetic.forEach((link) => {
+      link.removeEventListener("pointermove", drawMagnet);
+      link.removeEventListener("pointerleave", releaseMagnet);
+    });
+    gsap.killTweensOf(magnetic);
+    gsap.set(magnetic, { clearProps: "transform" });
+    gsap.killTweensOf(photos);
+    photos.forEach((photo) => photo.removeAttribute("style"));
+    unfollow();
+  };
+}

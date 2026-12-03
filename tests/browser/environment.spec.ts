@@ -1,18 +1,99 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
-test("serves the React production build with Tailwind and accessible markup", async ({
+test("serves a usable portfolio with accessible markup and photography", async ({
   page,
+  isMobile,
 }) => {
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
   const response = await page.goto("/");
   expect(response?.ok()).toBe(true);
-  const title = page.getByRole("heading", {
-    name: "Development environment ready",
-  });
-  await expect(title).toBeVisible();
-  await expect(title).toHaveCSS("font-size", "30px");
+  await expect(
+    page.getByRole("heading", {
+      level: 1,
+      name: "Capturing Moments. Preserving Emotions.",
+    }),
+  ).toBeVisible();
+  await expect(page.locator(".hero-image")).toHaveJSProperty("complete", true);
+  expect(
+    await page
+      .locator(".hero-image")
+      .evaluate((element: HTMLImageElement) => element.naturalWidth),
+  ).toBeGreaterThan(0);
+  if (isMobile) {
+    await page.getByRole("button", { name: "Open menu" }).click();
+    await page
+      .getByRole("navigation", { name: "Main navigation" })
+      .getByRole("link", { name: "Portfolio" })
+      .click();
+    await expect(page.getByRole("button", { name: "Open menu" })).toBeVisible();
+  } else {
+    await page.getByRole("link", { name: "Explore Portfolio" }).click();
+  }
+  await expect(page).toHaveURL(/#portfolio$/);
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth),
+  ).toBeLessThanOrEqual(await page.evaluate(() => innerWidth));
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
   expect(errors).toEqual([]);
+});
+
+test("filters photographs and opens the keyboard-accessible lightbox", async ({
+  page,
+}) => {
+  await page.goto("/#portfolio");
+  await page.getByRole("button", { name: "Portraits", exact: true }).click();
+  await expect(page.locator(".gallery-card")).toHaveCount(1);
+  const photo = page.getByRole("button", { name: "View The quiet before" });
+  await photo.click();
+  await expect(page.locator(".pswp")).toBeVisible();
+  await expect(page.locator(".gallery-caption")).toHaveText("The quiet before");
+  await expect(page.locator(".pswp")).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(page.locator(".pswp")).toHaveCount(0);
+  await expect(photo).toBeFocused();
+});
+
+test("opens the film, turns an album page, and prepares a booking draft", async ({
+  page,
+}) => {
+  await page.goto("/#films");
+  await page
+    .getByRole("button", { name: /Play.*A day in golden light/i })
+    .click();
+  const dialog = page.getByRole("dialog", { name: "A day in golden light" });
+  await expect(dialog).toBeVisible();
+  await expect(dialog.locator("video")).toHaveAttribute("src", /studio-reel/);
+  await dialog.getByRole("button", { name: "Close film" }).click();
+  await expect(dialog).toBeHidden();
+  await page.getByRole("button", { name: "Next album page" }).click();
+  await expect(
+    page.getByText("Sample couple B", { exact: false }),
+  ).toBeVisible();
+  await page
+    .getByRole("link", {
+      name: "Enquire about Wedding Photography",
+      exact: true,
+    })
+    .click();
+  await expect(page.getByLabel("Event type")).toHaveValue(
+    "Wedding Photography",
+  );
+  const form = page.locator("form");
+  await form.getByRole("button", { name: "Prepare enquiry" }).click();
+  await expect(form.getByText("Enter your full name.")).toBeVisible();
+  await form.getByLabel("Full name").fill("Ananya K");
+  await form.getByLabel("Phone number").fill("9876543210");
+  await form.getByLabel("Email address").fill("ananya@example.com");
+  await form.getByLabel("Event date").fill("2090-04-22");
+  await form.getByLabel("Event location").fill("Madurai");
+  await form.getByRole("button", { name: "Prepare enquiry" }).click();
+  await expect(
+    form.getByRole("link", { name: "Open WhatsApp" }),
+  ).toHaveAttribute("href", /wa\.me.*Madurai/);
+  await expect(form.getByRole("link", { name: "Open email" })).toHaveAttribute(
+    "href",
+    /^mailto:/,
+  );
 });
