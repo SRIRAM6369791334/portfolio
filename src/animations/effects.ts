@@ -7,6 +7,39 @@ gsap.registerPlugin(ScrollTrigger);
 export function enableMotion(high: boolean) {
   const lenis = high ? new Lenis({ anchors: false, autoRaf: true }) : null;
   const context = gsap.context(() => {
+    const desktop = matchMedia("(min-width: 761px)");
+    const entrance = gsap.timeline({
+      scrollTrigger: {
+        trigger: ".hero",
+        start: "top top",
+        end: "bottom top",
+        scrub: 0.35,
+        invalidateOnRefresh: true,
+      },
+    });
+    entrance
+      .to(
+        ".hero-scene",
+        {
+          scale: () => (desktop.matches ? 1.18 : 1.08),
+          yPercent: () => (desktop.matches ? 22 : 10),
+          ease: "none",
+        },
+        0,
+      )
+      .to(".hero-shade", { "--scroll-shade": 1, ease: "none" }, 0);
+    entrance.fromTo(
+      ".hero-foreground",
+      { scale: 1, yPercent: 0, opacity: 0 },
+      {
+        scale: 1.37,
+        yPercent: 28,
+        opacity: () => (desktop.matches ? 1 : 0),
+        ease: "power1.inOut",
+      },
+      0,
+    );
+
     gsap.utils.toArray<HTMLElement>("[data-reveal]").forEach((element) => {
       gsap.from(element, {
         y: 22,

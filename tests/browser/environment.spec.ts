@@ -138,3 +138,37 @@ test("reduced motion retains the hero photograph and persists the manual setting
   ).toHaveAttribute("aria-pressed", "true");
   await expect(site).toHaveAttribute("data-quality", "low");
 });
+
+test("the hero camera follows scroll in both directions and respects reduced motion", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.addInitScript(() =>
+    Object.defineProperty(navigator, "hardwareConcurrency", { get: () => 8 }),
+  );
+  await page.goto("/");
+  const scene = page.locator(".hero-scene");
+  const foreground = page.locator(".hero-foreground");
+  await expect(page.locator("#home + #portfolio")).toHaveCount(1);
+  const scale = () =>
+    scene.evaluate((element) => {
+      const transform = getComputedStyle(element).transform;
+      return transform === "none" ? 1 : new DOMMatrixReadOnly(transform).a;
+    });
+  await page.evaluate(() =>
+    window.scrollTo({ top: innerHeight * 0.55, behavior: "instant" }),
+  );
+  await expect.poll(scale).toBeGreaterThan(1.015);
+  if (await page.evaluate(() => innerWidth >= 761))
+    await expect
+      .poll(() => foreground.evaluate((el) => +getComputedStyle(el).opacity))
+      .toBeGreaterThan(0.1);
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+  await expect.poll(scale).toBeLessThan(1.005);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect(page.locator(".site")).toHaveAttribute("data-quality", "low");
+  await page.evaluate(() =>
+    window.scrollTo({ top: innerHeight * 0.55, behavior: "instant" }),
+  );
+  await expect.poll(scale).toBe(1);
+});

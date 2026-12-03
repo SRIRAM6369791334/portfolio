@@ -1512,3 +1512,81 @@ html:has([data-quality="low"]) {
   background: #151c16df;
   box-shadow: 0 30px 65px #090f0b47;
 }
+
+/* The photograph and Silk canvas share the same camera plane. */
+.hero {
+  overflow: clip;
+}
+
+.hero-scene,
+.hero-foreground {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  transform-origin: 67% 48%;
+}
+
+.hero-scene {
+  isolation: isolate;
+  z-index: -4;
+}
+
+.hero-foreground {
+  z-index: -3;
+  opacity: 0;
+  mask-image: linear-gradient(90deg, transparent 78%, #000 97%);
+  transform-origin: 88% 48%;
+}
+
+.hero-foreground img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 48%;
+}
+
+.hero-shade::after {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(0deg, #101914, #171d1480 24%, transparent 65%);
+  opacity: var(--scroll-shade, 0);
+  content: "";
+}
+
+.portfolio {
+  position: relative;
+  padding-top: max(92px, clamp(70px, 10vw, 150px));
+}
+
+.portfolio::before {
+  position: absolute;
+  inset: 0 0 auto;
+  height: clamp(30px, 6vw, 92px);
+  background: linear-gradient(180deg, #101914, #6f6953 34%, #eee7da);
+  pointer-events: none;
+  content: "";
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .site:not([data-quality="low"])
+      .gallery-grid[data-editorial="true"]
+      .photo-frame
+      img {
+      animation: gallery-reveal linear both;
+      animation-timeline: view();
+      animation-range: entry 4% entry 68%;
+    }
+  }
+}
+
+@keyframes gallery-reveal {
+  from {
+    clip-path: inset(16% 4% 16% 4%);
+    filter: brightness(0.72);
+  }
+  to {
+    clip-path: inset(0);
+    filter: brightness(1);
+  }
+}

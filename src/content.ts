@@ -19,8 +19,8 @@ export const studio = {
 
 export const navigation = [
   ["Home", "home"],
-  ["About", "about"],
   ["Portfolio", "portfolio"],
+  ["About", "about"],
   ["Services", "services"],
   ["Films", "films"],
   ["Contact", "contact"],

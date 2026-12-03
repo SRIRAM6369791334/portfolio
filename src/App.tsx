@@ -277,22 +277,35 @@ export default function App() {
       </header>
       <main id="main">
         <section id="home" className="hero">
-          <img
-            ref={image}
-            className="hero-image"
-            src={hero.image}
-            srcSet={`${hero.smallImage} 768w, ${hero.image} 1536w`}
-            sizes="100vw"
-            alt={hero.alt}
-            fetchPriority="high"
-            width="1536"
-            height="1024"
-            onLoad={() => setLoading(false)}
-            onError={() => setLoading(false)}
-          />
-          {canPullCloth && (
-            <canvas className="silk" aria-hidden="true" ref={canvas} />
-          )}
+          <div className="hero-scene">
+            <img
+              ref={image}
+              className="hero-image"
+              src={hero.image}
+              srcSet={`${hero.smallImage} 768w, ${hero.image} 1536w`}
+              sizes="100vw"
+              alt={hero.alt}
+              fetchPriority="high"
+              width="1536"
+              height="1024"
+              onLoad={() => setLoading(false)}
+              onError={() => setLoading(false)}
+            />
+            {canPullCloth && (
+              <canvas className="silk" aria-hidden="true" ref={canvas} />
+            )}
+          </div>
+          <div className="hero-foreground" aria-hidden="true">
+            <img
+              src={hero.image}
+              srcSet={`${hero.smallImage} 768w, ${hero.image} 1536w`}
+              sizes="100vw"
+              alt=""
+              width="1536"
+              height="1024"
+              decoding="async"
+            />
+          </div>
           <div className="hero-shade" />
           <div className="wrap hero-inner">
             <p className="eyebrow hero-eyebrow">
@@ -327,6 +340,7 @@ export default function App() {
             </span>
           </div>
         </section>
+        <Gallery />
         <section id="about" className="about">
           <div className="wrap about-grid">
             <figure className="about-photo" data-reveal>
@@ -359,7 +373,6 @@ export default function App() {
             </div>
           </div>
         </section>
-        <Gallery />
         <section id="services" className="services">
           <div className="wrap">
             <div className="section-heading" data-reveal>
