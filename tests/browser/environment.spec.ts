@@ -315,3 +315,29 @@ test("the booking invitation leaves the form reachable with reduced motion", asy
     )
     .toBe(0);
 });
+
+test("opens the wedding edit and routes coverage enquiries to the booking form", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const gallery = page.getByRole("region", { name: "The wedding edit." });
+  await expect(gallery.getByRole("button")).toHaveCount(3);
+  await gallery
+    .getByRole("button", { name: "Open Under the mandapam" })
+    .click();
+  const viewer = page.locator(".pswp");
+  await expect(viewer).toBeFocused();
+  await expect(viewer.locator(".gallery-caption")).toHaveText(
+    "Under the mandapam",
+  );
+  await page.keyboard.press("Escape");
+  await expect(viewer).toHaveCount(0);
+  await page.getByRole("link", { name: "Explore wedding services" }).click();
+  await page
+    .getByRole("link", {
+      name: "Enquire about Wedding Photography",
+      exact: true,
+    })
+    .click();
+  await expect(page.getByRole("combobox")).toHaveValue("Wedding Photography");
+});

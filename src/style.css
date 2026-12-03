@@ -2933,3 +2933,170 @@ html:has([data-quality="low"]) {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+.studio-loader {
+  position: fixed;
+  z-index: 150;
+  inset: 0;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 0.85rem;
+  pointer-events: none;
+  color: #f4dbad;
+  background: #291510;
+  animation: studio-loader-exit 0.34s 1s both;
+}
+
+.studio-loader span {
+  font: 400 clamp(1.35rem, 5vw, 2.4rem)/1 var(--serif);
+}
+
+.studio-loader svg {
+  animation: studio-aperture 1s ease-out both;
+}
+
+@keyframes studio-loader-exit {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+@keyframes studio-aperture {
+  from {
+    opacity: 0.5;
+    transform: rotate(-45deg) scale(0.88);
+  }
+  to {
+    opacity: 1;
+    transform: rotate(0) scale(1);
+  }
+}
+
+.wedding-edit {
+  margin-block: clamp(3rem, 8vw, 7rem);
+  padding: clamp(1.25rem, 5vw, 4rem);
+  background: #361b16;
+  color: #fff0da;
+}
+
+.wedding-edit-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.65rem 2rem;
+  margin-bottom: 1.25rem;
+}
+
+.wedding-edit-heading h2,
+.wedding-coverage h2 {
+  font: 400 clamp(2.7rem, 6vw, 6rem)/0.96 var(--serif);
+}
+
+.wedding-edit-heading em {
+  color: #efc68e;
+}
+.wedding-edit-heading p {
+  margin: 0;
+  color: #f5d7bb;
+}
+
+.wedding-edit-grid {
+  display: grid;
+  grid-template-columns: 1fr 1.5fr 1fr;
+  gap: clamp(0.6rem, 1.5vw, 1.2rem);
+}
+
+.wedding-edit-grid button {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  min-width: 0;
+  padding: 0;
+  border: 1px solid #aa8066;
+  background: #261410;
+  color: inherit;
+  text-align: left;
+  cursor: zoom-in;
+}
+
+.wedding-edit-grid img {
+  display: block;
+  width: 100%;
+  height: clamp(15rem, 38vw, 33rem);
+  object-fit: cover;
+  object-position: center 56%;
+}
+
+.wedding-edit-grid button span {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+  padding: 0.85rem;
+}
+
+.wedding-edit-grid svg {
+  flex: none;
+}
+
+.wedding-coverage {
+  padding-block: clamp(2rem, 6vw, 6rem);
+  background: #4c231d;
+  color: #fff0de;
+}
+
+.wedding-coverage-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(1.5rem, 6vw, 6rem);
+}
+
+.wedding-coverage img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 5 / 4;
+  object-fit: cover;
+  object-position: center 64%;
+  border: 1px solid #bf9675;
+}
+
+.wedding-coverage em,
+.wedding-coverage .text-link {
+  color: #ffe0ad;
+}
+.wedding-coverage p {
+  margin-block: 1.25rem;
+  max-width: 42ch;
+}
+
+.services .service-list article .service-photo {
+  grid-column: 1 / -1;
+  width: 100%;
+  aspect-ratio: 2 / 1;
+  object-fit: cover;
+  object-position: center 48%;
+  margin-bottom: 0.65rem;
+}
+
+.services .service-list article {
+  grid-template-rows: auto 1fr auto;
+}
+
+@media (max-width: 680px) {
+  .wedding-edit-grid,
+  .wedding-coverage-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .wedding-edit-grid img {
+    height: clamp(12rem, 68vw, 22rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .studio-loader {
+    display: none;
+  }
+}

@@ -1,7 +1,18 @@
 import { useEffect, useRef, useState } from "react";
 import { Images, Maximize2 } from "lucide-react";
-import { categories, photographs, type Category } from "../content";
+import {
+  categories,
+  photographs,
+  weddingEdit,
+  type Category,
+} from "../content";
 import { ContactSheet, PhotoChapters } from "./PhotoChapters";
+
+import { WeddingEdit } from "./WeddingEdit";
+
+type GalleryPhoto =
+  | Pick<(typeof photographs)[number], "id" | "title" | "alt">
+  | (typeof weddingEdit)[number];
 
 export function Gallery() {
   const [category, setCategory] = useState<Category>("All");
@@ -17,7 +28,7 @@ export function Gallery() {
   async function open(
     index: number,
     trigger: HTMLButtonElement,
-    source: readonly (typeof photographs)[number][] = visible,
+    source: readonly GalleryPhoto[] = visible,
   ) {
     if (openingRef.current || lightbox.current) return;
     openingRef.current = true;
@@ -38,8 +49,8 @@ export function Gallery() {
         returnFocus: false,
         dataSource: source.map((photo) => ({
           src: `/images/${photo.id}.webp`,
-          width: 512,
-          height: 512,
+          width: "width" in photo ? photo.width : 512,
+          height: "height" in photo ? photo.height : 512,
           alt: photo.alt,
           caption: photo.title,
         })),
@@ -159,6 +170,9 @@ export function Gallery() {
           {failed && (
             <p role="alert">The gallery could not open. Please try again.</p>
           )}
+          <WeddingEdit
+            open={(index, trigger) => void open(index, trigger, weddingEdit)}
+          />
           <PhotoChapters open={openFromStory} />
           <ContactSheet open={openFromStory} />
         </div>

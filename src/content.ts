@@ -93,34 +93,64 @@ export const photographs = [
   },
 ] as const;
 
+export const weddingEdit = [
+  {
+    id: "wedding-rituals",
+    title: "Before the vows",
+    alt: "Brass wedding tray surrounded by flowers on red silk",
+    width: 500,
+    height: 1000,
+  },
+  {
+    id: "wedding-mandapam",
+    title: "Under the mandapam",
+    alt: "Tamil bride and groom in wedding attire beneath a carved mandapam",
+    width: 500,
+    height: 1000,
+  },
+  {
+    id: "wedding-reception",
+    title: "After the sun sets",
+    alt: "Wedding reception with warm lights and hanging flowers",
+    width: 500,
+    height: 1000,
+  },
+];
+
 export const services = [
   {
     name: "Wedding Photography",
+    photo: "wedding-mandapam",
     text: "The rituals, portraits and spontaneous moments that make your day yours.",
     icon: Camera,
   },
   {
     name: "Wedding Videography",
+    photo: "wedding-reception",
     text: "Wedding films that hold onto the movement, voices and atmosphere of the day.",
     icon: Film,
   },
   {
     name: "Pre-Wedding Shoots",
+    photo: "prewedding",
     text: "Time together in a setting that feels like you, with room to slow down.",
     icon: Heart,
   },
   {
     name: "Event Photography",
+    photo: "events",
     text: "Considered coverage of celebrations, gatherings and milestone occasions.",
     icon: Aperture,
   },
   {
     name: "Candid Photography",
+    photo: "candid",
     text: "Natural, observant photographs of the moments that unfold on their own.",
     icon: ScanFace,
   },
   {
     name: "Video Editing & Colour Grading",
+    photo: "wedding-rituals",
     text: "An edit shaped around your story, with considered pacing, sound and colour.",
     icon: Clapperboard,
   },

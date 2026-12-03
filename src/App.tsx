@@ -23,6 +23,7 @@ import { BookingFaq, FeaturedStory } from "./sections/StudioNotes";
 import { AsciiPortrait } from "./components/ui/ascii-art";
 import { FilmShowcase, Album } from "./sections/FilmAlbum";
 import { Gallery } from "./sections/Gallery";
+import { WeddingCoverage } from "./sections/WeddingEdit";
 
 type Quality = "high" | "medium" | "low";
 
@@ -80,6 +81,22 @@ export default function App() {
     () => localStorage.getItem("kav-reduced") === "true",
   );
   const [quality, setQuality] = useState<Quality>(() => getQuality(reduced));
+  const [loadingHero, setLoadingHero] = useState(
+    () => !location.hash && quality !== "low",
+  );
+  const heroImage = useRef<HTMLImageElement>(null);
+  useEffect(() => {
+    if (!loadingHero) return;
+    const image = heroImage.current;
+    const timer = window.setTimeout(() => setLoadingHero(false), 1200);
+    if (image?.complete) {
+      void image
+        .decode()
+        .catch(() => {})
+        .finally(() => setLoadingHero(false));
+    }
+    return () => window.clearTimeout(timer);
+  }, [loadingHero]);
   const [active, setActive] = useState("home");
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
@@ -166,6 +183,12 @@ export default function App() {
 
   return (
     <div className="site" data-quality={quality}>
+      {loadingHero && (
+        <div className="studio-loader" aria-hidden="true">
+          <Aperture size={38} strokeWidth={1.1} />
+          <span>Kaviarasu Photography</span>
+        </div>
+      )}
       <a className="skip" href="#main">
         Skip to content
       </a>
@@ -263,6 +286,9 @@ export default function App() {
               <div className="hero-scene">
                 <img
                   className="flashlight-photo"
+                  ref={heroImage}
+                  onLoad={() => setLoadingHero(false)}
+                  onError={() => setLoadingHero(false)}
                   src={hero.image}
                   srcSet={`${hero.smallImage} 768w, ${hero.image} 1536w`}
                   sizes="100vw"
@@ -378,6 +404,7 @@ export default function App() {
           </div>
         </section>
         <FeaturedStory />
+        <WeddingCoverage />
         <section id="services" className="services">
           <div className="wrap">
             <div className="section-heading" data-reveal>
@@ -395,9 +422,16 @@ export default function App() {
               </p>
             </div>
             <div className="service-list">
-              {services.map(({ name, text, icon: Icon }) => (
+              {services.map(({ name, photo, text, icon: Icon }) => (
                 <article key={name} data-reveal>
-                  <Icon size={27} strokeWidth={1.35} />
+                  <img
+                    className="service-photo"
+                    src={`/images/${photo}.webp`}
+                    alt=""
+                    loading="lazy"
+                    decoding="async"
+                  />
+                  <Icon size={27} strokeWidth={1.35} aria-hidden="true" />
                   <div>
                     <h3>{name}</h3>
                     <p>{text}</p>
