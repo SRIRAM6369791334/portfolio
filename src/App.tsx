@@ -159,7 +159,7 @@ export default function App() {
   useEffect(() => {
     const surface = canvas.current;
     const heroImage = image.current;
-    const section = surface?.closest("section");
+    const section = surface?.closest<HTMLElement>(".hero");
     if (!canPullCloth || !surface || !heroImage || !section) return;
     let disposed = false;
     let loading = false;
@@ -276,71 +276,77 @@ export default function App() {
         </div>
       </header>
       <main id="main">
-        <section id="home" className="hero">
-          <div className="hero-scene">
-            <img
-              ref={image}
-              className="hero-image"
-              src={hero.image}
-              srcSet={`${hero.smallImage} 768w, ${hero.image} 1536w`}
-              sizes="100vw"
-              alt={hero.alt}
-              fetchPriority="high"
-              width="1536"
-              height="1024"
-              onLoad={() => setLoading(false)}
-              onError={() => setLoading(false)}
-            />
-            {canPullCloth && (
-              <canvas className="silk" aria-hidden="true" ref={canvas} />
-            )}
-          </div>
-          <div className="hero-foreground" aria-hidden="true">
-            <img
-              src={hero.image}
-              srcSet={`${hero.smallImage} 768w, ${hero.image} 1536w`}
-              sizes="100vw"
-              alt=""
-              width="1536"
-              height="1024"
-              decoding="async"
-            />
-          </div>
-          <div className="hero-shade" />
-          <div className="wrap hero-inner">
-            <p className="eyebrow hero-eyebrow">
-              <span /> {studio.tagline}
-            </p>
-            <h1 aria-label={`${hero.firstLine} ${hero.secondLine}`}>
-              <HeroLine text={hero.firstLine} />
-              <em>
-                <HeroLine text={hero.secondLine} />
-              </em>
-            </h1>
-            <p className="hero-description">
-              Wedding photographs and films for the feeling of being there
-              again.
-            </p>
-            <div className="hero-actions">
-              <a className="button button-gold" href="#portfolio">
-                Explore Portfolio
-              </a>
-              <a className="button button-outline" href="#contact">
-                Book Your Date
-              </a>
+        <section id="home" className="hero-track">
+          <div className="hero">
+            <div className="hero-scene">
+              <img
+                ref={image}
+                className="hero-image"
+                src={hero.image}
+                srcSet={`${hero.smallImage} 768w, ${hero.image} 1536w`}
+                sizes="100vw"
+                alt={hero.alt}
+                fetchPriority="high"
+                width="1536"
+                height="1024"
+                onLoad={() => setLoading(false)}
+                onError={() => setLoading(false)}
+              />
+              {canPullCloth && (
+                <canvas className="silk" aria-hidden="true" ref={canvas} />
+              )}
             </div>
-          </div>
-          <div className="hero-foot">
-            <a href="#portfolio">
-              <ArrowDown strokeWidth={1.4} size={16} />
-              <span>Scroll to explore</span>
-            </a>
-            <span>
-              <Camera size={15} strokeWidth={1.5} /> Photography &amp; films
-            </span>
+            <div className="hero-foreground" aria-hidden="true">
+              <img
+                src={hero.image}
+                srcSet={`${hero.smallImage} 768w, ${hero.image} 1536w`}
+                sizes="100vw"
+                alt=""
+                width="1536"
+                height="1024"
+                decoding="async"
+              />
+            </div>
+            <div className="hero-shade" />
+            <div className="story-pillar hero-pillar" aria-hidden="true" />
+            <div className="wrap hero-inner">
+              <p className="eyebrow hero-eyebrow">
+                <span /> {studio.tagline}
+              </p>
+              <h1 aria-label={`${hero.firstLine} ${hero.secondLine}`}>
+                <HeroLine text={hero.firstLine} />
+                <em>
+                  <HeroLine text={hero.secondLine} />
+                </em>
+              </h1>
+              <p className="hero-description">
+                Wedding photographs and films for the feeling of being there
+                again.
+              </p>
+              <div className="hero-actions">
+                <a className="button button-gold" href="#portfolio">
+                  Explore Portfolio
+                </a>
+                <a className="button button-outline" href="#contact">
+                  Book Your Date
+                </a>
+              </div>
+            </div>
+            <div className="hero-foot">
+              <a href="#portfolio">
+                <ArrowDown strokeWidth={1.4} size={16} />
+                <span>Scroll to explore</span>
+              </a>
+              <span>
+                <Camera size={15} strokeWidth={1.5} /> Photography &amp; films
+              </span>
+            </div>
           </div>
         </section>
         <Gallery />
+        <FilmShowcase />
+        <Album motion={quality !== "low"} />
+        <Contact selection={enquiry} />
         <section id="about" className="about">
           <div className="wrap about-grid">
             <figure className="about-photo" data-reveal>
@@ -412,7 +418,6 @@ export default function App() {
             </div>
           </div>
         </section>
-        <FilmShowcase />
         <section className="process">
           <div className="wrap">
             <div className="section-heading" data-reveal>
@@ -437,8 +442,6 @@ export default function App() {
             <div className="process-line" aria-hidden="true" />
           </div>
         </section>
-        <Album motion={quality !== "low"} />
-        <Contact selection={enquiry} />
       </main>
       <footer className="footer">
         <div className="wrap">

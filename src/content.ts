@@ -20,10 +20,10 @@ export const studio = {
 export const navigation = [
   ["Home", "home"],
   ["Portfolio", "portfolio"],
-  ["About", "about"],
-  ["Services", "services"],
   ["Films", "films"],
   ["Contact", "contact"],
+  ["About", "about"],
+  ["Services", "services"],
 ] as const;
 
 export const hero = {

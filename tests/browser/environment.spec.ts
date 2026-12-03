@@ -172,3 +172,56 @@ test("the hero camera follows scroll in both directions and respects reduced mot
   );
   await expect.poll(scale).toBe(1);
 });
+
+test("the story flows from the mandapam through the film and album to booking", async ({
+  page,
+  isMobile,
+}) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.addInitScript(() =>
+    Object.defineProperty(navigator, "hardwareConcurrency", { get: () => 8 }),
+  );
+  await page.goto("/");
+  await expect(
+    page.locator("#home + #portfolio + #films + .testimonials + #contact"),
+  ).toHaveCount(1);
+  if (!isMobile) {
+    await expect(page.locator(".hero")).toHaveCSS("position", "sticky");
+    await page.evaluate(() =>
+      scrollTo({ top: 0.9 * innerHeight, behavior: "instant" }),
+    );
+    await expect
+      .poll(() =>
+        page
+          .locator(".hero-pillar")
+          .evaluate((el) => Number(getComputedStyle(el).opacity)),
+      )
+      .toBeGreaterThan(0.05);
+  }
+  const curtainProgress = () =>
+    page
+      .locator(".film-poster")
+      .evaluate((el) =>
+        Number(getComputedStyle(el).getPropertyValue("--curtain")),
+      );
+  await page.locator(".film-poster").evaluate((el) => {
+    const top = el.getBoundingClientRect().top + scrollY;
+    scrollTo({ top: top - innerHeight * 0.8, behavior: "instant" });
+  });
+  await expect.poll(curtainProgress).toBeLessThan(0.45);
+  await page
+    .locator(".film-poster")
+    .evaluate((el) =>
+      el.scrollIntoView({ block: "center", behavior: "instant" }),
+    );
+  await expect.poll(curtainProgress).toBeGreaterThan(0.75);
+  await page
+    .getByRole("button", { name: /Play.*A day in golden light/i })
+    .click();
+  await expect(page.getByRole("dialog")).toBeVisible();
+  await page.getByRole("button", { name: "Close film" }).click();
+  await page.getByRole("button", { name: "Next album page" }).click();
+  await expect(
+    page.getByText("Sample couple B", { exact: false }),
+  ).toBeVisible();
+});

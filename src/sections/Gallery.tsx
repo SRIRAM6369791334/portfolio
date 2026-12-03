@@ -73,6 +73,7 @@ export function Gallery() {
 
   return (
     <section className="portfolio" id="portfolio">
+      <div className="story-pillar gallery-pillar" aria-hidden="true" />
       <div className="wrap">
         <div className="section-heading" data-reveal>
           <div>

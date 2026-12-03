@@ -10,10 +10,10 @@ export function enableMotion(high: boolean) {
     const desktop = matchMedia("(min-width: 761px)");
     const entrance = gsap.timeline({
       scrollTrigger: {
-        trigger: ".hero",
+        trigger: ".hero-track",
         start: "top top",
-        end: "bottom top",
-        scrub: 0.35,
+        end: () => (desktop.matches ? "bottom 82%" : "bottom top"),
+        scrub: 0.4,
         invalidateOnRefresh: true,
       },
     });
@@ -21,23 +21,97 @@ export function enableMotion(high: boolean) {
       .to(
         ".hero-scene",
         {
-          scale: () => (desktop.matches ? 1.18 : 1.08),
-          yPercent: () => (desktop.matches ? 22 : 10),
-          ease: "none",
+          scale: () => (desktop.matches ? 1.15 : 1.055),
+          yPercent: () => (desktop.matches ? 3 : 6),
+          duration: 0.32,
+          ease: "power1.out",
         },
         0,
       )
-      .to(".hero-shade", { "--scroll-shade": 1, ease: "none" }, 0);
-    entrance.fromTo(
-      ".hero-foreground",
-      { scale: 1, yPercent: 0, opacity: 0 },
+      .to(
+        ".hero-scene",
+        {
+          scale: () => (desktop.matches ? 1.32 : 1.1),
+          xPercent: () => (desktop.matches ? -7 : -1),
+          yPercent: () => (desktop.matches ? 1 : 8),
+          duration: 0.45,
+          ease: "power2.inOut",
+        },
+        0.32,
+      )
+      .fromTo(
+        ".hero-foreground",
+        { scale: 1, opacity: 0 },
+        {
+          scale: 1.37,
+          xPercent: -13,
+          opacity: () => (desktop.matches ? 0.9 : 0),
+          duration: 0.68,
+          ease: "power1.inOut",
+        },
+        0,
+      )
+      .to(
+        ".hero-foreground",
+        { xPercent: -29, opacity: 0, duration: 0.22 },
+        0.68,
+      )
+      .to(".hero-shade", { "--scroll-shade": 1, duration: 1, ease: "none" }, 0)
+      .to(".hero-inner", { "--story-copy": 0, duration: 0.24 }, 0.5)
+      .fromTo(
+        ".hero-pillar",
+        { xPercent: 104, opacity: 0 },
+        {
+          xPercent: -32,
+          opacity: 1,
+          duration: 0.27,
+          ease: "power2.inOut",
+        },
+        0.73,
+      );
+
+    gsap.fromTo(
+      ".gallery-pillar",
+      { xPercent: 5, opacity: 0.76 },
       {
-        scale: 1.37,
-        yPercent: 28,
-        opacity: () => (desktop.matches ? 1 : 0),
-        ease: "power1.inOut",
+        xPercent: -110,
+        opacity: 0,
+        ease: "none",
+        scrollTrigger: {
+          trigger: ".portfolio",
+          start: "top 88%",
+          end: "top 49%",
+          scrub: true,
+        },
       },
-      0,
+    );
+    gsap.fromTo(
+      ".film-poster",
+      { "--curtain": 0 },
+      {
+        "--curtain": 1,
+        ease: "none",
+        scrollTrigger: {
+          trigger: ".film-poster",
+          start: "top 90%",
+          end: "top 43%",
+          scrub: true,
+        },
+      },
+    );
+    gsap.fromTo(
+      ".album-book",
+      { "--book-pitch": 24 },
+      {
+        "--book-pitch": 0,
+        ease: "power2.out",
+        scrollTrigger: {
+          trigger: ".album-book",
+          start: "top 92%",
+          end: "center 58%",
+          scrub: true,
+        },
+      },
     );
 
     gsap.utils.toArray<HTMLElement>("[data-reveal]").forEach((element) => {

@@ -36,6 +36,11 @@ export function FilmShowcase() {
             loading="lazy"
             decoding="async"
           />
+          <span className="film-curtain film-curtain-left" aria-hidden="true" />
+          <span
+            className="film-curtain film-curtain-right"
+            aria-hidden="true"
+          />
           <span className="play">
             <Play fill="currentColor" size={23} />
           </span>
