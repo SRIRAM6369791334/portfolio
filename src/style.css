@@ -3425,3 +3425,43 @@ html:has([data-quality="low"]) {
     transform: rotateX(180deg);
   }
 }
+
+.section-reveal {
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 auto;
+  height: clamp(3.25rem, 13vw, 9rem);
+  pointer-events: none;
+  transform-origin: top;
+  opacity: 0;
+  background: linear-gradient(to bottom, #59281965, #d1944a1f 44%, transparent);
+}
+
+.section-reveal > span {
+  display: block;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #b47b40 50%, transparent);
+}
+
+:is(
+    .film,
+    .featured-story,
+    .wedding-edit,
+    .wedding-coverage,
+    .contact-sheet,
+    .footer,
+    [data-day-grade="night"]
+  )
+  > .section-reveal {
+  background: linear-gradient(to bottom, #d7a36f50, #c0895712 60%, transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .section-reveal {
+    display: none;
+  }
+}
+
+[data-quality="low"] .section-reveal {
+  display: none;
+}

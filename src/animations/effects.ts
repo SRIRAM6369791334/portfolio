@@ -35,6 +35,31 @@ export function enableMotion(high: boolean) {
         scrollTrigger: { start: 0, end: "max", scrub: true },
       },
     );
+    for (const edge of document.querySelectorAll<HTMLElement>(
+      ".section-reveal",
+    )) {
+      const seam = edge.firstElementChild;
+      gsap
+        .timeline({
+          scrollTrigger: {
+            trigger: edge.parentElement,
+            start: "top 98%",
+            end: "top 55%",
+            scrub: 0.3,
+          },
+        })
+        .fromTo(
+          edge,
+          { opacity: 0.9, scaleY: 1 },
+          {
+            opacity: 0,
+            scaleY: 0.25,
+            ease: "sine.inOut",
+          },
+          0,
+        )
+        .fromTo(seam, { scaleX: 0.22 }, { scaleX: 1, ease: "power2.out" }, 0);
+    }
     let previousGrade = "dawn";
     for (const band of document.querySelectorAll<HTMLElement>(
       "[data-grade-transition]",

@@ -410,3 +410,32 @@ test("turns album pages, changes service scenes, and opens the invitation", asyn
     .click();
   await expect(page).toHaveURL(/#chapter-muhurtham$/);
 });
+
+test("dissolves the incoming section edge as scrolling advances", async ({
+  page,
+  isMobile,
+}) => {
+  await page.goto("/");
+  const section = page.locator("#services");
+  const edge = section.locator(":scope > .section-reveal");
+  if (isMobile) {
+    await expect(edge).toHaveCSS("display", "none");
+    return;
+  }
+  const position = (fraction: number) =>
+    section.evaluate((element, offset) => {
+      window.scrollTo({
+        top:
+          element.getBoundingClientRect().top + scrollY - innerHeight * offset,
+        behavior: "instant",
+      });
+    }, fraction);
+  const opacity = () =>
+    edge.evaluate((element) => Number(getComputedStyle(element).opacity));
+  await position(0.89);
+  await expect.poll(opacity).toBeGreaterThan(0.55);
+  await position(0.48);
+  await expect.poll(opacity).toBe(0);
+  await position(0.89);
+  await expect.poll(opacity).toBeGreaterThan(0.55);
+});

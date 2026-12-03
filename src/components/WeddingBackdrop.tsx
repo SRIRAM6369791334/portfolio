@@ -120,65 +120,70 @@ export function WeddingBackdrop({
   }, []);
 
   return (
-    <svg
-      ref={layer}
-      className="wedding-backdrop"
-      aria-hidden="true"
-      focusable="false"
-    >
-      <defs>
-        <filter
-          id={`${mask}-edge`}
-          x="-12%"
-          y="-12%"
-          width="124%"
-          height="124%"
-        >
-          <feTurbulence
-            type="fractalNoise"
-            baseFrequency=".014"
-            numOctaves="2"
-            seed="8"
-            result="noise"
-          />
-          <feDisplacementMap
-            in="SourceGraphic"
-            in2="noise"
-            scale="42"
-            xChannelSelector="R"
-            yChannelSelector="G"
-          />
-        </filter>
-        <mask
-          id={mask}
-          maskUnits="userSpaceOnUse"
-          x="0"
-          y="0"
-          width="100%"
-          height="100%"
-        >
-          <path ref={brush} fill="white" filter={`url(#${mask}-edge)`} />
-        </mask>
-      </defs>
-      {near && (
-        <>
-          <image
-            className="wedding-backdrop-base"
-            href={imagePath(base)}
+    <>
+      <svg
+        ref={layer}
+        className="wedding-backdrop"
+        aria-hidden="true"
+        focusable="false"
+      >
+        <defs>
+          <filter
+            id={`${mask}-edge`}
+            x="-12%"
+            y="-12%"
+            width="124%"
+            height="124%"
+          >
+            <feTurbulence
+              type="fractalNoise"
+              baseFrequency=".014"
+              numOctaves="2"
+              seed="8"
+              result="noise"
+            />
+            <feDisplacementMap
+              in="SourceGraphic"
+              in2="noise"
+              scale="42"
+              xChannelSelector="R"
+              yChannelSelector="G"
+            />
+          </filter>
+          <mask
+            id={mask}
+            maskUnits="userSpaceOnUse"
+            x="0"
+            y="0"
             width="100%"
             height="100%"
-            preserveAspectRatio="xMidYMid slice"
-          />
-          <image
-            className="wedding-backdrop-reveal"
-            href={imagePath(reveal)}
-            width="100%"
-            height="100%"
-            preserveAspectRatio="xMidYMid slice"
-            mask={`url(#${mask})`}
-          />
-        </>
-      )}
-    </svg>
+          >
+            <path ref={brush} fill="white" filter={`url(#${mask}-edge)`} />
+          </mask>
+        </defs>
+        {near && (
+          <>
+            <image
+              className="wedding-backdrop-base"
+              href={imagePath(base)}
+              width="100%"
+              height="100%"
+              preserveAspectRatio="xMidYMid slice"
+            />
+            <image
+              className="wedding-backdrop-reveal"
+              href={imagePath(reveal)}
+              width="100%"
+              height="100%"
+              preserveAspectRatio="xMidYMid slice"
+              mask={`url(#${mask})`}
+            />
+          </>
+        )}
+      </svg>
+      <span className="section-reveal" aria-hidden="true">
+        <span />
+      </span>
+    </>
   );
 }
