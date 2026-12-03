@@ -57,7 +57,11 @@ export function enableMotion(high: boolean) {
         0.68,
       )
       .to(".hero-shade", { "--scroll-shade": 1, duration: 1, ease: "none" }, 0)
-      .to(".hero-inner", { "--story-copy": 0, duration: 0.24 }, 0.5)
+      .to(
+        ".hero-inner",
+        { "--story-copy": 0, "--story-copy-lift": "-18px", duration: 0.24 },
+        0.5,
+      )
       .fromTo(
         ".hero-pillar",
         { xPercent: 104, opacity: 0 },
@@ -123,7 +127,8 @@ export function enableMotion(high: boolean) {
       });
     });
     gsap.from(".about-photo img", {
-      clipPath: "inset(8% 0 8% 0)",
+      scale: 1.055,
+      clipPath: "inset(7% 2% 7% 2%)",
       scrollTrigger: {
         trigger: ".about-photo",
         start: "top 90%",
@@ -132,15 +137,17 @@ export function enableMotion(high: boolean) {
       },
     });
     gsap.fromTo(
-      ".process-line",
-      { scaleX: 0 },
+      ".process-steps",
+      { "--process-progress": 0 },
       {
-        scaleX: 1,
+        "--process-progress": 1,
+        ease: "none",
         scrollTrigger: {
-          trigger: ".process",
-          start: "top 83%",
-          end: "center 54%",
+          trigger: ".process-steps",
+          start: "top 88%",
+          end: () => (desktop.matches ? "top 46%" : "bottom 65%"),
           scrub: true,
+          invalidateOnRefresh: true,
         },
       },
     );

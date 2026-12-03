@@ -428,9 +428,9 @@ export default function App() {
                 </h2>
               </div>
             </div>
-            <ol>
+            <ol className="process-steps">
               {processSteps.map(([title, text], index) => (
-                <li key={title}>
+                <li key={title} data-reveal>
                   <span className="step-marker" aria-hidden="true">
                     {String(index + 1).padStart(2, "0")}
                   </span>
@@ -439,12 +439,19 @@ export default function App() {
                 </li>
               ))}
             </ol>
-            <div className="process-line" aria-hidden="true" />
           </div>
         </section>
       </main>
       <footer className="footer">
         <div className="wrap">
+          <div className="footer-invitation">
+            <h2>
+              Have a day <em>in mind?</em>
+            </h2>
+            <a className="button button-outline" href="#contact">
+              Book Your Date
+            </a>
+          </div>
           <div className="footer-main">
             <div>
               <Brand />

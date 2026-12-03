@@ -849,12 +849,6 @@ section[id] {
   font-size: 0.73rem;
   font-weight: 700;
 }
-.process-line {
-  height: 1px;
-  background: #a57a43;
-  transform-origin: left;
-  margin-top: 27px;
-}
 .testimonials {
   background: #ede2d0;
 }
@@ -1204,9 +1198,6 @@ section[id] {
   }
   .process h3 {
     margin-top: 4px;
-  }
-  .process-line {
-    display: none;
   }
   .footer-main {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
@@ -1598,9 +1589,11 @@ html:has([data-quality="low"]) {
 }
 .hero-inner {
   opacity: var(--story-copy, 1);
+  translate: 0 var(--story-copy-lift, 0);
 }
 .hero-inner:focus-within {
   opacity: 1;
+  translate: none;
 }
 
 .story-pillar {
@@ -1707,4 +1700,281 @@ html:has([data-quality="low"]) {
   .story-pillar {
     display: none;
   }
+}
+
+/* Shared color and spacing across the photography, film and studio spreads. */
+.portfolio {
+  background: #f1eadd;
+}
+.portfolio::before {
+  background: linear-gradient(180deg, #101914, #77705b 34%, #f1eadd);
+}
+.portfolio .filters {
+  gap: 5px 9px;
+  padding: 0 0 13px;
+  border-bottom: 1px solid #c8b89d;
+  margin-bottom: 27px;
+}
+.filters button {
+  border-bottom: 1px solid transparent;
+  border-radius: 2px;
+}
+.filters button[aria-pressed="true"] {
+  box-shadow: inset 0 -2px #c6a575;
+}
+.photo-frame {
+  box-shadow: 0 13px 26px #4a321a15;
+}
+.photo-caption {
+  min-height: 66px;
+  align-items: center;
+}
+.photo-caption h3 {
+  font-size: clamp(1.55rem, 2.9vw, 2.3rem);
+}
+.photo-caption p {
+  letter-spacing: 0.105em;
+}
+.trail-area {
+  background: #f8f1e5;
+  border-color: #c6b398;
+}
+@media (min-width: 761px) {
+  .gallery-grid[data-editorial="true"] {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+  .gallery-grid[data-editorial="true"] .gallery-card {
+    grid-column: span 5;
+  }
+  .gallery-grid[data-editorial="true"] .gallery-card:nth-child(4n + 1),
+  .gallery-grid[data-editorial="true"] .gallery-card:nth-child(4n + 4) {
+    grid-column: span 7;
+  }
+}
+
+.film {
+  background: radial-gradient(ellipse at 72% 35%, #28362a, #151d17 67%);
+}
+.film-poster {
+  border: 6px double #8d7656;
+  border-radius: 2px;
+}
+.film-poster .play {
+  background: #1d281dd9;
+  box-shadow:
+    0 0 0 7px #e3c69530,
+    0 15px 40px #0b0e0bd9;
+}
+.film-caption {
+  text-shadow: 0 2px 10px #141912;
+}
+.testimonials {
+  background: radial-gradient(ellipse at 72% 37%, #faf3e8, #e9d8bd 68%);
+}
+.album-spread figure {
+  border-block: 1px solid #b9a2857d;
+  margin: 12px;
+}
+.album-controls button {
+  border-radius: 50%;
+  transition:
+    background 0.22s ease,
+    translate 0.22s ease;
+}
+.album-controls button:hover {
+  translate: 0 -2px;
+}
+
+.contact-intro {
+  position: relative;
+  align-self: center;
+}
+.contact-links {
+  border-top: 1px solid #ddc19382;
+  padding-top: 17px;
+}
+.contact-links a {
+  min-height: 40px;
+}
+.enquiry {
+  border-radius: 2px;
+  background: #182119f0;
+  gap: 15px 17px;
+}
+.enquiry-heading {
+  border-bottom: 1px solid #c2a37587;
+  padding-bottom: 10px;
+}
+.enquiry-heading h3 {
+  font-size: clamp(1.9rem, 4vw, 2.8rem);
+  line-height: 1;
+}
+.enquiry input,
+.enquiry select,
+.enquiry textarea {
+  transition:
+    border-color 0.2s ease,
+    background 0.2s ease;
+}
+.enquiry input:focus,
+.enquiry select:focus,
+.enquiry textarea:focus {
+  border-color: #f1d4a5;
+  background: #1d281e;
+}
+
+.about {
+  background: #faf6ed;
+}
+.about-photo {
+  padding: clamp(10px, 1.8vw, 22px);
+  box-shadow: 0 22px 48px #39271022;
+}
+.about-photo figcaption {
+  border-top: 1px solid #b39b7b88;
+  margin: 13px 0 0;
+  padding-top: 10px;
+}
+.about-copy h2 {
+  margin-bottom: 30px;
+}
+.about-copy > p:not(.eyebrow) {
+  max-width: 49ch;
+}
+
+.services {
+  background: #eee5d6;
+}
+.service-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: clamp(22px, 4vw, 64px);
+}
+.service-list article {
+  padding: clamp(17px, 3vw, 32px) 0;
+  align-items: start;
+  transition:
+    background 0.25s ease,
+    padding-inline 0.25s ease;
+}
+.service-list article:hover,
+.service-list article:focus-within {
+  padding-inline: 9px;
+}
+.service-list article > svg {
+  margin-top: 5px;
+}
+.service-list h3 {
+  font-size: clamp(1.75rem, 3vw, 2.8rem);
+}
+.service-list p {
+  max-width: 37ch;
+}
+.service-list .text-link {
+  align-self: center;
+}
+
+.process {
+  background: #f8f1e6;
+}
+.process .process-steps {
+  --process-progress: 1;
+  position: relative;
+  padding-top: 19px;
+}
+.process .process-steps::before,
+.process .process-steps::after {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 1px;
+  background: #c2ab88;
+  content: "";
+}
+.process .process-steps::after {
+  background: #875a2e;
+  transform: scaleX(var(--process-progress));
+  transform-origin: left;
+}
+.process .process-steps li {
+  border: 0;
+  padding: 0;
+}
+.process .step-marker {
+  display: inline-grid;
+  place-items: center;
+  width: 39px;
+  height: 39px;
+  border: 1px solid #9f8059;
+  border-radius: 50%;
+  color: #664623;
+  background: #fbf5eb;
+}
+.footer-invitation {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 15px 0 32px;
+  margin-bottom: 31px;
+  border-bottom: 1px solid #71684f;
+}
+.footer-invitation h2 {
+  font-size: clamp(2.7rem, 5vw, 5rem);
+}
+.footer-invitation h2 em {
+  color: var(--gold);
+}
+.footer-end button:hover,
+.footer-end button:focus-visible {
+  color: var(--gold);
+}
+
+@media (max-width: 870px) {
+  .service-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 760px) {
+  .process .process-steps {
+    border-left: 0;
+    padding: 0 0 0 19px;
+  }
+  .process .process-steps::before,
+  .process .process-steps::after {
+    inset: 0 auto 0 0;
+    width: 1px;
+    height: auto;
+  }
+  .process .process-steps::after {
+    transform: scaleY(var(--process-progress));
+    transform-origin: top;
+  }
+  .process .process-steps li {
+    padding-bottom: 20px;
+  }
+  .process .process-steps li:last-child {
+    padding-bottom: 0;
+  }
+}
+@media (max-width: 440px) {
+  .footer-invitation {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+  .album-spread figure {
+    margin: 6px;
+  }
+}
+
+.hero-actions .button-gold {
+  box-shadow: 0 10px 30px #10191470;
+}
+.hero-actions .button-outline {
+  background-color: #141c1680;
+}
+.hero-actions .button-outline:hover {
+  background-color: #303629;
+}
+.nav-shell nav > a:not(.button):hover {
+  color: #f1d2a1;
 }

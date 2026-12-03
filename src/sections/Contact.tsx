@@ -119,7 +119,15 @@ export function Contact({
             </a>
           </div>
         </div>
-        <form className="enquiry" onSubmit={handleSubmit(send)} noValidate>
+        <form
+          className="enquiry"
+          onSubmit={handleSubmit(send)}
+          noValidate
+          aria-labelledby="enquiry-title"
+        >
+          <div className="enquiry-heading span">
+            <h3 id="enquiry-title">Your event details</h3>
+          </div>
           <label>
             Full name
             <input
