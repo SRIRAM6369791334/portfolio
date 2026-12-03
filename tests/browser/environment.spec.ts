@@ -97,3 +97,44 @@ test("opens the film, turns an album page, and prepares a booking draft", async 
     /^mailto:/,
   );
 });
+
+test("each gallery category selects the matching photograph", async ({
+  page,
+}) => {
+  await page.goto("/#portfolio");
+  const filters = page.getByRole("group", { name: "Filter photographs" });
+  for (const category of [
+    "Wedding",
+    "Engagement",
+    "Pre-Wedding",
+    "Candid Photography",
+    "Events",
+    "Portraits",
+  ]) {
+    await filters.getByRole("button", { name: category, exact: true }).click();
+    await expect(page.locator(".gallery-card")).toHaveCount(1);
+    await expect(page.locator(".photo-caption p")).toHaveText(category);
+  }
+  await filters.getByRole("button", { name: "All", exact: true }).click();
+  await expect(page.locator(".gallery-card")).toHaveCount(6);
+});
+
+test("reduced motion retains the hero photograph and persists the manual setting", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  const site = page.locator(".site");
+  await expect(site).toHaveAttribute("data-quality", "low");
+  await expect(page.locator(".hero-image")).toBeVisible();
+  await expect(page.locator("canvas.silk")).toHaveCount(0);
+  await page
+    .getByRole("button", { name: "Reduce motion", exact: true })
+    .click();
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.reload();
+  await expect(
+    page.getByRole("button", { name: "Reduced motion on" }),
+  ).toHaveAttribute("aria-pressed", "true");
+  await expect(site).toHaveAttribute("data-quality", "low");
+});

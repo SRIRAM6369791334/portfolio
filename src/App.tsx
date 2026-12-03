@@ -45,6 +45,18 @@ function HeroLine({ text }: { text: string }) {
 function getQuality(reduced: boolean): Quality {
   if (reduced || matchMedia("(prefers-reduced-motion: reduce)").matches)
     return "low";
+  const mobile = matchMedia("(pointer: coarse) and (max-width: 900px)").matches;
+  const device = navigator as Navigator & {
+    deviceMemory?: number;
+    connection?: { saveData?: boolean };
+  };
+  if (
+    device.connection?.saveData ||
+    (mobile &&
+      (navigator.hardwareConcurrency <= 4 ||
+        (device.deviceMemory ?? Infinity) <= 2))
+  )
+    return "low";
   return matchMedia("(hover: hover) and (pointer: fine) and (min-width: 900px)")
     .matches && navigator.hardwareConcurrency >= 6
     ? "high"
@@ -68,6 +80,7 @@ export default function App() {
 
   useEffect(() => {
     const media = [
+      matchMedia("(pointer: coarse) and (max-width: 900px)"),
       matchMedia("(prefers-reduced-motion: reduce)"),
       matchMedia("(hover: hover) and (pointer: fine) and (min-width: 900px)"),
     ];
