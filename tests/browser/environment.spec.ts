@@ -229,12 +229,17 @@ test("the story flows from the mandapam through the film and album to booking", 
   ).toBeVisible();
 });
 
-test("the visiting card follows the flashlight and has a static alternative", async ({
+test("the visiting card is visible before the flashlight reveals the background", async ({
   page,
   isMobile,
 }) => {
   await page.goto("/");
   const surface = page.locator(".flashlight-surface");
+  const card = page.locator(".visiting-card");
+  await expect(card.locator(".hero-image")).toBeVisible();
+  expect(
+    await card.evaluate((element) => !element.closest(".flashlight-surface")),
+  ).toBe(true);
   if (isMobile) {
     await expect(surface).toHaveCSS("mask-image", "none");
     return;
@@ -253,9 +258,9 @@ test("the visiting card follows the flashlight and has a static alternative", as
     )
     .not.toBe(firstMask);
 
-  await page.getByRole("button", { name: "Reveal visiting card" }).click();
+  await page.getByRole("button", { name: "Reveal background" }).click();
   await expect(surface).toHaveCSS("mask-image", "none");
   await expect(
-    page.getByRole("button", { name: "Hide visiting card" }),
+    page.getByRole("button", { name: "Hide background" }),
   ).toHaveAttribute("aria-pressed", "true");
 });

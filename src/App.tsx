@@ -80,7 +80,7 @@ export default function App() {
   const [active, setActive] = useState("home");
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  const [cardOpen, setCardOpen] = useState(false);
+  const [backgroundOpen, setBackgroundOpen] = useState(false);
   const [enquiry, setEnquiry] = useState({ type: "", count: 0 });
   const progress = useRef<HTMLDivElement>(null);
   const menuButton = useRef<HTMLButtonElement>(null);
@@ -216,12 +216,12 @@ export default function App() {
         <section id="home" className="hero-track">
           <div
             className="hero hero--flashlight"
-            data-card-open={cardOpen}
+            data-background-open={backgroundOpen}
             onPointerMove={(event) => {
               if (
                 event.pointerType !== "mouse" ||
                 quality === "low" ||
-                cardOpen
+                backgroundOpen
               )
                 return;
               const stage = event.currentTarget;
@@ -240,35 +240,51 @@ export default function App() {
               delete event.currentTarget.dataset.lightOn
             }
           >
-            <div className="flashlight-surface" id="studio-card">
+            <div
+              className="flashlight-surface"
+              id="hero-background"
+              aria-hidden="true"
+            >
               <div className="hero-scene">
-                <div
-                  className="visiting-card"
-                  aria-label="Kaviarasu Photography visiting card"
-                >
-                  <div className="visiting-copy">
-                    <Aperture size={31} strokeWidth={1.35} aria-hidden="true" />
-                    <strong>Kaviarasu</strong>
-                    <span>{studio.tagline}</span>
-                    <div className="visiting-contact">
-                      <span>{studio.phoneLabel}</span>
-                      <span>{studio.email}</span>
-                    </div>
-                  </div>
-                  <img
-                    className="hero-image"
-                    src={hero.smallImage}
-                    srcSet={`${hero.smallImage} 768w, ${hero.image} 1536w`}
-                    sizes="(max-width: 760px) 42vw, 23vw"
-                    alt={hero.alt}
-                    fetchPriority="high"
-                    width="1536"
-                    height="1024"
-                    draggable={false}
-                  />
-                </div>
+                <img
+                  className="flashlight-photo"
+                  src={hero.image}
+                  srcSet={`${hero.smallImage} 768w, ${hero.image} 1536w`}
+                  sizes="100vw"
+                  alt=""
+                  width="1536"
+                  height="1024"
+                  decoding="async"
+                />
               </div>
-              <div className="hero-foreground" aria-hidden="true" />
+              <div className="hero-foreground" />
+            </div>
+            <div className="hero-card-layer">
+              <div
+                className="visiting-card"
+                aria-label="Kaviarasu Photography visiting card"
+              >
+                <div className="visiting-copy">
+                  <Aperture size={31} strokeWidth={1.35} aria-hidden="true" />
+                  <strong>Kaviarasu</strong>
+                  <span>{studio.tagline}</span>
+                  <div className="visiting-contact">
+                    <span>{studio.phoneLabel}</span>
+                    <span>{studio.email}</span>
+                  </div>
+                </div>
+                <img
+                  className="hero-image"
+                  src={hero.smallImage}
+                  srcSet={`${hero.smallImage} 768w, ${hero.image} 1536w`}
+                  sizes="(max-width: 760px) 42vw, 23vw"
+                  alt={hero.alt}
+                  fetchPriority="high"
+                  width="1536"
+                  height="1024"
+                  draggable={false}
+                />
+              </div>
             </div>
             <div className="hero-shade" />
             <div className="story-pillar hero-pillar" aria-hidden="true" />
@@ -297,12 +313,12 @@ export default function App() {
               <button
                 className="flashlight-toggle"
                 type="button"
-                aria-controls="studio-card"
-                aria-pressed={cardOpen}
-                onClick={() => setCardOpen((visible) => !visible)}
+                aria-controls="hero-background"
+                aria-pressed={backgroundOpen}
+                onClick={() => setBackgroundOpen((visible) => !visible)}
               >
                 <Flashlight size={16} aria-hidden="true" />
-                {cardOpen ? "Hide visiting card" : "Reveal visiting card"}
+                {backgroundOpen ? "Hide background" : "Reveal background"}
               </button>
             </div>
             <div className="hero-foot">
