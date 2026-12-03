@@ -1,5 +1,13 @@
 import { useEffect, useRef, useState } from "react";
-import { Aperture, ArrowDown, ArrowUp, Camera, Menu, X } from "lucide-react";
+import {
+  Aperture,
+  ArrowDown,
+  ArrowUp,
+  Camera,
+  Flashlight,
+  Menu,
+  X,
+} from "lucide-react";
 import {
   hero,
   navigation,
@@ -9,6 +17,7 @@ import {
   studio,
 } from "./content";
 import { Contact } from "./sections/Contact";
+import { AsciiPortrait } from "./components/ui/ascii-art";
 import { FilmShowcase, Album } from "./sections/FilmAlbum";
 import { Gallery } from "./sections/Gallery";
 
@@ -71,13 +80,8 @@ export default function App() {
   const [active, setActive] = useState("home");
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  const [loading, setLoading] = useState(true);
+  const [cardOpen, setCardOpen] = useState(false);
   const [enquiry, setEnquiry] = useState({ type: "", count: 0 });
-  const image = useRef<HTMLImageElement>(null);
-  const canvas = useRef<HTMLCanvasElement>(null);
-  const canPullCloth =
-    quality !== "low" &&
-    matchMedia("(hover: hover) and (pointer: fine)").matches;
   const progress = useRef<HTMLDivElement>(null);
   const menuButton = useRef<HTMLButtonElement>(null);
 
@@ -94,12 +98,6 @@ export default function App() {
     return () =>
       media.forEach((query) => query.removeEventListener("change", update));
   }, [reduced]);
-
-  useEffect(() => {
-    const fallback = window.setTimeout(() => setLoading(false), 1400);
-    if (image.current?.complete) setLoading(false);
-    return () => clearTimeout(fallback);
-  }, []);
 
   useEffect(() => {
     let id = 0;
@@ -156,60 +154,6 @@ export default function App() {
     };
   }, [quality]);
 
-  useEffect(() => {
-    const surface = canvas.current;
-    const heroImage = image.current;
-    const section = surface?.closest<HTMLElement>(".hero");
-    if (!canPullCloth || !surface || !heroImage || !section) return;
-    let disposed = false;
-    let loading = false;
-    let mounted:
-      ReturnType<typeof import("./animations/silk").mountSilk> | undefined;
-    let cursor: PointerEvent | undefined;
-
-    function fallback() {
-      mounted?.dispose();
-      mounted = undefined;
-      section?.removeEventListener("pointermove", pull);
-    }
-    function pull(event: PointerEvent) {
-      if (event.pointerType !== "mouse") return;
-      if (mounted) {
-        mounted.pull(event);
-        return;
-      }
-      cursor = event;
-      if (loading) return;
-      loading = true;
-      void heroImage
-        ?.decode()
-        .then(() => import("./animations/silk"))
-        .then(({ mountSilk }) => {
-          if (disposed || !surface || !heroImage || !section) return;
-          mounted = mountSilk(
-            surface,
-            heroImage,
-            fallback,
-            quality === "medium",
-          );
-          if (cursor) mounted?.pull(cursor);
-        })
-        .catch(fallback);
-    }
-    function release() {
-      cursor = undefined;
-      mounted?.release();
-    }
-
-    section.addEventListener("pointermove", pull);
-    section.addEventListener("pointerleave", release);
-    return () => {
-      disposed = true;
-      fallback();
-      section.removeEventListener("pointerleave", release);
-    };
-  }, [canPullCloth, quality]);
-
   function toggleMotion() {
     localStorage.setItem("kav-reduced", String(!reduced));
     setReduced(!reduced);
@@ -220,13 +164,6 @@ export default function App() {
       <a className="skip" href="#main">
         Skip to content
       </a>
-      {loading && quality === "high" && (
-        <div className="preloader" aria-hidden="true">
-          <Aperture size={36} />
-          <span>KAVIARASU</span>
-          <span className="loading-count" />
-        </div>
-      )}
       <div className="scroll-progress" ref={progress} aria-hidden="true" />
       <header className={`site-header ${scrolled ? "header-scrolled" : ""}`}>
         <div className="nav-shell">
@@ -277,35 +214,61 @@ export default function App() {
       </header>
       <main id="main">
         <section id="home" className="hero-track">
-          <div className="hero">
-            <div className="hero-scene">
-              <img
-                ref={image}
-                className="hero-image"
-                src={hero.image}
-                srcSet={`${hero.smallImage} 768w, ${hero.image} 1536w`}
-                sizes="100vw"
-                alt={hero.alt}
-                fetchPriority="high"
-                width="1536"
-                height="1024"
-                onLoad={() => setLoading(false)}
-                onError={() => setLoading(false)}
-              />
-              {canPullCloth && (
-                <canvas className="silk" aria-hidden="true" ref={canvas} />
-              )}
-            </div>
-            <div className="hero-foreground" aria-hidden="true">
-              <img
-                src={hero.image}
-                srcSet={`${hero.smallImage} 768w, ${hero.image} 1536w`}
-                sizes="100vw"
-                alt=""
-                width="1536"
-                height="1024"
-                decoding="async"
-              />
+          <div
+            className="hero hero--flashlight"
+            data-card-open={cardOpen}
+            onPointerMove={(event) => {
+              if (
+                event.pointerType !== "mouse" ||
+                quality === "low" ||
+                cardOpen
+              )
+                return;
+              const stage = event.currentTarget;
+              const bounds = stage.getBoundingClientRect();
+              stage.style.setProperty(
+                "--light-x",
+                `${event.clientX - bounds.left}px`,
+              );
+              stage.style.setProperty(
+                "--light-y",
+                `${event.clientY - bounds.top}px`,
+              );
+              stage.dataset.lightOn = "true";
+            }}
+            onPointerLeave={(event) =>
+              delete event.currentTarget.dataset.lightOn
+            }
+          >
+            <div className="flashlight-surface" id="studio-card">
+              <div className="hero-scene">
+                <div
+                  className="visiting-card"
+                  aria-label="Kaviarasu Photography visiting card"
+                >
+                  <div className="visiting-copy">
+                    <Aperture size={31} strokeWidth={1.35} aria-hidden="true" />
+                    <strong>Kaviarasu</strong>
+                    <span>{studio.tagline}</span>
+                    <div className="visiting-contact">
+                      <span>{studio.phoneLabel}</span>
+                      <span>{studio.email}</span>
+                    </div>
+                  </div>
+                  <img
+                    className="hero-image"
+                    src={hero.smallImage}
+                    srcSet={`${hero.smallImage} 768w, ${hero.image} 1536w`}
+                    sizes="(max-width: 760px) 42vw, 23vw"
+                    alt={hero.alt}
+                    fetchPriority="high"
+                    width="1536"
+                    height="1024"
+                    draggable={false}
+                  />
+                </div>
+              </div>
+              <div className="hero-foreground" aria-hidden="true" />
             </div>
             <div className="hero-shade" />
             <div className="story-pillar hero-pillar" aria-hidden="true" />
@@ -331,6 +294,16 @@ export default function App() {
                   Book Your Date
                 </a>
               </div>
+              <button
+                className="flashlight-toggle"
+                type="button"
+                aria-controls="studio-card"
+                aria-pressed={cardOpen}
+                onClick={() => setCardOpen((visible) => !visible)}
+              >
+                <Flashlight size={16} aria-hidden="true" />
+                {cardOpen ? "Hide visiting card" : "Reveal visiting card"}
+              </button>
             </div>
             <div className="hero-foot">
               <a href="#portfolio">
@@ -350,13 +323,10 @@ export default function App() {
         <section id="about" className="about">
           <div className="wrap about-grid">
             <figure className="about-photo" data-reveal>
-              <img
+              <AsciiPortrait
                 src={profile.image}
                 alt={profile.alt}
-                width="720"
-                height="1080"
-                loading="lazy"
-                decoding="async"
+                animate={quality !== "low"}
               />
               <figcaption>Illustrative studio portrait</figcaption>
             </figure>

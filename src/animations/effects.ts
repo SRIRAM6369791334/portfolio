@@ -126,7 +126,7 @@ export function enableMotion(high: boolean) {
         scrollTrigger: { trigger: element, start: "top 93%", once: true },
       });
     });
-    gsap.from(".about-photo img", {
+    gsap.from(".ascii-portrait", {
       scale: 1.055,
       clipPath: "inset(7% 2% 7% 2%)",
       scrollTrigger: {
@@ -191,12 +191,6 @@ export function enableMotion(high: boolean) {
     frame = requestAnimationFrame(() => {
       const x = (event.clientX / innerWidth - 0.5) * 2;
       const y = (event.clientY / innerHeight - 0.5) * 2;
-      if (host) {
-        host.style.setProperty("--silk-x", `${x * 7}px`);
-        host.style.setProperty("--silk-y", `${y * 5}px`);
-        host.style.setProperty("--silk-tilt", `${x * 2.8}deg`);
-        host.dataset.silkLite = "true";
-      }
       letters.forEach((letter, index) => {
         const shift = Math.sin(index * 0.28 + x * 1.2);
         letter.style.transform = `translate3d(${x * shift * 5}px,${y * shift * 8}px,0) rotate(${shift * x * 2}deg)`;
@@ -205,12 +199,6 @@ export function enableMotion(high: boolean) {
   }
   function unfollow() {
     cancelAnimationFrame(frame);
-    if (host) {
-      delete host.dataset.silkLite;
-      host.style.removeProperty("--silk-x");
-      host.style.removeProperty("--silk-y");
-      host.style.removeProperty("--silk-tilt");
-    }
     letters?.forEach((letter) => letter.style.removeProperty("transform"));
   }
   function reflect(event: PointerEvent) {

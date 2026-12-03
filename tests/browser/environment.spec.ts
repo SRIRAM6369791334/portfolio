@@ -127,7 +127,10 @@ test("reduced motion retains the hero photograph and persists the manual setting
   const site = page.locator(".site");
   await expect(site).toHaveAttribute("data-quality", "low");
   await expect(page.locator(".hero-image")).toBeVisible();
-  await expect(page.locator("canvas.silk")).toHaveCount(0);
+  await expect(page.locator(".flashlight-surface")).toHaveCSS(
+    "mask-image",
+    "none",
+  );
   await page
     .getByRole("button", { name: "Reduce motion", exact: true })
     .click();
@@ -224,4 +227,35 @@ test("the story flows from the mandapam through the film and album to booking", 
   await expect(
     page.getByText("Sample couple B", { exact: false }),
   ).toBeVisible();
+});
+
+test("the visiting card follows the flashlight and has a static alternative", async ({
+  page,
+  isMobile,
+}) => {
+  await page.goto("/");
+  const surface = page.locator(".flashlight-surface");
+  if (isMobile) {
+    await expect(surface).toHaveCSS("mask-image", "none");
+    return;
+  }
+
+  await expect(surface).toHaveCSS("opacity", "0");
+  await page.mouse.move(235, 240);
+  await expect(surface).toHaveCSS("opacity", "1");
+  const firstMask = await surface.evaluate(
+    (element) => getComputedStyle(element).maskImage,
+  );
+  await page.mouse.move(840, 440);
+  await expect
+    .poll(() =>
+      surface.evaluate((element) => getComputedStyle(element).maskImage),
+    )
+    .not.toBe(firstMask);
+
+  await page.getByRole("button", { name: "Reveal visiting card" }).click();
+  await expect(surface).toHaveCSS("mask-image", "none");
+  await expect(
+    page.getByRole("button", { name: "Hide visiting card" }),
+  ).toHaveAttribute("aria-pressed", "true");
 });
