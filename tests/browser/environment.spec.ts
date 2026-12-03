@@ -154,7 +154,6 @@ test("the hero camera follows scroll in both directions and respects reduced mot
   );
   await page.goto("/");
   const scene = page.locator(".hero-scene");
-  const foreground = page.locator(".hero-foreground");
   await expect(page.locator("#home + #portfolio")).toHaveCount(1);
   const scale = () =>
     scene.evaluate((element) => {
@@ -165,10 +164,15 @@ test("the hero camera follows scroll in both directions and respects reduced mot
     window.scrollTo({ top: innerHeight * 0.55, behavior: "instant" }),
   );
   await expect.poll(scale).toBeGreaterThan(1.015);
-  if (await page.evaluate(() => innerWidth >= 761))
-    await expect
-      .poll(() => foreground.evaluate((el) => +getComputedStyle(el).opacity))
-      .toBeGreaterThan(0.1);
+  await expect
+    .poll(() =>
+      page
+        .locator(".hero-shade")
+        .evaluate(
+          (el) => +getComputedStyle(el).getPropertyValue("--scroll-shade"),
+        ),
+    )
+    .toBeGreaterThan(0.17);
   await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
   await expect.poll(scale).toBeLessThan(1.005);
   await page.emulateMedia({ reducedMotion: "reduce" });
@@ -181,7 +185,6 @@ test("the hero camera follows scroll in both directions and respects reduced mot
 
 test("the story flows from the mandapam through the film and album to booking", async ({
   page,
-  isMobile,
 }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.addInitScript(() =>
@@ -191,19 +194,8 @@ test("the story flows from the mandapam through the film and album to booking", 
   await expect(
     page.locator("#home + #portfolio + #films + .testimonials + #contact"),
   ).toHaveCount(1);
-  if (!isMobile) {
-    await expect(page.locator(".hero")).toHaveCSS("position", "sticky");
-    await page.evaluate(() =>
-      scrollTo({ top: 0.9 * innerHeight, behavior: "instant" }),
-    );
-    await expect
-      .poll(() =>
-        page
-          .locator(".hero-pillar")
-          .evaluate((el) => Number(getComputedStyle(el).opacity)),
-      )
-      .toBeGreaterThan(0.05);
-  }
+  await expect(page.locator(".hero")).not.toHaveCSS("position", "sticky");
+  await expect(page.locator(".story-pillar")).toHaveCount(0);
   const curtainProgress = () =>
     page
       .locator(".film-poster")

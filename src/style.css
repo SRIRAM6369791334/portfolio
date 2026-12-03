@@ -1478,13 +1478,12 @@ html:has([data-quality="low"]) {
   box-shadow: 0 30px 65px #090f0b47;
 }
 
-/* The photograph and Silk canvas share the same camera plane. */
+/* Keep the photograph inside the hero during the scroll exit. */
 .hero {
   overflow: clip;
 }
 
-.hero-scene,
-.hero-foreground {
+.hero-scene {
   position: absolute;
   inset: 0;
   pointer-events: none;
@@ -1496,40 +1495,17 @@ html:has([data-quality="low"]) {
   z-index: -4;
 }
 
-.hero-foreground {
-  z-index: -3;
-  opacity: 0;
-  mask-image: linear-gradient(90deg, transparent 88%, #000 98%);
-  transform-origin: 88% 48%;
-}
-
-.hero-foreground img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: 50% 48%;
-}
-
 .hero-shade::after {
   position: absolute;
   inset: 0;
-  background: linear-gradient(0deg, #101914, #171d1480 24%, transparent 65%);
+  background: linear-gradient(0deg, #0d120f, transparent 57%);
   opacity: var(--scroll-shade, 0);
   content: "";
 }
 
 .portfolio {
   position: relative;
-  padding-top: max(92px, clamp(70px, 10vw, 150px));
-}
-
-.portfolio::before {
-  position: absolute;
-  inset: 0 0 auto;
-  height: clamp(30px, 6vw, 92px);
-  background: linear-gradient(180deg, #101914, #6f6953 34%, #eee7da);
-  pointer-events: none;
-  content: "";
+  border-top: 1px solid #b3976d;
 }
 
 @supports (animation-timeline: view()) {
@@ -1556,45 +1532,11 @@ html:has([data-quality="low"]) {
   }
 }
 
-/* Scroll through the shot while the stage remains in the viewport. */
 .hero-track {
   position: relative;
   background: #101914;
 }
-.hero-inner {
-  opacity: var(--story-copy, 1);
-  translate: 0 var(--story-copy-lift, 0);
-}
-.hero-inner:focus-within {
-  opacity: 1;
-  translate: none;
-}
 
-.story-pillar {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  z-index: 4;
-  opacity: 0;
-  pointer-events: none;
-  background: #372b1d url("/images/hero.webp") 95% 48% / 700% auto no-repeat;
-  mask-image: linear-gradient(
-    90deg,
-    transparent,
-    #000 8%,
-    #000 89%,
-    transparent
-  );
-}
-.hero-pillar {
-  right: 0;
-  width: 43%;
-}
-.gallery-pillar {
-  left: 0;
-  width: min(33%, 370px);
-  height: min(42vh, 330px);
-}
 .portfolio {
   overflow: clip;
 }
@@ -1660,28 +1602,9 @@ html:has([data-quality="low"]) {
   background: linear-gradient(145deg, #865a35 0%, #54402d 40%, #243024 85%);
 }
 
-@media (min-width: 761px) and (prefers-reduced-motion: no-preference) {
-  .site:not([data-quality="low"]) .hero-track {
-    min-height: 182svh;
-  }
-  .site:not([data-quality="low"]) .hero-track > .hero {
-    position: sticky;
-    top: 0;
-  }
-}
-
-@media (max-width: 760px), (prefers-reduced-motion: reduce) {
-  .story-pillar {
-    display: none;
-  }
-}
-
 /* Shared color and spacing across the photography, film and studio spreads. */
 .portfolio {
   background: #f1eadd;
-}
-.portfolio::before {
-  background: linear-gradient(180deg, #101914, #77705b 34%, #f1eadd);
 }
 .portfolio .filters {
   gap: 5px 9px;
@@ -2012,11 +1935,6 @@ html:has([data-quality="low"]) {
   inset: 0;
   z-index: -3;
   pointer-events: none;
-}
-.hero--flashlight .hero-foreground {
-  mask-image: none;
-  opacity: 0;
-  background: radial-gradient(ellipse at 78% 37%, #e2be7826, transparent 42%);
 }
 .visiting-card {
   position: absolute;

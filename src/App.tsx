@@ -254,7 +254,6 @@ export default function App() {
                   decoding="async"
                 />
               </div>
-              <div className="hero-foreground" aria-hidden="true" />
             </div>
             <div className="hero-card-layer" id="studio-card">
               <div
@@ -283,7 +282,6 @@ export default function App() {
               </div>
             </div>
             <div className="hero-shade" />
-            <div className="story-pillar hero-pillar" aria-hidden="true" />
             <div className="wrap hero-inner">
               <p className="eyebrow hero-eyebrow">
                 <span /> {studio.tagline}
