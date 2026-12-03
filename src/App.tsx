@@ -103,6 +103,7 @@ export default function App() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [cardOpen, setCardOpen] = useState(false);
+  const [activeService, setActiveService] = useState(0);
   const [enquiry, setEnquiry] = useState({ type: "", count: 0 });
   const menuButton = useRef<HTMLButtonElement>(null);
   const menu = useRef<HTMLElement>(null);
@@ -409,7 +410,16 @@ export default function App() {
         <FeaturedStory />
         <WeddingCoverage />
         <section id="services" className="services" data-wedding-backdrop>
-          <WeddingBackdrop base="silk" reveal="mandapam" />
+          <WeddingBackdrop
+            base="silk"
+            reveal={
+              activeService === 1 || activeService === 3
+                ? "reception"
+                : activeService === 2
+                  ? "courtyard"
+                  : "mandapam"
+            }
+          />
           <div className="wrap">
             <div className="section-heading" data-reveal>
               <div>
@@ -425,19 +435,33 @@ export default function App() {
                 friends, or a wedding told in photographs and film.
               </p>
             </div>
+            <figure className="service-preview">
+              <img
+                key={services[activeService].photo}
+                src={`/images/${services[activeService].photo}.webp`}
+                alt=""
+                loading="lazy"
+                decoding="async"
+              />
+              <figcaption aria-live="polite">
+                {services[activeService].name}
+              </figcaption>
+            </figure>
             <div className="service-list">
-              {services.map(({ name, photo, text, icon: Icon }) => (
+              {services.map(({ name, text, icon: Icon }, index) => (
                 <article key={name} data-reveal>
-                  <img
-                    className="service-photo"
-                    src={`/images/${photo}.webp`}
-                    alt=""
-                    loading="lazy"
-                    decoding="async"
-                  />
                   <Icon size={27} strokeWidth={1.35} aria-hidden="true" />
                   <div>
-                    <h3>{name}</h3>
+                    <h3>
+                      <button
+                        type="button"
+                        className="service-picker"
+                        aria-pressed={activeService === index}
+                        onClick={() => setActiveService(index)}
+                      >
+                        {name}
+                      </button>
+                    </h3>
                     <p>{text}</p>
                   </div>
                   <a
@@ -500,14 +524,35 @@ export default function App() {
                 </a>
               </div>
             </div>
-            <img
-              src="/images/wedding-mandapam.webp"
-              width="500"
-              height="1000"
-              alt=""
-              loading="lazy"
-              decoding="async"
-            />
+            <div className="footer-prints">
+              <a href="#chapter-dawn" aria-label="Explore Dawn">
+                <img
+                  src="/images/portrait-small.webp"
+                  width="384"
+                  height="384"
+                  alt=""
+                  loading="lazy"
+                />
+              </a>
+              <a href="#chapter-muhurtham" aria-label="Explore the muhurtham">
+                <img
+                  src="/images/wedding-mandapam.webp"
+                  width="500"
+                  height="1000"
+                  alt=""
+                  loading="lazy"
+                />
+              </a>
+              <a href="#chapter-night" aria-label="Explore Night">
+                <img
+                  src="/images/wedding-reception.webp"
+                  width="500"
+                  height="1000"
+                  alt=""
+                  loading="lazy"
+                />
+              </a>
+            </div>
           </div>
           <div className="footer-main">
             <div>

@@ -46,9 +46,11 @@ export function Gallery() {
           matchMedia("(prefers-reduced-motion: reduce)").matches ||
           document.querySelector('[data-quality="low"]')
             ? "none"
-            : "fade",
+            : "zoom",
         returnFocus: false,
-        dataSource: source.map((photo) => ({
+        dataSource: source.map((photo, photoIndex) => ({
+          element: photoIndex === index ? trigger : undefined,
+          thumbCropped: true,
           src: `/images/${photo.id}.webp`,
           width: "width" in photo ? photo.width : 512,
           height: "height" in photo ? photo.height : 512,
@@ -88,12 +90,11 @@ export function Gallery() {
     }
   }
 
-  const openFromStory = (
-    photo: (typeof photographs)[number],
-    trigger: HTMLButtonElement,
-  ) => {
-    const index = photographs.indexOf(photo);
-    if (index >= 0) void open(index, trigger, photographs);
+  const openFromStory = (photo: GalleryPhoto, trigger: HTMLButtonElement) => {
+    const source: readonly GalleryPhoto[] =
+      "width" in photo ? weddingEdit : photographs;
+    const index = source.indexOf(photo);
+    if (index >= 0) void open(index, trigger, source);
   };
 
   return (

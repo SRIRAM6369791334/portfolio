@@ -1,5 +1,5 @@
 import { WeddingBackdrop } from "../components/WeddingBackdrop";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { BookOpen, Plus } from "lucide-react";
 import { photographs } from "../content";
 
@@ -60,6 +60,7 @@ const questions = [
 export function FeaturedStory() {
   const [active, setActive] = useState(0);
   const { photo, label, description } = moments[active];
+  const touchStart = useRef<number | null>(null);
 
   return (
     <section
@@ -101,17 +102,52 @@ export function FeaturedStory() {
             Explore the full gallery
           </a>
         </div>
-        <figure className="story-frame" key={photo.id}>
-          <img
-            src={`/images/${photo.id}.webp`}
-            alt={photo.alt}
-            width="512"
-            height="512"
-            loading="lazy"
-            decoding="async"
-          />
-          <figcaption>{photo.title}</figcaption>
-        </figure>
+        <div
+          className="story-album"
+          onTouchStart={(event) => {
+            touchStart.current = event.touches[0].clientX;
+          }}
+          onTouchEnd={(event) => {
+            if (touchStart.current === null) return;
+            const delta = event.changedTouches[0].clientX - touchStart.current;
+            touchStart.current = null;
+            if (Math.abs(delta) > 45)
+              setActive(
+                Math.max(
+                  0,
+                  Math.min(moments.length - 1, active + (delta < 0 ? 1 : -1)),
+                ),
+              );
+          }}
+        >
+          <figure className="story-frame" key={photo.id}>
+            <img
+              src={`/images/${photo.id}.webp`}
+              alt={photo.alt}
+              width="512"
+              height="512"
+              loading="lazy"
+              decoding="async"
+            />
+            <figcaption>{photo.title}</figcaption>
+          </figure>
+          <div className="album-controls">
+            <button
+              type="button"
+              disabled={active === 0}
+              onClick={() => setActive(active - 1)}
+            >
+              Previous page
+            </button>
+            <button
+              type="button"
+              disabled={active === moments.length - 1}
+              onClick={() => setActive(active + 1)}
+            >
+              Next page
+            </button>
+          </div>
+        </div>
       </div>
     </section>
   );

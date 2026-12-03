@@ -91,6 +91,47 @@ export function enableMotion(high: boolean) {
     }
 
     gsap.fromTo(
+      ".story-album",
+      { "--arch": 0 },
+      {
+        "--arch": 1,
+        ease: "none",
+        scrollTrigger: {
+          trigger: ".story-album",
+          start: "top 95%",
+          end: "top 42%",
+          scrub: true,
+        },
+      },
+    );
+    if (desktop.matches) {
+      gsap.fromTo(
+        "[data-diorama]",
+        { "--depth": 0 },
+        {
+          "--depth": 1,
+          ease: "none",
+          scrollTrigger: {
+            trigger: "[data-diorama]",
+            start: "top 90%",
+            end: "bottom 20%",
+            scrub: true,
+          },
+        },
+      );
+    }
+    gsap.from(".footer-prints a", {
+      y: 14,
+      opacity: 0.55,
+      stagger: 0.09,
+      duration: 0.45,
+      scrollTrigger: {
+        trigger: ".footer-prints",
+        start: "top 93%",
+        once: true,
+      },
+    });
+    gsap.fromTo(
       ".film-poster",
       { "--curtain": 0 },
       {

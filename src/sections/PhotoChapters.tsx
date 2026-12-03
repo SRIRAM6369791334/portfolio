@@ -2,9 +2,9 @@ import { WeddingBackdrop } from "../components/WeddingBackdrop";
 import { useEffect, useRef } from "react";
 import { Maximize2 } from "lucide-react";
 import chapters from "../../content/chapters.json";
-import { photographs } from "../content";
+import { photographs, weddingEdit } from "../content";
 
-type Photo = (typeof photographs)[number];
+type Photo = (typeof photographs)[number] | (typeof weddingEdit)[number];
 type OpenPhoto = (photo: Photo, trigger: HTMLButtonElement) => void;
 
 export function PhotoChapters({ open }: { open: OpenPhoto }) {
@@ -44,17 +44,42 @@ export function PhotoChapters({ open }: { open: OpenPhoto }) {
             <button
               type="button"
               className="chapter-photo"
+              data-diorama={chapter.id === "muhurtham" || undefined}
               aria-label={`Open ${chapter.title} photograph`}
-              onClick={(event) => open(frame, event.currentTarget)}
+              onClick={(event) =>
+                open(
+                  chapter.id === "muhurtham" ? weddingEdit[1] : frame,
+                  event.currentTarget,
+                )
+              }
             >
               <img
-                src={`/images/${frame.id}.webp`}
-                alt={frame.alt}
-                width="512"
-                height="512"
+                src={`/images/${chapter.id === "muhurtham" ? weddingEdit[1].id : frame.id}.webp`}
+                alt={
+                  chapter.id === "muhurtham" ? weddingEdit[1].alt : frame.alt
+                }
+                width={chapter.id === "muhurtham" ? 500 : 512}
+                height={chapter.id === "muhurtham" ? 1000 : 512}
                 loading="lazy"
                 decoding="async"
               />
+              {chapter.id === "muhurtham" && (
+                <span className="muhurtham-depth" aria-hidden="true">
+                  <img
+                    src="/images/backdrop-mandapam.webp"
+                    alt=""
+                    className="depth-setting"
+                    loading="lazy"
+                  />
+                  <img
+                    src="/images/wedding-mandapam.webp"
+                    alt=""
+                    className="depth-couple"
+                    loading="lazy"
+                  />
+                  <span className="depth-edge" />
+                </span>
+              )}
               <span className="chapter-expand">
                 <Maximize2 size={17} aria-hidden="true" />
               </span>
@@ -71,6 +96,7 @@ export function ContactSheet({ open }: { open: OpenPhoto }) {
   const loupe = useRef<HTMLDivElement>(null);
   const snapshot = useRef({ left: 0, top: 0, width: 0, height: 0 });
   const timer = useRef(0);
+  const drag = useRef<{ x: number; left: number; moved: boolean } | null>(null);
   useEffect(() => () => clearTimeout(timer.current), []);
 
   const leave = () => {
@@ -97,6 +123,41 @@ export function ContactSheet({ open }: { open: OpenPhoto }) {
         <div
           className="sheet-frames"
           ref={strip}
+          onPointerDown={(event) => {
+            if (event.pointerType !== "mouse" || event.button !== 0) return;
+            drag.current = {
+              x: event.clientX,
+              left: event.currentTarget.scrollLeft,
+              moved: false,
+            };
+          }}
+          onPointerMove={(event) => {
+            const start = drag.current;
+            if (!start || !event.buttons || event.pointerType !== "mouse")
+              return;
+            const distance = event.clientX - start.x;
+            if (Math.abs(distance) < 8 && !start.moved) return;
+            start.moved = true;
+            event.currentTarget.dataset.dragging = "true";
+            event.currentTarget.setPointerCapture(event.pointerId);
+            event.currentTarget.scrollLeft = start.left - distance;
+            leave();
+          }}
+          onPointerUp={(event) => {
+            delete event.currentTarget.dataset.dragging;
+          }}
+          onPointerCancel={(event) => {
+            drag.current = null;
+            delete event.currentTarget.dataset.dragging;
+          }}
+          onClickCapture={(event) => {
+            if (drag.current?.moved && event.detail > 0) {
+              event.preventDefault();
+              event.stopPropagation();
+            }
+            drag.current = null;
+          }}
+          onDragStart={(event) => event.preventDefault()}
           onPointerLeave={leave}
           onScroll={leave}
         >

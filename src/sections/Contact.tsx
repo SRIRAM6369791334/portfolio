@@ -1,5 +1,5 @@
 import { WeddingBackdrop } from "../components/WeddingBackdrop";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { CalendarDays, Mail, MessageCircle, Phone } from "lucide-react";
 import { services, studio, whatsapp } from "../content";
@@ -17,20 +17,7 @@ export function Contact({
   selection: { type: string; count: number };
   animateInvitation: boolean;
 }) {
-  const invitation = useRef<HTMLDivElement>(null);
   const [invitationOpen, setInvitationOpen] = useState(false);
-  useEffect(() => {
-    const card = invitation.current;
-    if (!animateInvitation || !card || invitationOpen) return;
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) setInvitationOpen(true);
-      },
-      { threshold: 0.45 },
-    );
-    observer.observe(card);
-    return () => observer.disconnect();
-  }, [animateInvitation, invitationOpen]);
 
   const [status, setStatus] = useState("");
   const [draft, setDraft] = useState("");
@@ -146,15 +133,32 @@ export function Contact({
         <div className="invitation-stage">
           <div
             className="pathirikai"
-            ref={invitation}
             data-open={invitationOpen || !animateInvitation}
           >
             <div className="pathirikai-paper">
               <span lang="ta">அன்புடன் அழைக்கிறோம்</span>
               <p>You’re invited to get in touch</p>
             </div>
-            <div className="pathirikai-flap is-left" aria-hidden="true" />
-            <div className="pathirikai-flap is-right" aria-hidden="true" />
+            <div className="pathirikai-flap is-left" aria-hidden="true">
+              <span className="flap-front" />
+              <span className="flap-back" />
+            </div>
+            <div className="pathirikai-flap is-right" aria-hidden="true">
+              <span className="flap-front" />
+              <span className="flap-back" />
+            </div>
+            {animateInvitation && !invitationOpen && (
+              <button
+                type="button"
+                className="pathirikai-seal"
+                onClick={() => {
+                  setInvitationOpen(true);
+                  document.getElementById("enquiry-title")?.focus();
+                }}
+              >
+                Open invitation
+              </button>
+            )}
           </div>
           <form
             className="enquiry"
@@ -163,7 +167,9 @@ export function Contact({
             aria-labelledby="enquiry-title"
           >
             <div className="enquiry-heading span">
-              <h3 id="enquiry-title">Tell us about your day.</h3>
+              <h3 id="enquiry-title" tabIndex={-1}>
+                Tell us about your day.
+              </h3>
             </div>
             <label>
               Full name

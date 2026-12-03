@@ -370,3 +370,43 @@ test("reveals wedding backdrop with a fluid pointer trail and keeps the footer u
   await footer.getByRole("link", { name: "Wedding Edit" }).click();
   await expect(page).toHaveURL(/#wedding-edit$/);
 });
+
+test("turns album pages, changes service scenes, and opens the invitation", async ({
+  page,
+  isMobile,
+}) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Next page" }).click();
+  await expect(page.locator(".story-description h3")).toHaveText(
+    "A quiet moment",
+  );
+  await page.getByRole("button", { name: "Previous page" }).click();
+  await expect(page.locator(".story-description h3")).toHaveText(
+    "The ceremony",
+  );
+  await page
+    .getByRole("button", { name: "Wedding Videography", exact: true })
+    .click();
+  await expect(page.locator(".service-preview figcaption")).toHaveText(
+    "Wedding Videography",
+  );
+  await expect(
+    page.locator("#services .wedding-backdrop-reveal"),
+  ).toHaveAttribute("href", "/images/backdrop-reception.webp");
+  const seal = page.getByRole("button", { name: "Open invitation" });
+  if (isMobile) {
+    await expect(seal).toHaveCount(0);
+  } else {
+    await seal.click();
+    await expect(page.locator(".pathirikai")).toHaveAttribute(
+      "data-open",
+      "true",
+    );
+    await expect(page.locator("#enquiry-title")).toBeFocused();
+  }
+  await page
+    .getByRole("contentinfo")
+    .getByRole("link", { name: "Explore the muhurtham" })
+    .click();
+  await expect(page).toHaveURL(/#chapter-muhurtham$/);
+});

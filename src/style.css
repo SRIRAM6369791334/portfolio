@@ -2786,7 +2786,7 @@ html:has([data-quality="low"]) {
   background: #6b302b;
   visibility: hidden;
   pointer-events: none;
-  backface-visibility: hidden;
+  transform-style: preserve-3d;
   transform-origin: left center;
 }
 .pathirikai-flap.is-right {
@@ -2814,7 +2814,7 @@ html:has([data-quality="low"]) {
     }
     to {
       visibility: hidden;
-      transform: rotateY(-105deg);
+      transform: rotateY(-145deg);
     }
   }
   @keyframes unfold-right {
@@ -2824,7 +2824,7 @@ html:has([data-quality="low"]) {
     }
     to {
       visibility: hidden;
-      transform: rotateY(105deg);
+      transform: rotateY(145deg);
     }
   }
 }
@@ -2856,7 +2856,7 @@ html:has([data-quality="low"]) {
     }
     to {
       visibility: hidden;
-      transform: rotateX(105deg);
+      transform: rotateX(145deg);
     }
   }
 }
@@ -3203,5 +3203,225 @@ html:has([data-quality="low"]) {
   }
   .footer-invitation img {
     width: min(100%, 14rem);
+  }
+}
+
+.story-album {
+  --arch: 1;
+  min-width: 0;
+  perspective: 1100px;
+  touch-action: pan-y;
+}
+
+.story-album .story-frame {
+  margin: 0;
+  clip-path: inset(
+    0 round calc((1 - var(--arch)) * 47%) calc((1 - var(--arch)) * 47%) 0 0
+  );
+  transform-origin: left center;
+}
+.album-controls {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-top: 0.8rem;
+}
+.album-controls button {
+  min-height: 44px;
+  border: 1px solid currentColor;
+  background: transparent;
+  color: inherit;
+  padding: 0.35rem 0.65rem;
+}
+.album-controls button:disabled {
+  opacity: 0.58;
+}
+.chapter-photo[data-diorama] > img {
+  aspect-ratio: 5 / 4;
+}
+.muhurtham-depth {
+  display: none;
+}
+.sheet-frames[data-dragging] {
+  cursor: grabbing;
+  scroll-snap-type: none;
+  user-select: none;
+}
+.sheet-frames[data-dragging] button {
+  cursor: grabbing;
+  transform: rotate(-1deg) translateY(-2px);
+}
+
+.film-poster::before,
+.film-poster::after {
+  content: "";
+  position: absolute;
+  z-index: 2;
+  inset: 0 0 auto;
+  height: 9%;
+  background: #130d0a;
+  transform: scaleY(var(--curtain));
+  transform-origin: top;
+  pointer-events: none;
+}
+.film-poster::after {
+  inset: auto 0 0;
+  transform-origin: bottom;
+}
+
+.service-preview {
+  position: relative;
+  margin: 0 0 2rem;
+  background: #321912;
+  color: #fff1dc;
+  overflow: hidden;
+}
+.service-preview img {
+  display: block;
+  width: 100%;
+  height: clamp(15rem, 40vw, 30rem);
+  object-fit: cover;
+  object-position: center 53%;
+}
+.service-preview figcaption {
+  padding: 0.8rem 1rem;
+}
+.service-picker {
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+}
+.service-picker[aria-pressed="true"] {
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+
+.pathirikai-seal {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  transform: translate(-50%, -50%);
+  z-index: 2;
+  min-width: 5.5rem;
+  min-height: 4.2rem;
+  border-radius: 50%;
+  box-shadow:
+    0 2px 8px #2814127d,
+    inset 0 0 0 3px #8c3c31;
+  padding: 0.45rem 0.65rem;
+  border: 1px solid #e4b078;
+  background: #71352e;
+  color: #fff1dc;
+  cursor: pointer;
+}
+.pathirikai-flap span {
+  position: absolute;
+  inset: 0.55rem;
+  border: 1px solid #d2a26e;
+  background: repeating-linear-gradient(
+    45deg,
+    transparent 0 8px,
+    #d2a26e17 8px 9px
+  );
+}
+
+.footer-invitation {
+  grid-template-columns: minmax(0, 1fr) minmax(16rem, 28rem);
+}
+.footer-prints {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: center;
+  gap: 0.5rem;
+}
+.footer-prints a {
+  display: block;
+}
+.footer-prints img {
+  min-width: 0;
+  width: 100%;
+  border: 4px solid #e7d0aa;
+  border-radius: 0;
+  aspect-ratio: 3 / 4;
+}
+.footer-prints a:nth-child(2) {
+  margin-top: -1.3rem;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .site:not([data-quality="low"]) .story-album .story-frame {
+    animation: album-turn 0.55s ease-out both;
+  }
+  .site:not([data-quality="low"]) .service-preview img {
+    animation: service-dissolve 0.3s ease-out both;
+  }
+  @keyframes album-turn {
+    from {
+      transform: rotateY(-22deg);
+      opacity: 0.55;
+    }
+    to {
+      transform: rotateY(0);
+      opacity: 1;
+    }
+  }
+  @keyframes service-dissolve {
+    from {
+      opacity: 0.5;
+    }
+  }
+}
+@media (min-width: 761px) and (prefers-reduced-motion: no-preference) {
+  .site:not([data-quality="low"]) .muhurtham-depth {
+    display: block;
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+  }
+  .muhurtham-depth img {
+    position: absolute;
+    inset: 0;
+    height: 100%;
+    width: 100%;
+    object-fit: cover;
+    transition: none;
+  }
+  .muhurtham-depth .depth-setting {
+    transform: scale(calc(1.03 + var(--depth, 0) * 0.06));
+  }
+  .muhurtham-depth .depth-couple {
+    object-position: center 52%;
+    clip-path: ellipse(47% 59% at 53% 65%);
+    transform: translateY(calc(var(--depth, 0) * -4%))
+      scale(calc(1 + var(--depth, 0) * 0.13));
+  }
+  .depth-edge {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(105deg, #4023139c, transparent 27%);
+    transform: translateX(calc(var(--depth, 0) * -22%));
+  }
+}
+@media (max-width: 680px) {
+  .footer-invitation {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.pathirikai-flap span {
+  backface-visibility: hidden;
+  inset: 0;
+  box-shadow: inset 0 0 0 0.5rem #71352e;
+}
+.pathirikai-flap .flap-back {
+  transform: rotateY(180deg);
+  background-color: #b07054;
+}
+@media (max-width: 680px) {
+  .pathirikai-flap .flap-back {
+    transform: rotateX(180deg);
   }
 }
