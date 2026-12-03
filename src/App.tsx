@@ -75,12 +75,16 @@ export default function App() {
   const [enquiry, setEnquiry] = useState({ type: "", count: 0 });
   const image = useRef<HTMLImageElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
+  const canPullCloth =
+    quality !== "low" &&
+    matchMedia("(hover: hover) and (pointer: fine)").matches;
   const progress = useRef<HTMLDivElement>(null);
   const menuButton = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     const media = [
       matchMedia("(pointer: coarse) and (max-width: 900px)"),
+      matchMedia("(hover: hover) and (pointer: fine)"),
       matchMedia("(prefers-reduced-motion: reduce)"),
       matchMedia("(hover: hover) and (pointer: fine) and (min-width: 900px)"),
     ];
@@ -133,29 +137,12 @@ export default function App() {
     if (quality === "low") return;
     let disposed = false;
     let cleanMotion: (() => void) | undefined;
-    let cleanSilk: (() => void) | undefined;
     const launch = () => {
       void import("./animations/effects")
         .then(({ enableMotion }) => {
           if (!disposed) cleanMotion = enableMotion(quality === "high");
         })
         .catch(() => {});
-      if (quality === "high" && image.current && canvas.current) {
-        const heroImage = image.current;
-        const surface = canvas.current;
-        void heroImage
-          .decode()
-          .then(() => import("./animations/silk"))
-          .then(({ mountSilk }) => {
-            if (!disposed)
-              cleanSilk = mountSilk(surface, heroImage, () =>
-                setQuality("medium"),
-              );
-          })
-          .catch(() => {
-            if (!disposed) setQuality("medium");
-          });
-      }
     };
     const supportsIdle = typeof requestIdleCallback === "function";
     const idle = supportsIdle
@@ -166,9 +153,62 @@ export default function App() {
       if (supportsIdle) cancelIdleCallback(idle);
       else clearTimeout(idle);
       cleanMotion?.();
-      cleanSilk?.();
     };
   }, [quality]);
+
+  useEffect(() => {
+    const surface = canvas.current;
+    const heroImage = image.current;
+    const section = surface?.closest("section");
+    if (!canPullCloth || !surface || !heroImage || !section) return;
+    let disposed = false;
+    let loading = false;
+    let mounted:
+      ReturnType<typeof import("./animations/silk").mountSilk> | undefined;
+    let cursor: PointerEvent | undefined;
+
+    function fallback() {
+      mounted?.dispose();
+      mounted = undefined;
+      section?.removeEventListener("pointermove", pull);
+    }
+    function pull(event: PointerEvent) {
+      if (event.pointerType !== "mouse") return;
+      if (mounted) {
+        mounted.pull(event);
+        return;
+      }
+      cursor = event;
+      if (loading) return;
+      loading = true;
+      void heroImage
+        ?.decode()
+        .then(() => import("./animations/silk"))
+        .then(({ mountSilk }) => {
+          if (disposed || !surface || !heroImage || !section) return;
+          mounted = mountSilk(
+            surface,
+            heroImage,
+            fallback,
+            quality === "medium",
+          );
+          if (cursor) mounted?.pull(cursor);
+        })
+        .catch(fallback);
+    }
+    function release() {
+      cursor = undefined;
+      mounted?.release();
+    }
+
+    section.addEventListener("pointermove", pull);
+    section.addEventListener("pointerleave", release);
+    return () => {
+      disposed = true;
+      fallback();
+      section.removeEventListener("pointerleave", release);
+    };
+  }, [canPullCloth, quality]);
 
   function toggleMotion() {
     localStorage.setItem("kav-reduced", String(!reduced));
@@ -250,7 +290,7 @@ export default function App() {
             onLoad={() => setLoading(false)}
             onError={() => setLoading(false)}
           />
-          {quality === "high" && (
+          {canPullCloth && (
             <canvas className="silk" aria-hidden="true" ref={canvas} />
           )}
           <div className="hero-shade" />

@@ -77,9 +77,10 @@ export function enableMotion(high: boolean) {
     frame = requestAnimationFrame(() => {
       const x = (event.clientX / innerWidth - 0.5) * 2;
       const y = (event.clientY / innerHeight - 0.5) * 2;
-      if (!high && host) {
+      if (host) {
         host.style.setProperty("--silk-x", `${x * 7}px`);
         host.style.setProperty("--silk-y", `${y * 5}px`);
+        host.style.setProperty("--silk-tilt", `${x * 2.8}deg`);
         host.dataset.silkLite = "true";
       }
       letters.forEach((letter, index) => {
@@ -94,6 +95,7 @@ export function enableMotion(high: boolean) {
       delete host.dataset.silkLite;
       host.style.removeProperty("--silk-x");
       host.style.removeProperty("--silk-y");
+      host.style.removeProperty("--silk-tilt");
     }
     letters?.forEach((letter) => letter.style.removeProperty("transform"));
   }

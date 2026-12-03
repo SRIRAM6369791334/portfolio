@@ -1,4 +1,5 @@
 import {
+  CanvasTexture,
   LinearFilter,
   Mesh,
   OrthographicCamera,
@@ -6,7 +7,6 @@ import {
   Scene,
   ShaderMaterial,
   SRGBColorSpace,
-  Texture,
   Vector2,
   WebGLRenderer,
 } from "three";
@@ -15,28 +15,44 @@ export function mountSilk(
   canvas: HTMLCanvasElement,
   image: HTMLImageElement,
   onSlow: () => void,
+  economy: boolean,
 ) {
-  const renderer = new WebGLRenderer({
-    canvas,
-    alpha: false,
+  const context = canvas.getContext("webgl2", {
     antialias: false,
+    alpha: false,
+    preserveDrawingBuffer: true,
     powerPreference: "low-power",
   });
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 1.15));
-  const texture = new Texture(image);
+  if (!context) return;
+  const photograph = document.createElement("canvas");
+  photograph.width = image.naturalWidth;
+  photograph.height = image.naturalHeight;
+  const pixels = photograph.getContext("2d");
+  if (!pixels || !photograph.width || !photograph.height) return;
+  pixels.drawImage(image, 0, 0);
+  const renderer = new WebGLRenderer({ canvas, context });
+  renderer.setPixelRatio(Math.min(devicePixelRatio, economy ? 0.68 : 1));
+  const texture = new CanvasTexture(photograph);
   texture.colorSpace = SRGBColorSpace;
   texture.minFilter = LinearFilter;
   texture.generateMipmaps = false;
   texture.needsUpdate = true;
-  const pointer = new Vector2(0.68, 0.5);
-  const target = pointer.clone();
+
+  const cursor = new Vector2(0.5, 0.5);
+  const target = cursor.clone();
+  const drag = new Vector2();
+  const lag = new Vector2();
+  const uniforms = {
+    photo: { value: texture },
+    cursor: { value: cursor },
+    drag: { value: drag },
+    tension: { value: 0 },
+    cover: { value: new Vector2(1, 1) },
+    aspect: { value: 1 },
+  };
+
   const material = new ShaderMaterial({
-    uniforms: {
-      photo: { value: texture },
-      cursor: { value: pointer },
-      strength: { value: 0 },
-      cover: { value: new Vector2(1, 1) },
-    },
+    uniforms,
     vertexShader: `
       varying vec2 pos;
       void main() {
@@ -48,17 +64,27 @@ export function mountSilk(
       varying vec2 pos;
       uniform sampler2D photo;
       uniform vec2 cursor;
+      uniform vec2 drag;
       uniform vec2 cover;
-      uniform float strength;
+      uniform float tension;
+      uniform float aspect;
       void main() {
         vec2 delta = pos - cursor;
-        float distanceToCursor = length(delta);
-        float envelope = exp(-6.2 * distanceToCursor) * strength;
-        float fold = sin(delta.x * 17.0 - delta.y * 9.0) * envelope;
-        float edge = smoothstep(0.0, 0.12, min(min(pos.x, 1.0-pos.x), min(pos.y, 1.0-pos.y)));
-        vec2 warped = (pos - 0.5 + vec2(fold * 0.025, fold * 0.034) * edge) * cover + 0.5;
-        vec4 color = texture2D(photo, clamp(warped, 0.0, 1.0));
-        color.rgb *= 1.0 + fold * edge * 0.1;
+        float distanceToGrip = length(delta * vec2(aspect * 0.76, 1.0));
+        float grip = exp(-6.5 * distanceToGrip * distanceToGrip);
+        // UV y = 1 is the hanging rail. The cloth gains slack toward the hem.
+        float slack = pow(1.0 - pos.y, 1.45);
+        float side = smoothstep(0.0, 0.075, min(pos.x, 1.0 - pos.x));
+        float reach = slack * side;
+        float phase = delta.x * 25.0 + delta.y * 9.0 + drag.x * 12.0;
+        float fold = sin(phase) * grip;
+        vec2 pull = vec2((cursor.x - 0.5) * 0.17, -0.045 - (1.0 - cursor.y) * 0.09);
+        vec2 displacement = grip * (pull + drag * vec2(0.72, 0.56));
+        displacement += vec2(fold * 0.032, sin(phase * 0.75) * grip * 0.037);
+        vec2 sampleAt = (pos - 0.5 - displacement * reach * tension) * cover + 0.5;
+        sampleAt.y += (1.0 - cover.y) * 0.02;
+        vec4 color = texture2D(photo, clamp(sampleAt, 0.0, 1.0));
+        color.rgb *= 1.0 + cos(phase) * grip * reach * tension * 0.29;
         gl_FragColor = color;
         #include <colorspace_fragment>
       }
@@ -66,40 +92,61 @@ export function mountSilk(
   });
   const scene = new Scene();
   const camera = new OrthographicCamera(-1, 1, 1, -1, 0, 2);
+  camera.position.z = 1;
   const geometry = new PlaneGeometry(2, 2);
   scene.add(new Mesh(geometry, material));
-  const section = canvas.closest("section");
-  if (!section) {
-    renderer.dispose();
-    texture.dispose();
-    material.dispose();
-    geometry.dispose();
-    return;
-  }
+
   let frame = 0;
   let visible = true;
-  let interacting = false;
+  let held = false;
   let slowFrames = 0;
   let last = 0;
+  let speed = 0;
 
   function render(now: number) {
     frame = 0;
-    if (document.hidden || !visible) return;
-    if (last && now - last > 29) slowFrames++;
-    else slowFrames = Math.max(0, slowFrames - 1);
-    if (slowFrames >= 9) {
+    if (document.hidden || !visible) {
+      last = 0;
+      return;
+    }
+    const elapsed = last ? now - last : 16.7;
+    slowFrames = elapsed > 36 ? slowFrames + 1 : Math.max(0, slowFrames - 2);
+    if (slowFrames >= 12) {
       onSlow();
       return;
     }
     last = now;
-    pointer.lerp(target, 0.13);
-    const strength = material.uniforms.strength;
-    strength.value += ((interacting ? 1 : 0) - strength.value) * 0.125;
-    renderer.render(scene, camera);
-    if (interacting) canvas.dataset.ready = "true";
+
+    const step = Math.min(elapsed / 16.7, 2);
+    lag.copy(target).sub(cursor).clampLength(0, 0.14);
+    drag.lerp(lag, 1 - Math.pow(0.83, step));
+    cursor.lerp(target, 1 - Math.pow(0.82, step));
+
+    const goal = held ? 1 : 0;
+    speed =
+      (speed + (goal - uniforms.tension.value) * 0.045 * step) *
+      Math.pow(0.76, step);
+    uniforms.tension.value += speed * step;
+
     if (
-      pointer.distanceToSquared(target) > 0.00001 ||
-      Math.abs(strength.value - (interacting ? 1 : 0)) > 0.003
+      !held &&
+      Math.abs(uniforms.tension.value) < 0.004 &&
+      Math.abs(speed) < 0.002
+    ) {
+      uniforms.tension.value = 0;
+      speed = 0;
+      delete canvas.dataset.ready;
+      last = 0;
+      return;
+    }
+
+    renderer.render(scene, camera);
+    canvas.dataset.ready = "true";
+    if (
+      cursor.distanceToSquared(target) > 0.000005 ||
+      drag.lengthSq() > 0.000004 ||
+      Math.abs(uniforms.tension.value - goal) > 0.004 ||
+      Math.abs(speed) > 0.002
     ) {
       frame = requestAnimationFrame(render);
     } else {
@@ -117,28 +164,28 @@ export function mountSilk(
     renderer.setSize(width, height, false);
     const imageRatio = image.naturalWidth / image.naturalHeight;
     const viewRatio = width / height;
-    material.uniforms.cover.value.set(
+    uniforms.aspect.value = viewRatio;
+    uniforms.cover.value.set(
       Math.min(1, viewRatio / imageRatio),
       Math.min(1, imageRatio / viewRatio),
     );
     schedule();
   }
-  function move(event: PointerEvent) {
-    if (event.pointerType !== "mouse") return;
+  function pull(event: PointerEvent) {
     const rect = canvas.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
     target.set(
-      (event.clientX - rect.left) / rect.width,
-      1 - (event.clientY - rect.top) / rect.height,
+      Math.max(0, Math.min(1, (event.clientX - rect.left) / rect.width)),
+      Math.max(0, Math.min(1, 1 - (event.clientY - rect.top) / rect.height)),
     );
-    interacting = true;
+    held = true;
     schedule();
   }
-  function leave() {
-    interacting = false;
+  function release() {
+    held = false;
     schedule();
   }
-  function contextLost(event: Event) {
-    event.preventDefault();
+  function contextLost() {
     onSlow();
   }
   const observer = new IntersectionObserver(([entry]) => {
@@ -147,24 +194,25 @@ export function mountSilk(
     if (visible) schedule();
   });
   const size = new ResizeObserver(resize);
-  observer.observe(section);
+  observer.observe(canvas);
   size.observe(canvas);
-  section.addEventListener("pointermove", move);
-  section.addEventListener("pointerleave", leave);
   canvas.addEventListener("webglcontextlost", contextLost);
   document.addEventListener("visibilitychange", schedule);
-  return () => {
-    cancelAnimationFrame(frame);
-    delete canvas.dataset.ready;
-    observer.disconnect();
-    size.disconnect();
-    section.removeEventListener("pointermove", move);
-    section.removeEventListener("pointerleave", leave);
-    canvas.removeEventListener("webglcontextlost", contextLost);
-    document.removeEventListener("visibilitychange", schedule);
-    texture.dispose();
-    material.dispose();
-    geometry.dispose();
-    renderer.dispose();
+
+  return {
+    pull,
+    release,
+    dispose() {
+      cancelAnimationFrame(frame);
+      delete canvas.dataset.ready;
+      observer.disconnect();
+      size.disconnect();
+      canvas.removeEventListener("webglcontextlost", contextLost);
+      document.removeEventListener("visibilitychange", schedule);
+      texture.dispose();
+      material.dispose();
+      geometry.dispose();
+      renderer.dispose();
+    },
   };
 }

@@ -1320,12 +1320,14 @@ html:has([data-quality="low"]) {
   content: "";
 }
 
-[data-quality="medium"] .hero-image {
+[data-quality]:not([data-quality="low"]) .hero-image {
+  transform-origin: top center;
   transition: transform 0.8s cubic-bezier(0.2, 0.75, 0.25, 1);
 }
 
-.hero[data-silk-lite="true"] .hero-image {
-  transform: translate3d(var(--silk-x, 0), var(--silk-y, 0), 0) scale(1.035);
+.hero[data-silk-lite="true"]:not(:has(.silk[data-ready="true"])) .hero-image {
+  transform: skewX(var(--silk-tilt, 0deg)) scale(1.04, 1.03)
+    translate3d(var(--silk-x, 0), max(0px, var(--silk-y, 0px)), 0);
 }
 
 .hero-inner > .eyebrow,
