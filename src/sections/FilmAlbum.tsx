@@ -91,14 +91,26 @@ export function FilmShowcase() {
 }
 
 export function Album({ motion }: { motion: boolean }) {
-  const [page, setPage] = useState(0);
-  const [direction, setDirection] = useState(1);
-  const start = useRef<number | null>(null);
+  const [turnState, setTurnState] = useState({
+    page: 0,
+    previous: 0,
+    direction: 1,
+    revision: 0,
+  });
+  const [settled, setSettled] = useState(0);
+  const start = useRef<{ x: number; y: number } | null>(null);
+  const { page, previous, direction, revision } = turnState;
+  const turning = motion && revision !== settled;
   function turn(delta: number) {
-    setDirection(delta);
-    setPage((current) => (current + delta + album.length) % album.length);
+    setTurnState((current) => ({
+      page: (current.page + delta + album.length) % album.length,
+      previous: current.page,
+      direction: delta,
+      revision: current.revision + 1,
+    }));
   }
   const spread = album[page];
+  const oldSpread = album[previous];
   return (
     <section className="testimonials" aria-labelledby="album-title">
       <div className="wrap album-grid">
@@ -123,18 +135,29 @@ export function Album({ motion }: { motion: boolean }) {
         <div
           className="album-book"
           onTouchStart={(event) => {
-            start.current = event.touches[0].clientX;
+            start.current = {
+              x: event.touches[0].clientX,
+              y: event.touches[0].clientY,
+            };
+          }}
+          onTouchCancel={() => {
+            start.current = null;
           }}
           onTouchEnd={(event) => {
             if (start.current === null) return;
-            const delta = event.changedTouches[0].clientX - start.current;
-            if (Math.abs(delta) > 48) turn(delta < 0 ? 1 : -1);
+            const touch = event.changedTouches[0];
+            const delta = touch.clientX - start.current.x;
+            if (
+              Math.abs(delta) > 48 &&
+              Math.abs(delta) > Math.abs(touch.clientY - start.current.y)
+            )
+              turn(delta < 0 ? 1 : -1);
             start.current = null;
           }}
         >
           <div
             key={page}
-            className={`album-spread ${motion ? (direction > 0 ? "turn-forward" : "turn-back") : "album-fade"}`}
+            className={`album-spread ${motion ? "" : "album-fade"}`}
           >
             <img
               src={spread.image}
@@ -148,6 +171,29 @@ export function Album({ motion }: { motion: boolean }) {
               <figcaption>{spread.name} · Illustrative</figcaption>
             </figure>
           </div>
+          {turning && (
+            <div
+              key={revision}
+              className={`album-leaf ${direction > 0 ? "turn-forward" : "turn-back"}`}
+              aria-hidden="true"
+              onAnimationEnd={() => setSettled(revision)}
+            >
+              <div className="leaf-front">
+                {direction > 0 ? (
+                  <p>“{oldSpread.quote}”</p>
+                ) : (
+                  <img src={oldSpread.image} alt="" />
+                )}
+              </div>
+              <div className="leaf-back">
+                {direction > 0 ? (
+                  <img src={spread.image} alt="" />
+                ) : (
+                  <p>“{spread.quote}”</p>
+                )}
+              </div>
+            </div>
+          )}
         </div>
       </div>
     </section>

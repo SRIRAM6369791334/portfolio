@@ -37,6 +37,15 @@ export function enableMotion(high: boolean) {
         },
       },
     );
+    gsap.from(".film-poster img", {
+      scale: 1.12,
+      scrollTrigger: {
+        trigger: ".film-poster",
+        start: "top bottom",
+        end: "center center",
+        scrub: true,
+      },
+    });
     gsap.to(".contact", {
       "--sunset": 1,
       scrollTrigger: {
@@ -49,6 +58,10 @@ export function enableMotion(high: boolean) {
   });
   const trail = document.querySelector<HTMLElement>("[data-trail]");
   const host = document.querySelector<HTMLElement>(".hero");
+  const nav = document.querySelector<HTMLElement>(".nav-shell");
+  const pointerEffects = matchMedia(
+    "(hover: hover) and (pointer: fine)",
+  ).matches;
   const letters = host?.querySelectorAll<HTMLElement>("[data-letter]");
   const photos = Array.from(
     trail?.querySelectorAll<HTMLElement>(".trail-item") ?? [],
@@ -64,15 +77,30 @@ export function enableMotion(high: boolean) {
     frame = requestAnimationFrame(() => {
       const x = (event.clientX / innerWidth - 0.5) * 2;
       const y = (event.clientY / innerHeight - 0.5) * 2;
+      if (!high && host) {
+        host.style.setProperty("--silk-x", `${x * 7}px`);
+        host.style.setProperty("--silk-y", `${y * 5}px`);
+        host.dataset.silkLite = "true";
+      }
       letters.forEach((letter, index) => {
         const shift = Math.sin(index * 0.28 + x * 1.2);
-        letter.style.transform = `translate3d(${x * shift * 3}px,${y * shift * 5}px,0) rotate(${shift * x * 2}deg)`;
+        letter.style.transform = `translate3d(${x * shift * 5}px,${y * shift * 8}px,0) rotate(${shift * x * 2}deg)`;
       });
     });
   }
   function unfollow() {
     cancelAnimationFrame(frame);
+    if (host) {
+      delete host.dataset.silkLite;
+      host.style.removeProperty("--silk-x");
+      host.style.removeProperty("--silk-y");
+    }
     letters?.forEach((letter) => letter.style.removeProperty("transform"));
+  }
+  function reflect(event: PointerEvent) {
+    if (!nav || event.pointerType !== "mouse") return;
+    const bounds = nav.getBoundingClientRect();
+    nav.style.setProperty("--glass-x", `${event.clientX - bounds.left}px`);
   }
   function trace(event: PointerEvent) {
     if (
@@ -133,7 +161,7 @@ export function enableMotion(high: boolean) {
       [
         { opacity: 0, scale: "0.4" },
         { opacity: 0.58, offset: 0.22 },
-        { opacity: 0, scale: "12" },
+        { opacity: 0, scale: "10" },
       ],
       { duration: 730, easing: "ease-out" },
     );
@@ -168,7 +196,8 @@ export function enableMotion(high: boolean) {
     });
   }
 
-  if (high) {
+  if (pointerEffects) {
+    nav?.addEventListener("pointermove", reflect);
     magnetic.forEach((link) => {
       link.addEventListener("pointermove", drawMagnet);
       link.addEventListener("pointerleave", releaseMagnet);
@@ -180,6 +209,8 @@ export function enableMotion(high: boolean) {
   }
   return () => {
     context.revert();
+    nav?.removeEventListener("pointermove", reflect);
+    nav?.style.removeProperty("--glass-x");
     lenis?.destroy();
     host?.removeEventListener("pointermove", follow);
     host?.removeEventListener("pointerleave", unfollow);

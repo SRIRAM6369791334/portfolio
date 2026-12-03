@@ -53,9 +53,13 @@ export function mountSilk(
       void main() {
         vec2 delta = pos - cursor;
         float distanceToCursor = length(delta);
-        float fold = sin(delta.x * 12.0 - delta.y * 8.0) * exp(-5.0 * distanceToCursor) * strength;
-        vec2 warped = (pos - 0.5 + vec2(fold * 0.014, fold * 0.022)) * cover + 0.5;
-        gl_FragColor = texture2D(photo, clamp(warped, 0.0, 1.0));
+        float envelope = exp(-6.2 * distanceToCursor) * strength;
+        float fold = sin(delta.x * 17.0 - delta.y * 9.0) * envelope;
+        float edge = smoothstep(0.0, 0.12, min(min(pos.x, 1.0-pos.x), min(pos.y, 1.0-pos.y)));
+        vec2 warped = (pos - 0.5 + vec2(fold * 0.025, fold * 0.034) * edge) * cover + 0.5;
+        vec4 color = texture2D(photo, clamp(warped, 0.0, 1.0));
+        color.rgb *= 1.0 + fold * edge * 0.1;
+        gl_FragColor = color;
         #include <colorspace_fragment>
       }
     `,
@@ -92,6 +96,7 @@ export function mountSilk(
     const strength = material.uniforms.strength;
     strength.value += ((interacting ? 1 : 0) - strength.value) * 0.125;
     renderer.render(scene, camera);
+    if (interacting) canvas.dataset.ready = "true";
     if (
       pointer.distanceToSquared(target) > 0.00001 ||
       Math.abs(strength.value - (interacting ? 1 : 0)) > 0.003
@@ -126,7 +131,6 @@ export function mountSilk(
       1 - (event.clientY - rect.top) / rect.height,
     );
     interacting = true;
-    canvas.dataset.ready = "true";
     schedule();
   }
   function leave() {

@@ -384,7 +384,7 @@ export default function App() {
             <div className="process-line" aria-hidden="true" />
           </div>
         </section>
-        <Album motion={quality === "high"} />
+        <Album motion={quality !== "low"} />
         <Contact selection={enquiry} />
       </main>
       <footer className="footer">

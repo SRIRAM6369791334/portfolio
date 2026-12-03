@@ -102,7 +102,11 @@ export function Gallery() {
         <p className="sr-only" aria-live="polite">
           {visible.length} photographs
         </p>
-        <div className="gallery-grid" key={category}>
+        <div
+          className="gallery-grid"
+          data-editorial={category === "All"}
+          key={category}
+        >
           {visible.map((photo, index) => (
             <article className="gallery-card" key={photo.id}>
               <button
@@ -114,7 +118,7 @@ export function Gallery() {
                 <img
                   src={`/images/${photo.id}-small.webp`}
                   srcSet={`/images/${photo.id}-small.webp 384w, /images/${photo.id}.webp 512w`}
-                  sizes="(max-width: 440px) 92vw, (max-width: 760px) 46vw, 32vw"
+                  sizes="(max-width: 440px) 92vw, (max-width: 760px) 46vw, 52vw"
                   width="512"
                   height="512"
                   loading="lazy"
