@@ -1,5 +1,6 @@
 import { WeddingBackdrop } from "../components/WeddingBackdrop";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { useForm } from "react-hook-form";
 import { CalendarDays, Mail, MessageCircle, Phone } from "lucide-react";
 import { services, studio, whatsapp } from "../content";
@@ -17,7 +18,26 @@ export function Contact({
   selection: { type: string; count: number };
   animateInvitation: boolean;
 }) {
-  const [invitationOpen, setInvitationOpen] = useState(false);
+  const [invitationOpen, setInvitationOpen] = useState(
+    () => location.hash === "#contact",
+  );
+  // A service "Enquire" link lands here with a selection: arrive open.
+  const open = invitationOpen || !animateInvitation || Boolean(selection.type);
+  const stage = useRef<HTMLDivElement>(null);
+
+  // The invitation opens once, by itself, when it is mostly on screen, so the
+  // form is never waiting on a click. The seal stays as a manual shortcut.
+  useEffect(() => {
+    if (open || !stage.current) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) setInvitationOpen(true);
+      },
+      { threshold: 0.55 },
+    );
+    observer.observe(stage.current);
+    return () => observer.disconnect();
+  }, [open]);
 
   const [status, setStatus] = useState("");
   const [draft, setDraft] = useState("");
@@ -130,11 +150,8 @@ export function Contact({
             </a>
           </div>
         </div>
-        <div className="invitation-stage">
-          <div
-            className="pathirikai"
-            data-open={invitationOpen || !animateInvitation}
-          >
+        <div className="invitation-stage" ref={stage}>
+          <div className="pathirikai" data-open={open}>
             <div className="pathirikai-paper">
               <span lang="ta">அன்புடன் அழைக்கிறோம்</span>
               <p>You’re invited to get in touch</p>
@@ -147,21 +164,30 @@ export function Contact({
               <span className="flap-front" />
               <span className="flap-back" />
             </div>
-            {animateInvitation && !invitationOpen && (
+            {!open && (
               <button
                 type="button"
                 className="pathirikai-seal"
                 onClick={() => {
-                  setInvitationOpen(true);
-                  document.getElementById("enquiry-title")?.focus();
+                  // Commit first: the heading is inside the inert form.
+                  flushSync(() => setInvitationOpen(true));
+                  // Focus without scrolling, so the page does not jump.
+                  document
+                    .getElementById("enquiry-title")
+                    ?.focus({ preventScroll: true });
                 }}
               >
                 Open invitation
               </button>
             )}
           </div>
+          {/* A sibling of the 3D invitation, never inside its transform:
+              iOS misplaces the caret in inputs under 3D transforms. Inert
+              until the invitation opens, so it cannot be half-used. */}
           <form
             className="enquiry"
+            inert={!open}
+            data-open={open}
             onSubmit={handleSubmit(send)}
             noValidate
             aria-labelledby="enquiry-title"

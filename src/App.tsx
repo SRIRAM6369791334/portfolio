@@ -8,6 +8,7 @@ import {
   Camera,
   Flashlight,
   Menu,
+  MessageCircle,
   X,
 } from "lucide-react";
 import {
@@ -18,6 +19,10 @@ import {
   services,
   studio,
   whatsapp,
+  dateCheckMessage,
+  formatRupees,
+  pricing,
+  proof,
 } from "./content";
 import { Contact } from "./sections/Contact";
 import { KolamRail } from "./components/KolamRail";
@@ -80,6 +85,7 @@ export default function App() {
   const [active, setActive] = useState("home");
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const [pastHero, setPastHero] = useState(false);
   const [cardOpen, setCardOpen] = useState(false);
   const [activeService, setActiveService] = useState(0);
   const [enquiry, setEnquiry] = useState({ type: "", count: 0 });
@@ -111,6 +117,7 @@ export default function App() {
       id = 0;
       const offset = scrollY;
       setScrolled(offset > 32);
+      setPastHero(offset > innerHeight * 0.9);
       const current = [...navigation]
         .reverse()
         .find(
@@ -263,6 +270,18 @@ export default function App() {
               </button>
             </div>
           </header>
+          <a
+            className="whatsapp-float"
+            href={whatsapp(dateCheckMessage)}
+            target="_blank"
+            rel="noreferrer"
+            data-visible={pastHero && active !== "contact"}
+            tabIndex={pastHero && active !== "contact" ? undefined : -1}
+            aria-hidden={pastHero && active !== "contact" ? undefined : true}
+          >
+            <MessageCircle size={22} aria-hidden="true" />
+            <span>Check my date</span>
+          </a>
         </>,
         slot("site-top"),
       )}
@@ -346,6 +365,30 @@ export default function App() {
                 </h2>
                 <p data-text-reveal>{profile.intro}</p>
                 <p>{profile.philosophy}</p>
+                {(proof.weddings !== null ||
+                  proof.years !== null ||
+                  proof.places.length > 0) && (
+                  <dl className="proof-strip">
+                    {proof.weddings !== null && (
+                      <div>
+                        <dt>Weddings photographed</dt>
+                        <dd>{proof.weddings}</dd>
+                      </div>
+                    )}
+                    {proof.years !== null && (
+                      <div>
+                        <dt>Years behind the camera</dt>
+                        <dd>{proof.years}</dd>
+                      </div>
+                    )}
+                    {proof.places.length > 0 && (
+                      <div>
+                        <dt>Where I work</dt>
+                        <dd>{proof.places.join(", ")}</dd>
+                      </div>
+                    )}
+                  </dl>
+                )}
                 <div className="signature" aria-label="Kaviarasu">
                   Kaviarasu
                 </div>
@@ -378,10 +421,20 @@ export default function App() {
                     Made for <em>your day.</em>
                   </h2>
                 </div>
-                <p>
-                  Coverage for a single celebration, a gathering of family and
-                  friends, or a wedding told in photographs and film.
-                </p>
+                <div className="heading-aside">
+                  <p>
+                    Coverage for a single celebration, a gathering of family and
+                    friends, or a wedding told in photographs and film.
+                  </p>
+                  {pricing.weddingsFrom !== null && (
+                    <p className="pricing-line">
+                      <strong>
+                        Weddings from {formatRupees(pricing.weddingsFrom)}
+                      </strong>{" "}
+                      {pricing.note}
+                    </p>
+                  )}
+                </div>
               </div>
               <figure className="service-preview">
                 <img

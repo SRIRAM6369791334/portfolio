@@ -155,6 +155,25 @@ export const services = [
   },
 ];
 
+// TODO(Kaviarasu): fill these in. Nothing below is shown until it has a real
+// value, so the site never states a price or a number that isn't true.
+export const pricing = {
+  // Lowest wedding package price in rupees, e.g. 85000. null hides the line.
+  weddingsFrom: null as number | null,
+  note: "Every quote is itemised: hours, photographers, films and albums.",
+};
+
+export const proof = {
+  weddings: null as number | null, // weddings photographed
+  years: null as number | null, // years working
+  // Districts or cities covered, e.g. ["Madurai", "Tirunelveli"].
+  places: [] as string[],
+};
+
+export function formatRupees(amount: number) {
+  return `₹${amount.toLocaleString("en-IN")}`;
+}
+
 export const film = {
   title: "A day in golden light",
   poster: "/images/hero.webp",

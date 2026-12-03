@@ -23,3 +23,9 @@ test("index.html has every slot App.tsx renders into", () => {
   expect(slots.length).toBeGreaterThan(5);
   for (const id of slots) expect(html).toContain(`id="${id}"`);
 });
+
+test("prices are written the Indian way", async () => {
+  const { formatRupees } = await import("../../src/content");
+  expect(formatRupees(85000)).toBe("₹85,000");
+  expect(formatRupees(125000)).toBe("₹1,25,000");
+});

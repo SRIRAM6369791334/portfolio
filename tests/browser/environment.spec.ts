@@ -327,6 +327,52 @@ test("the booking invitation leaves the form reachable with reduced motion", asy
     .toBe(0);
 });
 
+test("phones get a WhatsApp date check once the hero scrolls away", async ({
+  page,
+  isMobile,
+}) => {
+  const float = page.locator(".whatsapp-float");
+  await page.goto("/");
+  if (!isMobile) {
+    await expect(float).toBeHidden();
+    return;
+  }
+  await expect(float).toBeHidden();
+  await page.evaluate(() =>
+    scrollTo({ top: innerHeight * 3, behavior: "instant" }),
+  );
+  await expect(float).toBeVisible();
+  await expect(float).toHaveAttribute("href", /wa\.me\/919566475518/);
+  await page
+    .locator("#contact")
+    .evaluate((el) => el.scrollIntoView({ behavior: "instant" }));
+  await expect(float).toBeHidden();
+});
+
+test("the invitation opens by itself on arrival and only then enables the form", async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, "Phones use reduced motion here, so it starts open.");
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/");
+  const invitation = page.locator(".pathirikai");
+  const form = page.locator(".enquiry");
+  await expect(invitation).toHaveAttribute("data-open", "false");
+  await expect(form).toHaveJSProperty("inert", true);
+  const before = await page.evaluate(() => scrollY);
+  await page.locator(".invitation-stage").evaluate((el) =>
+    scrollTo({
+      top: el.getBoundingClientRect().top + scrollY - 120,
+      behavior: "instant",
+    }),
+  );
+  await expect(invitation).toHaveAttribute("data-open", "true");
+  await expect(form).toHaveJSProperty("inert", false);
+  await page.getByRole("textbox", { name: "Full name" }).fill("Kavi");
+  expect(await page.evaluate(() => scrollY)).toBeGreaterThan(before);
+});
+
 test("opens the wedding edit and routes coverage enquiries to the booking form", async ({
   page,
 }) => {
