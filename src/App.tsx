@@ -17,6 +17,9 @@ import {
   studio,
 } from "./content";
 import { Contact } from "./sections/Contact";
+import { KolamRail } from "./components/KolamRail";
+import { DayGrade } from "./components/DayGrade";
+import { BookingFaq, FeaturedStory } from "./sections/StudioNotes";
 import { AsciiPortrait } from "./components/ui/ascii-art";
 import { FilmShowcase, Album } from "./sections/FilmAlbum";
 import { Gallery } from "./sections/Gallery";
@@ -82,8 +85,13 @@ export default function App() {
   const [scrolled, setScrolled] = useState(false);
   const [cardOpen, setCardOpen] = useState(false);
   const [enquiry, setEnquiry] = useState({ type: "", count: 0 });
-  const progress = useRef<HTMLDivElement>(null);
   const menuButton = useRef<HTMLButtonElement>(null);
+  const menu = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    if (!menuOpen || !matchMedia("(max-width: 760px)").matches) return;
+    menu.current?.querySelector("a")?.focus();
+  }, [menuOpen]);
 
   useEffect(() => {
     const media = [
@@ -105,9 +113,6 @@ export default function App() {
       id = 0;
       const offset = scrollY;
       setScrolled(offset > 32);
-      const range = document.documentElement.scrollHeight - innerHeight;
-      if (progress.current)
-        progress.current.style.transform = `scaleX(${range > 0 ? offset / range : 0})`;
       const current = [...navigation]
         .reverse()
         .find(
@@ -164,7 +169,8 @@ export default function App() {
       <a className="skip" href="#main">
         Skip to content
       </a>
-      <div className="scroll-progress" ref={progress} aria-hidden="true" />
+      <DayGrade />
+      <KolamRail />
       <header className={`site-header ${scrolled ? "header-scrolled" : ""}`}>
         <div className="nav-shell">
           <Brand />
@@ -172,10 +178,23 @@ export default function App() {
             className={menuOpen ? "nav-open" : ""}
             aria-label="Main navigation"
             id="navigation"
+            ref={menu}
             onKeyDown={(event) => {
               if (event.key === "Escape") {
                 setMenuOpen(false);
                 menuButton.current?.focus();
+              }
+              if (menuOpen && event.key === "Tab") {
+                const links = event.currentTarget.querySelectorAll("a");
+                const first = links[0];
+                const last = links[links.length - 1];
+                if (event.shiftKey && document.activeElement === first) {
+                  event.preventDefault();
+                  last?.focus();
+                } else if (!event.shiftKey && document.activeElement === last) {
+                  event.preventDefault();
+                  first?.focus();
+                }
               }
             }}
           >
@@ -329,7 +348,6 @@ export default function App() {
         <Gallery />
         <FilmShowcase />
         <Album motion={quality !== "low"} />
-        <Contact selection={enquiry} />
         <section id="about" className="about">
           <div className="wrap about-grid">
             <figure className="about-photo" data-reveal>
@@ -359,6 +377,7 @@ export default function App() {
             </div>
           </div>
         </section>
+        <FeaturedStory />
         <section id="services" className="services">
           <div className="wrap">
             <div className="section-heading" data-reveal>
@@ -421,6 +440,8 @@ export default function App() {
             </ol>
           </div>
         </section>
+        <BookingFaq />
+        <Contact selection={enquiry} animateInvitation={quality !== "low"} />
       </main>
       <footer className="footer">
         <div className="wrap">
@@ -446,6 +467,7 @@ export default function App() {
                   {label}
                 </a>
               ))}
+              <a href="#faq">Booking FAQ</a>
             </nav>
             <div className="footer-contact">
               <a href={`mailto:${studio.email}`}>{studio.email}</a>

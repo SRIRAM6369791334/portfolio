@@ -4,4 +4,11 @@ import "./style.css";
 
 const root = document.getElementById("root");
 if (!root) throw new Error("The application root is missing.");
-createRoot(root).render(<App />);
+const app = createRoot(root);
+if (import.meta.env.DEV && location.pathname === "/tokens") {
+  void import("./components/TokenPreview").then(({ TokenPreview }) =>
+    app.render(<TokenPreview />),
+  );
+} else {
+  app.render(<App />);
+}

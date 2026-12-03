@@ -11,6 +11,11 @@ export function FilmShowcase() {
   }, [open]);
   return (
     <section id="films" className="film">
+      <span
+        className="day-grade-band"
+        data-grade-transition="golden-hour"
+        aria-hidden="true"
+      />
       <div className="wrap">
         <div className="section-heading" data-reveal>
           <div>
@@ -23,32 +28,59 @@ export function FilmShowcase() {
           </div>
           <p>The same care for the quiet moments, now in motion.</p>
         </div>
-        <button
-          ref={trigger}
-          className="film-poster"
-          onClick={() => setOpen(true)}
-        >
-          <img
-            src={film.poster}
-            alt=""
-            width="1536"
-            height="1024"
-            loading="lazy"
-            decoding="async"
-          />
-          <span className="film-curtain film-curtain-left" aria-hidden="true" />
-          <span
-            className="film-curtain film-curtain-right"
-            aria-hidden="true"
-          />
-          <span className="play">
-            <Play fill="currentColor" size={23} />
-          </span>
-          <span className="sr-only">Play </span>
-          <span className="film-caption">
-            <small>{film.description}</small> <strong>{film.title}</strong>
-          </span>
-        </button>
+        {film.source || film.embed ? (
+          <button
+            ref={trigger}
+            className="film-poster"
+            onClick={() => setOpen(true)}
+          >
+            <img
+              src={film.poster}
+              alt=""
+              width="1536"
+              height="1024"
+              loading="lazy"
+              decoding="async"
+            />
+            <span
+              className="film-curtain film-curtain-left"
+              aria-hidden="true"
+            />
+            <span
+              className="film-curtain film-curtain-right"
+              aria-hidden="true"
+            />
+            <span className="play">
+              <Play fill="currentColor" size={23} />
+            </span>
+            <span className="sr-only">Play </span>
+            <span className="film-caption">
+              <small>{film.description}</small> <strong>{film.title}</strong>
+            </span>
+          </button>
+        ) : (
+          <div className="film-poster">
+            <img
+              src={film.poster}
+              alt=""
+              width="1536"
+              height="1024"
+              loading="lazy"
+              decoding="async"
+            />
+            <span
+              className="film-curtain film-curtain-left"
+              aria-hidden="true"
+            />
+            <span
+              className="film-curtain film-curtain-right"
+              aria-hidden="true"
+            />
+            <span className="film-caption">
+              <strong>Films coming soon</strong>
+            </span>
+          </div>
+        )}
       </div>
       <dialog
         ref={dialog}
@@ -116,6 +148,7 @@ export function Album({ motion }: { motion: boolean }) {
   }
   const spread = album[page];
   const oldSpread = album[previous];
+  if (!spread || !oldSpread) return null;
   return (
     <section className="testimonials" aria-labelledby="album-title">
       <div className="wrap album-grid">
@@ -173,7 +206,7 @@ export function Album({ motion }: { motion: boolean }) {
             />
             <figure>
               <blockquote>“{spread.quote}”</blockquote>
-              <figcaption>{spread.name} · Illustrative</figcaption>
+              <figcaption>{spread.name}</figcaption>
             </figure>
           </div>
           {turning && (

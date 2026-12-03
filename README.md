@@ -50,3 +50,20 @@ In Render, choose **New → Blueprint** and select this repository to use `rende
 | Auto-Deploy       | Off for manual releases                 |
 
 Once Render assigns the live URL, set `SITE_ORIGIN` to that HTTPS origin or your custom domain and rebuild to generate the canonical URL, sharing metadata and sitemap. Render serves the built files as a static site. Leave `VITE_ENQUIRY_ENDPOINT` unset to retain the WhatsApp and email draft flow, or set it to an independently hosted endpoint you control.
+
+## Redesign foundation and Blender review
+
+Run the Vite development server and open `/tokens` to inspect the palette and its measured WCAG text contrast. Gambetta and Switzer are self-hosted Fontshare variable fonts, with the bundled ITF Free Font License. Both omit the Indian rupee glyph in the downloaded files. Price labels should allow a font fallback for that glyph. The Noto Serif Tamil subset retains shaping for the four planned chapter names.
+
+The current mandapam image is illustrative. The camera review reprojects that same image in Blender with a separate corridor, couple and foreground pillar. It does not establish that the image depicts a real client wedding.
+
+The preparation script requires Python with `opencv-python-headless`, `numpy`, and `onnxruntime`. Use the [Depth Anything V2 Small ONNX model](https://huggingface.co/onnx-community/depth-anything-v2-small/tree/main/onnx). From the project root:
+
+```sh
+python blender/prepare_hero.py --model /path/to/model_quantized.onnx --output /path/to/plates
+blender -b --factory-startup -P blender/hero_scene.py -- --target desktop --assets /path/to/plates --output /path/to/desktop --review
+blender -b --factory-startup -P blender/hero_scene.py -- --target mobile --assets /path/to/plates --output /path/to/mobile --review
+ffmpeg -framerate 10 -i /path/to/desktop/%04d.png -c:v libx264 -pix_fmt yuv420p /path/to/desktop-review.mp4
+```
+
+`--draft` renders reference frames 1, 40, and 80. `--review` renders all 80 frames at review resolution. Omitting both uses the full render settings. The plate masks are calibrated to the existing 1536 × 1024 source, so a replacement photograph needs new masks before a re-render.

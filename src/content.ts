@@ -21,9 +21,9 @@ export const navigation = [
   ["Home", "home"],
   ["Portfolio", "portfolio"],
   ["Films", "films"],
-  ["Contact", "contact"],
   ["About", "about"],
   ["Services", "services"],
+  ["Contact", "contact"],
 ] as const;
 
 export const hero = {
@@ -129,9 +129,9 @@ export const services = [
 export const film = {
   title: "A day in golden light",
   poster: "/images/hero.webp",
-  source: "/images/studio-reel.mp4",
+  source: "",
   embed: "",
-  description: "Illustrative studio reel",
+  description: "Wedding films",
 };
 
 export const processSteps = [
@@ -157,24 +157,7 @@ export const processSteps = [
   ],
 ] as const;
 
-export const album = [
-  {
-    name: "Sample couple A",
-    quote: "The small moments are the ones we keep coming back to.",
-    image: "/images/candid.webp",
-  },
-  {
-    name: "Sample couple B",
-    quote:
-      "Looking through the album feels like spending the day together again.",
-    image: "/images/ceremony.webp",
-  },
-  {
-    name: "Sample couple C",
-    quote: "We loved seeing the day through the eyes of the people around us.",
-    image: "/images/prewedding.webp",
-  },
-];
+export const album: { name: string; quote: string; image: string }[] = [];
 
 export function whatsapp(
   text = "Hello Kaviarasu, I’d like to enquire about a photography booking.",

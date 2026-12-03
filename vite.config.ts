@@ -1,7 +1,6 @@
 import { defineConfig } from "vitest/config";
 import { loadEnv, type Plugin } from "vite";
 import react from "@vitejs/plugin-react";
-import tailwindcss from "@tailwindcss/vite";
 
 function publicMetadata(origin: string): Plugin {
   const site = new URL(origin);
@@ -52,11 +51,7 @@ function publicMetadata(origin: string): Plugin {
 export default defineConfig(({ mode }) => {
   const { SITE_ORIGIN } = loadEnv(mode, process.cwd(), "SITE_");
   return {
-    plugins: [
-      react(),
-      tailwindcss(),
-      ...(SITE_ORIGIN ? [publicMetadata(SITE_ORIGIN)] : []),
-    ],
+    plugins: [react(), ...(SITE_ORIGIN ? [publicMetadata(SITE_ORIGIN)] : [])],
     test: { include: ["tests/unit/**/*.test.ts"] },
   };
 });

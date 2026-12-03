@@ -3,11 +3,57 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Lenis from "lenis";
 
 gsap.registerPlugin(ScrollTrigger);
+ScrollTrigger.config({ ignoreMobileResize: true });
 
 export function enableMotion(high: boolean) {
-  const lenis = high ? new Lenis({ anchors: false, autoRaf: true }) : null;
+  const media = gsap.matchMedia();
+  if (high) {
+    media.add(
+      "(min-width: 800px) and (prefers-reduced-motion: no-preference)",
+      () => {
+        const lenis = new Lenis({ anchors: false, autoRaf: false });
+        const tick = (seconds: number) => lenis.raf(seconds * 1000);
+        lenis.on("scroll", ScrollTrigger.update);
+        gsap.ticker.lagSmoothing(0);
+        gsap.ticker.add(tick);
+        return () => {
+          gsap.ticker.remove(tick);
+          lenis.destroy();
+          gsap.ticker.lagSmoothing(500, 33);
+        };
+      },
+    );
+  }
   const context = gsap.context(() => {
     const desktop = matchMedia("(min-width: 761px)");
+    gsap.fromTo(
+      ".kolam-trace",
+      { strokeDashoffset: 1 },
+      {
+        strokeDashoffset: 0,
+        ease: "none",
+        scrollTrigger: { start: 0, end: "max", scrub: true },
+      },
+    );
+    let previousGrade = "dawn";
+    for (const band of document.querySelectorAll<HTMLElement>(
+      "[data-grade-transition]",
+    )) {
+      const nextGrade = band.dataset.gradeTransition;
+      const fade = gsap.timeline({
+        defaults: { ease: "none" },
+        scrollTrigger: {
+          trigger: band,
+          start: "top 82%",
+          end: "bottom 38%",
+          scrub: true,
+        },
+      });
+      fade
+        .to(`[data-color-grade="${previousGrade}"]`, { autoAlpha: 0 }, 0)
+        .to(`[data-color-grade="${nextGrade}"]`, { autoAlpha: 1 }, 0);
+      previousGrade = nextGrade ?? previousGrade;
+    }
     const heroExit = gsap.timeline({
       defaults: { ease: "none" },
       scrollTrigger: {
@@ -21,6 +67,28 @@ export function enableMotion(high: boolean) {
     heroExit
       .to(".hero-scene", { scale: 1.055, yPercent: 8 }, 0)
       .to(".hero-shade", { "--scroll-shade": 0.7 }, 0);
+
+    if (high && desktop.matches) {
+      gsap.utils.toArray<HTMLElement>(".photo-chapter").forEach((chapter) => {
+        const photo = chapter.querySelector(".chapter-photo img");
+        if (!photo) return;
+        gsap.fromTo(
+          photo,
+          { scale: 1.08, yPercent: -2 },
+          {
+            scale: 1.08,
+            yPercent: 2,
+            ease: "none",
+            scrollTrigger: {
+              trigger: chapter,
+              start: "top bottom",
+              end: "bottom top",
+              scrub: 0.35,
+            },
+          },
+        );
+      });
+    }
 
     gsap.fromTo(
       ".film-poster",
@@ -103,19 +171,12 @@ export function enableMotion(high: boolean) {
       },
     });
   });
-  const trail = document.querySelector<HTMLElement>("[data-trail]");
   const host = document.querySelector<HTMLElement>(".hero");
   const nav = document.querySelector<HTMLElement>(".nav-shell");
   const pointerEffects = matchMedia(
     "(hover: hover) and (pointer: fine)",
   ).matches;
   const letters = host?.querySelectorAll<HTMLElement>("[data-letter]");
-  const photos = Array.from(
-    trail?.querySelectorAll<HTMLElement>(".trail-item") ?? [],
-  );
-  let next = 0;
-  let oldX = -100;
-  let oldY = -100;
   let frame = 0;
 
   function follow(event: PointerEvent) {
@@ -138,36 +199,6 @@ export function enableMotion(high: boolean) {
     if (!nav || event.pointerType !== "mouse") return;
     const bounds = nav.getBoundingClientRect();
     nav.style.setProperty("--glass-x", `${event.clientX - bounds.left}px`);
-  }
-  function trace(event: PointerEvent) {
-    if (
-      event.pointerType !== "mouse" ||
-      !trail ||
-      !photos.length ||
-      document.hidden
-    )
-      return;
-    const { left, top } = trail.getBoundingClientRect();
-    const x = event.clientX - left;
-    const y = event.clientY - top;
-    if (Math.hypot(x - oldX, y - oldY) < 57) return;
-    oldX = x;
-    oldY = y;
-    const image = photos[next % photos.length];
-    const rotation = ((next++ % 7) - 3) * 4;
-    gsap.killTweensOf(image);
-    gsap.fromTo(
-      image,
-      { x: x - 57, y: y - 57, rotation, opacity: 1, scale: 0.78 },
-      {
-        y: y - 82,
-        rotation: rotation + 9,
-        opacity: 0,
-        scale: 1.08,
-        duration: 0.75,
-        ease: "power2.out",
-      },
-    );
   }
   function ripple(event: PointerEvent) {
     if (event.pointerType !== "mouse" || !(event.target instanceof Element))
@@ -241,17 +272,15 @@ export function enableMotion(high: boolean) {
     });
     host?.addEventListener("pointermove", follow);
     host?.addEventListener("pointerleave", unfollow);
-    trail?.addEventListener("pointermove", trace);
     document.addEventListener("pointerover", ripple);
   }
   return () => {
     context.revert();
     nav?.removeEventListener("pointermove", reflect);
     nav?.style.removeProperty("--glass-x");
-    lenis?.destroy();
+    media.revert();
     host?.removeEventListener("pointermove", follow);
     host?.removeEventListener("pointerleave", unfollow);
-    trail?.removeEventListener("pointermove", trace);
     document.removeEventListener("pointerover", ripple);
     magnetic.forEach((link) => {
       link.removeEventListener("pointermove", drawMagnet);
@@ -259,8 +288,6 @@ export function enableMotion(high: boolean) {
     });
     gsap.killTweensOf(magnetic);
     gsap.set(magnetic, { clearProps: "transform" });
-    gsap.killTweensOf(photos);
-    photos.forEach((photo) => photo.removeAttribute("style"));
     unfollow();
   };
 }

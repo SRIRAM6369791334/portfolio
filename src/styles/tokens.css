@@ -1,0 +1,41 @@
+@font-face {
+  font-family: Gambetta;
+  src: url("/fonts/gambetta-variable.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 300 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: Switzer;
+  src: url("/fonts/switzer-variable.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Noto Serif Tamil";
+  src: url("/fonts/noto-serif-tamil-subset.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400 900;
+  font-display: swap;
+}
+:root {
+  --granite: #23201d;
+  --jasmine: #f2ece1;
+  --kumkum: #a3242a;
+  --turmeric: #d69a1e;
+  --silk-green: #24493b;
+  --lamp: #3b2616;
+  --dawn: #1e2630;
+  --muhurtham: #fff8ec;
+  --golden-hour: #3a2414;
+  --night: #161210;
+
+  --font-display: Gambetta, Georgia, serif;
+  --font-body: Switzer, system-ui, sans-serif;
+  --font-tamil: "Noto Serif Tamil", serif;
+  --text-base: 1.0625rem;
+  --ui-ease: cubic-bezier(0.32, 0.72, 0, 1);
+  --space-section: clamp(96px, 12vw, 200px);
+  --layout-width: min(88%, 1400px);
+}

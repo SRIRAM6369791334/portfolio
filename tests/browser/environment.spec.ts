@@ -58,22 +58,12 @@ test("filters photographs and opens the keyboard-accessible lightbox", async ({
   await expect(photo).toBeFocused();
 });
 
-test("opens the film, turns an album page, and prepares a booking draft", async ({
+test("shows only approved film and testimonial content and prepares a booking draft", async ({
   page,
 }) => {
   await page.goto("/#films");
-  await page
-    .getByRole("button", { name: /Play.*A day in golden light/i })
-    .click();
-  const dialog = page.getByRole("dialog", { name: "A day in golden light" });
-  await expect(dialog).toBeVisible();
-  await expect(dialog.locator("video")).toHaveAttribute("src", /studio-reel/);
-  await dialog.getByRole("button", { name: "Close film" }).click();
-  await expect(dialog).toBeHidden();
-  await page.getByRole("button", { name: "Next album page" }).click();
-  await expect(
-    page.getByText("Sample couple B", { exact: false }),
-  ).toBeVisible();
+  await expect(page.getByText("Films coming soon")).toBeVisible();
+  await expect(page.locator(".testimonials")).toHaveCount(0);
   await page
     .getByRole("link", {
       name: "Enquire about Wedding Photography",
@@ -183,7 +173,7 @@ test("the hero camera follows scroll in both directions and respects reduced mot
   await expect.poll(scale).toBe(1);
 });
 
-test("the story flows from the mandapam through the film and album to booking", async ({
+test("the story flows from the mandapam through films to booking", async ({
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
@@ -191,9 +181,7 @@ test("the story flows from the mandapam through the film and album to booking", 
     Object.defineProperty(navigator, "hardwareConcurrency", { get: () => 8 }),
   );
   await page.goto("/");
-  await expect(
-    page.locator("#home + #portfolio + #films + .testimonials + #contact"),
-  ).toHaveCount(1);
+  await expect(page.locator("#home + #portfolio + #films")).toHaveCount(1);
   await expect(page.locator(".hero")).not.toHaveCSS("position", "sticky");
   await expect(page.locator(".story-pillar")).toHaveCount(0);
   const curtainProgress = () =>
@@ -213,15 +201,7 @@ test("the story flows from the mandapam through the film and album to booking", 
       el.scrollIntoView({ block: "center", behavior: "instant" }),
     );
   await expect.poll(curtainProgress).toBeGreaterThan(0.75);
-  await page
-    .getByRole("button", { name: /Play.*A day in golden light/i })
-    .click();
-  await expect(page.getByRole("dialog")).toBeVisible();
-  await page.getByRole("button", { name: "Close film" }).click();
-  await page.getByRole("button", { name: "Next album page" }).click();
-  await expect(
-    page.getByText("Sample couple B", { exact: false }),
-  ).toBeVisible();
+  await expect(page.getByText("Films coming soon")).toBeVisible();
 });
 
 test("the wedding photo is visible before the flashlight reveals the visiting card", async ({
@@ -258,4 +238,80 @@ test("the wedding photo is visible before the flashlight reveals the visiting ca
   await expect(
     page.getByRole("button", { name: "Hide visiting card" }),
   ).toHaveAttribute("aria-pressed", "true");
+});
+
+test("featured frames and booking questions work with keyboard controls", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const story = page.getByRole("region", {
+    name: "A wedding day in three frames.",
+  });
+  const frame = story.getByRole("button", { name: "A quiet moment" });
+  await frame.focus();
+  await page.keyboard.press("Enter");
+  await expect(frame).toHaveAttribute("aria-pressed", "true");
+  await expect(
+    story.getByRole("img", {
+      name: "Couple leaning close beneath tropical foliage",
+    }),
+  ).toBeVisible();
+
+  const faq = page.getByRole("region", { name: "Before we meet." });
+  const first = faq.locator("summary").filter({ hasText: "How do I check" });
+  await first.focus();
+  await page.keyboard.press("Enter");
+  await expect(faq.locator("details[open]")).toHaveCount(1);
+  await expect(faq.getByText(/^Send your event date/)).toBeVisible();
+  await faq.locator("summary").filter({ hasText: "Can I enquire" }).click();
+  await expect(faq.locator("details[open]")).toHaveCount(1);
+  await expect(faq.getByText(/^Send your event date/)).toBeHidden();
+});
+
+test("chapters and contact sheet share a keyboard-accessible viewer", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const chapters = page.getByRole("navigation", {
+    name: "Wedding day chapters",
+  });
+  await chapters.getByRole("link", { name: "Dawn" }).click();
+  await expect(page).toHaveURL(/#chapter-dawn$/);
+  const dawn = page.getByRole("button", { name: "Open Dawn photograph" });
+  await dawn.click();
+  const viewer = page.locator(".pswp");
+  await expect(viewer).toBeFocused();
+  await expect(page.locator(".gallery-caption")).toHaveText("The quiet before");
+  await page.keyboard.press("Escape");
+  await expect(dawn).toBeFocused();
+  await expect(viewer).toHaveCount(0);
+
+  const sheet = page.getByRole("region", { name: "The contact sheet" });
+  const first = sheet.getByRole("button", { name: "Inspect A vow in gold" });
+  const second = sheet.getByRole("button", { name: "Inspect In between" });
+  await first.focus();
+  await page.keyboard.press("ArrowRight");
+  await expect(second).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page.locator(".gallery-caption")).toHaveText("In between");
+});
+
+test("the booking invitation leaves the form reachable with reduced motion", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/#contact");
+  await expect(page.locator("#faq + #contact")).toHaveCount(1);
+  await expect(page.locator(".pathirikai-flap").first()).toHaveCSS(
+    "visibility",
+    "hidden",
+  );
+  const name = page.getByRole("textbox", { name: "Full name" });
+  await name.fill("Kavi");
+  await expect(name).toHaveValue("Kavi");
+  await expect
+    .poll(() =>
+      page.evaluate(() => document.documentElement.scrollWidth - innerWidth),
+    )
+    .toBe(0);
 });

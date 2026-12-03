@@ -1,0 +1,38 @@
+[
+  {
+    "id": "dawn",
+    "tamil": "விடியல்",
+    "title": "Dawn",
+    "photo": "portrait",
+    "description": "A little light, a few familiar faces and the quiet before everyone arrives.",
+    "grade": "dawn",
+    "placeholder": true
+  },
+  {
+    "id": "muhurtham",
+    "tamil": "முகூர்த்தம்",
+    "title": "The muhurtham",
+    "photo": "ceremony",
+    "description": "Rituals, intricate details and the hands that help bring it all together.",
+    "grade": "muhurtham",
+    "placeholder": true
+  },
+  {
+    "id": "golden-hour",
+    "tamil": "பொன்மாலை",
+    "title": "Golden hour",
+    "photo": "prewedding",
+    "description": "A moment away from the gathering as the last of the daylight settles.",
+    "grade": "golden-hour",
+    "placeholder": true
+  },
+  {
+    "id": "night",
+    "tamil": "இரவு",
+    "title": "Night",
+    "photo": "events",
+    "description": "The light changes, the room fills and the evening finds its own rhythm.",
+    "grade": "night",
+    "placeholder": true
+  }
+]

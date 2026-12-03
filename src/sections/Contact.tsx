@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { CalendarDays, Mail, MessageCircle, Phone } from "lucide-react";
 import { services, studio, whatsapp } from "../content";
@@ -11,9 +11,26 @@ import {
 
 export function Contact({
   selection,
+  animateInvitation,
 }: {
   selection: { type: string; count: number };
+  animateInvitation: boolean;
 }) {
+  const invitation = useRef<HTMLDivElement>(null);
+  const [invitationOpen, setInvitationOpen] = useState(false);
+  useEffect(() => {
+    const card = invitation.current;
+    if (!animateInvitation || !card || invitationOpen) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) setInvitationOpen(true);
+      },
+      { threshold: 0.45 },
+    );
+    observer.observe(card);
+    return () => observer.disconnect();
+  }, [animateInvitation, invitationOpen]);
+
   const [status, setStatus] = useState("");
   const [draft, setDraft] = useState("");
   const {
@@ -93,6 +110,11 @@ export function Contact({
 
   return (
     <section id="contact" className="contact">
+      <span
+        className="day-grade-band"
+        data-grade-transition="night"
+        aria-hidden="true"
+      />
       <div className="wrap contact-grid">
         <div className="contact-intro" data-reveal>
           <p className="eyebrow">
@@ -119,124 +141,138 @@ export function Contact({
             </a>
           </div>
         </div>
-        <form
-          className="enquiry"
-          onSubmit={handleSubmit(send)}
-          noValidate
-          aria-labelledby="enquiry-title"
-        >
-          <div className="enquiry-heading span">
-            <h3 id="enquiry-title">Your event details</h3>
-          </div>
-          <label>
-            Full name
-            <input
-              autoComplete="name"
-              required
-              {...register("name")}
-              {...invalid("name")}
-            />
-            {error("name")}
-          </label>
-          <label>
-            Phone number
-            <input
-              type="tel"
-              autoComplete="tel"
-              required
-              {...register("phone")}
-              {...invalid("phone")}
-            />
-            {error("phone")}
-          </label>
-          <label className="span">
-            Email address
-            <input
-              type="email"
-              autoComplete="email"
-              required
-              {...register("email")}
-              {...invalid("email")}
-            />
-            {error("email")}
-          </label>
-          <label>
-            Event type
-            <select required {...register("type")} {...invalid("type")}>
-              <option value="">Select event type</option>
-              {services.map(({ name }) => (
-                <option key={name}>{name}</option>
-              ))}
-              <option>Other</option>
-            </select>
-            {error("type")}
-          </label>
-          <label>
-            Event date
-            <input
-              type="date"
-              min={localDate()}
-              required
-              {...register("date")}
-              {...invalid("date")}
-            />
-            {error("date")}
-          </label>
-          <label className="span">
-            Event location
-            <input
-              autoComplete="address-level2"
-              required
-              {...register("location")}
-              {...invalid("location")}
-            />
-            {error("location")}
-          </label>
-          <label className="span">
-            Message <span>(optional)</span>
-            <textarea
-              rows={3}
-              maxLength={2000}
-              {...register("message")}
-              {...invalid("message")}
-            />
-            {error("message")}
-          </label>
-          {!studio.enquiryEndpoint && (
-            <p className="form-note span">
-              This form prepares a draft for WhatsApp or email. You send it from
-              the app you choose.
-            </p>
-          )}
-          <button className="button button-gold span" disabled={isSubmitting}>
-            {isSubmitting
-              ? "Sending…"
-              : studio.enquiryEndpoint
-                ? "Send enquiry"
-                : "Prepare enquiry"}
-          </button>
-          <p className="form-status span" aria-live="polite">
-            {status}
-          </p>
-          {draft && (
-            <div className="draft-links span">
-              <a
-                className="button button-outline"
-                href={whatsapp(draft)}
-                target="_blank"
-                rel="noreferrer"
-              >
-                Open WhatsApp
-              </a>
-              <a
-                className="button button-outline"
-                href={`mailto:${studio.email}?subject=Photography%20booking&body=${encodeURIComponent(draft)}`}
-              >
-                Open email
-              </a>
+        <div className="invitation-stage">
+          <div
+            className="pathirikai"
+            ref={invitation}
+            data-open={invitationOpen || !animateInvitation}
+          >
+            <div className="pathirikai-paper">
+              <span lang="ta">அன்புடன் அழைக்கிறோம்</span>
+              <p>You’re invited to get in touch</p>
             </div>
-          )}
-        </form>
+            <div className="pathirikai-flap is-left" aria-hidden="true" />
+            <div className="pathirikai-flap is-right" aria-hidden="true" />
+          </div>
+          <form
+            className="enquiry"
+            onSubmit={handleSubmit(send)}
+            noValidate
+            aria-labelledby="enquiry-title"
+          >
+            <div className="enquiry-heading span">
+              <h3 id="enquiry-title">Tell us about your day.</h3>
+            </div>
+            <label>
+              Full name
+              <input
+                autoComplete="name"
+                required
+                {...register("name")}
+                {...invalid("name")}
+              />
+              {error("name")}
+            </label>
+            <label>
+              Phone number
+              <input
+                type="tel"
+                autoComplete="tel"
+                required
+                {...register("phone")}
+                {...invalid("phone")}
+              />
+              {error("phone")}
+            </label>
+            <label className="span">
+              Email address
+              <input
+                type="email"
+                autoComplete="email"
+                required
+                {...register("email")}
+                {...invalid("email")}
+              />
+              {error("email")}
+            </label>
+            <label>
+              Event type
+              <select required {...register("type")} {...invalid("type")}>
+                <option value="">Select event type</option>
+                {services.map(({ name }) => (
+                  <option key={name}>{name}</option>
+                ))}
+                <option>Other</option>
+              </select>
+              {error("type")}
+            </label>
+            <label>
+              Event date
+              <input
+                type="date"
+                min={localDate()}
+                required
+                {...register("date")}
+                {...invalid("date")}
+              />
+              {error("date")}
+            </label>
+            <label className="span">
+              Event location
+              <input
+                autoComplete="address-level2"
+                required
+                {...register("location")}
+                {...invalid("location")}
+              />
+              {error("location")}
+            </label>
+            <label className="span">
+              Message <span>(optional)</span>
+              <textarea
+                rows={3}
+                maxLength={2000}
+                {...register("message")}
+                {...invalid("message")}
+              />
+              {error("message")}
+            </label>
+            {!studio.enquiryEndpoint && (
+              <p className="form-note span">
+                This form prepares a draft for WhatsApp or email. You send it
+                from the app you choose.
+              </p>
+            )}
+            <button className="button button-gold span" disabled={isSubmitting}>
+              {isSubmitting
+                ? "Sending…"
+                : studio.enquiryEndpoint
+                  ? "Send enquiry"
+                  : "Prepare enquiry"}
+            </button>
+            <p className="form-status span" aria-live="polite">
+              {status}
+            </p>
+            {draft && (
+              <div className="draft-links span">
+                <a
+                  className="button button-outline"
+                  href={whatsapp(draft)}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  Open WhatsApp
+                </a>
+                <a
+                  className="button button-outline"
+                  href={`mailto:${studio.email}?subject=Photography%20booking&body=${encodeURIComponent(draft)}`}
+                >
+                  Open email
+                </a>
+              </div>
+            )}
+          </form>
+        </div>
       </div>
     </section>
   );
