@@ -28,8 +28,56 @@ export function enableMotion(high: boolean) {
 
   const cleanHero = enableHeroFrames();
 
+  const storyTrack = document.querySelector(".cinematic-track");
+  const [pillar, couple, ceremony] =
+    storyTrack?.querySelectorAll(".cinematic-shot") ?? [];
+  const story = gsap.context(() => {
+    if (!storyTrack || !pillar || !couple || !ceremony) return;
+    storyTrack.classList.add("is-scrubbing");
+    gsap.set(pillar, { zIndex: 3 });
+    gsap.set(couple, { zIndex: 2 });
+    gsap.set(ceremony, { zIndex: 1 });
+    gsap
+      .timeline({
+        defaults: { ease: "none" },
+        scrollTrigger: {
+          trigger: storyTrack,
+          start: "top top",
+          end: "bottom bottom",
+          scrub: 0.3,
+        },
+      })
+      .fromTo(
+        pillar,
+        { clipPath: "inset(0 0% 0 0)" },
+        {
+          clipPath: "inset(0 100% 0 0)",
+          opacity: 0,
+          xPercent: -15,
+          duration: 0.38,
+        },
+        0,
+      )
+      .fromTo(
+        couple.querySelector("img"),
+        { scale: 1.05 },
+        { scale: 1.17, duration: 0.62 },
+        0,
+      )
+      .to(couple, { opacity: 0, duration: 0.23 }, 0.56)
+      .fromTo(
+        ceremony.querySelector("img"),
+        { scale: 1.02 },
+        { scale: 1.08, duration: 0.44 },
+        0.56,
+      );
+    return () => storyTrack.classList.remove("is-scrubbing");
+  });
+
   // Safe, never-stuck reveal observer for [data-reveal] blocks
-  const revealTargets = [...document.querySelectorAll<HTMLElement>("[data-reveal]")];
+  const revealTargets = [
+    ...document.querySelectorAll<HTMLElement>("[data-reveal]"),
+  ];
   const revealObserver = new IntersectionObserver(
     (entries) => {
       for (const entry of entries) {
@@ -53,7 +101,7 @@ export function enableMotion(high: boolean) {
     if (rect.top < innerHeight + 80) {
       gsap.set(element, { opacity: 1, y: 0 });
     } else {
-      gsap.set(element, { opacity: 0.25, y: 18 });
+      gsap.set(element, { y: 18 });
       revealObserver.observe(element);
     }
   }
@@ -104,10 +152,15 @@ export function enableMotion(high: boolean) {
     "(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)",
   ).matches;
 
-  const tiltCards = [...document.querySelectorAll<HTMLElement>("[data-tilt-card]")];
+  const tiltCards = [
+    ...document.querySelectorAll<HTMLElement>("[data-tilt-card]"),
+  ];
 
   function onTiltMove(event: PointerEvent) {
-    if (event.pointerType !== "mouse" || !(event.currentTarget instanceof HTMLElement))
+    if (
+      event.pointerType !== "mouse" ||
+      !(event.currentTarget instanceof HTMLElement)
+    )
       return;
     const card = event.currentTarget;
     const rect = card.getBoundingClientRect();
@@ -137,6 +190,7 @@ export function enableMotion(high: boolean) {
     revealObserver.disconnect();
     removeEventListener("hashchange", revealAll);
     context.revert();
+    story.revert();
     cleanHero();
     media.revert();
     tiltCards.forEach((card) => {

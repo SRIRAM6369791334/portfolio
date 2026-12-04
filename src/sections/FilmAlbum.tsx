@@ -34,7 +34,6 @@ export function FilmShowcase({ motion = true }: { motion?: boolean }) {
             ref={trigger}
             type="button"
             className="film-poster"
-            aria-label={`Play ${film.title}`}
             onClick={() => setOpen(true)}
           >
             {film.source && motion ? (
@@ -52,7 +51,7 @@ export function FilmShowcase({ motion = true }: { motion?: boolean }) {
             ) : (
               <img
                 src={film.poster}
-                alt="Still frame from the studio wedding film"
+                alt=""
                 width="1536"
                 height="1024"
                 loading="lazy"
@@ -64,8 +63,8 @@ export function FilmShowcase({ motion = true }: { motion?: boolean }) {
               <Play fill="currentColor" size={22} />
             </span>
             <span className="film-caption">
-              <small>{film.description}</small>
-              <strong>{film.title}</strong>
+              <span className="sr-only">Play </span>
+              <small>{film.description}</small> <strong>{film.title}</strong>
             </span>
           </button>
         </div>

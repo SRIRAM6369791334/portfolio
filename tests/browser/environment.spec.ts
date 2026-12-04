@@ -64,7 +64,9 @@ test("plays the studio film showreel and prepares a booking draft", async ({
   page,
 }) => {
   await page.goto("/#films");
-  await page.getByRole("button", { name: "Play A day in golden light" }).click();
+  await page
+    .getByRole("button", { name: /Play.*A day in golden light/ })
+    .click();
   await expect(page.locator(".film-dialog video")).toBeVisible();
   await page.getByRole("button", { name: "Close film" }).click();
 
@@ -167,4 +169,38 @@ test("wedding chapters, services preview, and FAQ work with keyboard controls", 
   await page.keyboard.press("Enter");
   await expect(faq.locator("details[open]")).toHaveCount(1);
   await expect(faq.getByText(/^Send your event date/)).toBeVisible();
+});
+
+test("the cinematic story scrubs both ways and offers static scenes with reduced motion", async ({
+  page,
+  isMobile,
+}) => {
+  await page.goto("/");
+  const story = page.getByRole("region", { name: "Inside the mandapam." });
+  const track = story.locator(".cinematic-track");
+  const intro = story.getByRole("figure").first();
+  await expect(story.getByRole("figure")).toHaveCount(3);
+  if (isMobile) {
+    await expect(track).not.toHaveClass(/is-scrubbing/);
+  } else {
+    await expect(track).toHaveClass(/is-scrubbing/);
+    const seek = (progress: number) =>
+      track.evaluate((element, value) => {
+        const distance = element.clientHeight - innerHeight;
+        scrollTo({
+          top:
+            window.scrollY +
+            element.getBoundingClientRect().top +
+            distance * value,
+          behavior: "instant",
+        });
+      }, progress);
+    await seek(0.78);
+    await expect(intro).toHaveCSS("opacity", "0");
+    await seek(0);
+    await expect(intro).toHaveCSS("opacity", "1");
+  }
+  await expect(
+    story.getByRole("button", { name: "Play soundtrack" }),
+  ).toBeAttached();
 });

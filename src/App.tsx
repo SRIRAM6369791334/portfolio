@@ -1,3 +1,4 @@
+import { CinematicStory } from "./sections/CinematicStory";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import {
@@ -182,8 +183,14 @@ export default function App() {
       const ny = (py / Math.max(1, bounds.height) - 0.5) * 2;
       stage.style.setProperty("--card-rx", `${(-ny * 6.5).toFixed(2)}deg`);
       stage.style.setProperty("--card-ry", `${(nx * 8.5).toFixed(2)}deg`);
-      stage.style.setProperty("--foil-x", `${((nx * 0.5 + 0.5) * 100).toFixed(1)}%`);
-      stage.style.setProperty("--foil-y", `${((ny * 0.5 + 0.5) * 100).toFixed(1)}%`);
+      stage.style.setProperty(
+        "--foil-x",
+        `${((nx * 0.5 + 0.5) * 100).toFixed(1)}%`,
+      );
+      stage.style.setProperty(
+        "--foil-y",
+        `${((ny * 0.5 + 0.5) * 100).toFixed(1)}%`,
+      );
       if (!cardOpen) {
         stage.style.setProperty("--light-x", `${px}px`);
         stage.style.setProperty("--light-y", `${py}px`);
@@ -284,18 +291,23 @@ export default function App() {
               </button>
             </div>
           </header>
-          <a
-            className="whatsapp-float"
-            href={whatsapp(dateCheckMessage)}
-            target="_blank"
-            rel="noreferrer"
-            data-visible={pastHero && active !== "contact"}
-            tabIndex={pastHero && active !== "contact" ? undefined : -1}
+          <nav
+            aria-label="Quick booking"
             aria-hidden={pastHero && active !== "contact" ? undefined : true}
           >
-            <MessageCircle size={19} aria-hidden="true" />
-            <span>Check my date</span>
-          </a>
+            <a
+              className="whatsapp-float"
+              href={whatsapp(dateCheckMessage)}
+              target="_blank"
+              rel="noreferrer"
+              data-visible={pastHero && active !== "contact"}
+              tabIndex={pastHero && active !== "contact" ? undefined : -1}
+              aria-hidden={pastHero && active !== "contact" ? undefined : true}
+            >
+              <MessageCircle size={19} aria-hidden="true" />
+              <span>Check my date</span>
+            </a>
+          </nav>
         </>,
         slot("site-top"),
       )}
@@ -349,7 +361,7 @@ export default function App() {
 
       {createPortal(
         <div className="hero-foot">
-          <a href="#portfolio">
+          <a href="#cinematic-story">
             <ArrowDown strokeWidth={1.4} size={15} aria-hidden="true" />
             <span>Scroll to explore</span>
           </a>
@@ -363,6 +375,7 @@ export default function App() {
 
       {createPortal(
         <>
+          <CinematicStory />
           <Gallery />
           <FilmShowcase motion={quality !== "low"} />
           <section id="about" className="about" aria-labelledby="about-title">
@@ -477,7 +490,9 @@ export default function App() {
                   {services.map(({ name, text, icon: Icon }, index) => (
                     <article
                       key={name}
-                      className={activeService === index ? "is-active" : undefined}
+                      className={
+                        activeService === index ? "is-active" : undefined
+                      }
                       data-reveal
                     >
                       <Icon size={24} strokeWidth={1.35} aria-hidden="true" />

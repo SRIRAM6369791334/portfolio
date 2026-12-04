@@ -1,0 +1,106 @@
+.cinematic-story {
+  padding-block: clamp(2.5rem, 6vw, 6rem);
+  background: #17120f;
+  color: #fff3e1;
+  scroll-margin-top: 5rem;
+}
+
+.cinematic-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.7rem 2rem;
+  padding-bottom: 1.25rem;
+}
+
+.cinematic-heading h2 {
+  font: 400 clamp(2.8rem, 7vw, 7rem)/0.95 var(--font-display, Georgia, serif);
+}
+
+.cinematic-heading em {
+  color: #efca97;
+}
+.cinematic-heading p {
+  color: #e5ceb0;
+}
+.cinematic-track {
+  max-width: 1600px;
+  margin-inline: auto;
+}
+.cinematic-stage {
+  position: relative;
+}
+.cinematic-shot {
+  position: relative;
+  margin: 0;
+  overflow: hidden;
+  background: #211812;
+}
+
+.cinematic-shot img {
+  width: 100%;
+  height: clamp(16rem, 55vw, 39rem);
+  display: block;
+  object-fit: cover;
+}
+
+.cinematic-shot:nth-child(2) img {
+  object-position: 50% 41%;
+}
+.cinematic-shot figcaption {
+  position: absolute;
+  inset: auto auto 1rem clamp(1rem, 4vw, 4rem);
+  padding: 0.6rem 1rem;
+  background: #17120f;
+  color: #fff3e1;
+  font: 400 clamp(1.4rem, 3vw, 2.6rem)/1.1 var(--font-display, Georgia, serif);
+}
+
+.cinematic-audio {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.8rem;
+}
+.cinematic-audio button {
+  background: #17120f;
+  color: #fff3e1;
+  border-color: #c5a47e;
+}
+.cinematic-end {
+  padding-top: 1.2rem;
+}
+.cinematic-end a {
+  color: #efca97;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .cinematic-track.is-scrubbing {
+    height: 245svh;
+  }
+  .cinematic-track.is-scrubbing .cinematic-stage {
+    position: sticky;
+    top: 0;
+    isolation: isolate;
+    height: 100svh;
+    overflow: hidden;
+  }
+  .cinematic-track.is-scrubbing .cinematic-shot {
+    position: absolute;
+    inset: 0;
+  }
+  .cinematic-track.is-scrubbing .cinematic-shot img {
+    height: 100%;
+  }
+  .cinematic-track.is-scrubbing .cinematic-shot figcaption {
+    bottom: 5rem;
+  }
+  .cinematic-track.is-scrubbing .cinematic-audio {
+    position: absolute;
+    z-index: 4;
+    bottom: 0.6rem;
+    right: 0.7rem;
+  }
+}
