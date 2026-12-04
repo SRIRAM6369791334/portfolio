@@ -25,78 +25,66 @@ export function enableMotion(high: boolean) {
       },
     );
   }
-  // Created before the other triggers so its pin spacing is in place when
-  // they measure where their sections start.
-  const cleanHero = enableHeroFrames();
-  const context = gsap.context(() => {
-    const desktop = matchMedia("(min-width: 761px)");
-    gsap.fromTo(
-      ".kolam-trace",
-      { strokeDashoffset: 1 },
-      {
-        strokeDashoffset: 0,
-        ease: "none",
-        scrollTrigger: { start: 0, end: "max", scrub: true },
-      },
-    );
-    for (const edge of document.querySelectorAll<HTMLElement>(
-      ".section-reveal",
-    )) {
-      const seam = edge.firstElementChild;
-      gsap
-        .timeline({
-          scrollTrigger: {
-            trigger: edge.parentElement,
-            start: "top 98%",
-            end: "top 55%",
-            scrub: 0.3,
-          },
-        })
-        .fromTo(
-          edge,
-          { opacity: 0.9, scaleY: 1 },
-          {
-            opacity: 0,
-            scaleY: 0.25,
-            ease: "sine.inOut",
-          },
-          0,
-        )
-        .fromTo(seam, { scaleX: 0.22 }, { scaleX: 1, ease: "power2.out" }, 0);
-    }
-    let previousGrade = "dawn";
-    for (const band of document.querySelectorAll<HTMLElement>(
-      "[data-grade-transition]",
-    )) {
-      const nextGrade = band.dataset.gradeTransition;
-      const fade = gsap.timeline({
-        defaults: { ease: "none" },
-        scrollTrigger: {
-          trigger: band,
-          start: "top 82%",
-          end: "bottom 38%",
-          scrub: true,
-        },
-      });
-      fade
-        .to(`[data-color-grade="${previousGrade}"]`, { autoAlpha: 0 }, 0)
-        .to(`[data-color-grade="${nextGrade}"]`, { autoAlpha: 1 }, 0);
-      previousGrade = nextGrade ?? previousGrade;
-    }
 
-    if (high && desktop.matches) {
-      gsap.utils.toArray<HTMLElement>(".photo-chapter").forEach((chapter) => {
-        const photo = chapter.querySelector(".chapter-photo img");
-        if (!photo) return;
+  const cleanHero = enableHeroFrames();
+
+  // Safe, never-stuck reveal observer for [data-reveal] blocks
+  const revealTargets = [...document.querySelectorAll<HTMLElement>("[data-reveal]")];
+  const revealObserver = new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        const el = entry.target as HTMLElement;
+        revealObserver.unobserve(el);
+        gsap.to(el, {
+          y: 0,
+          opacity: 1,
+          clearProps: "transform,opacity",
+          duration: 0.65,
+          ease: "power3.out",
+        });
+      }
+    },
+    { rootMargin: "100px 0px 100px 0px", threshold: 0.01 },
+  );
+
+  for (const element of revealTargets) {
+    const rect = element.getBoundingClientRect();
+    if (rect.top < innerHeight + 80) {
+      gsap.set(element, { opacity: 1, y: 0 });
+    } else {
+      gsap.set(element, { opacity: 0.25, y: 18 });
+      revealObserver.observe(element);
+    }
+  }
+
+  const revealAll = () => {
+    for (const element of revealTargets) {
+      if (element.getBoundingClientRect().top < innerHeight + 240) {
+        revealObserver.unobserve(element);
+        gsap.to(element, {
+          y: 0,
+          opacity: 1,
+          clearProps: "transform,opacity",
+          duration: 0.45,
+          ease: "power2.out",
+        });
+      }
+    }
+  };
+  addEventListener("hashchange", revealAll);
+
+  const context = gsap.context(() => {
+    if (high) {
+      gsap.utils.toArray<HTMLElement>("[data-parallax]").forEach((mediaEl) => {
         gsap.fromTo(
-          photo,
-          { scale: 1.08, yPercent: -2 },
+          mediaEl,
+          { yPercent: -3 },
           {
-            scale: 1.08,
-            yPercent: 2,
+            yPercent: 3,
             ease: "none",
             scrollTrigger: {
-              trigger: chapter,
+              trigger: mediaEl,
               start: "top bottom",
               end: "bottom top",
               scrub: 0.35,
@@ -105,241 +93,57 @@ export function enableMotion(high: boolean) {
         );
       });
     }
-
-    gsap.fromTo(
-      ".story-album",
-      { "--arch": 0 },
-      {
-        "--arch": 1,
-        ease: "none",
-        scrollTrigger: {
-          trigger: ".story-album",
-          start: "top 95%",
-          end: "top 42%",
-          scrub: true,
-        },
-      },
-    );
-    if (desktop.matches) {
-      gsap.fromTo(
-        "[data-diorama]",
-        { "--depth": 0 },
-        {
-          "--depth": 1,
-          ease: "none",
-          scrollTrigger: {
-            trigger: "[data-diorama]",
-            start: "top 90%",
-            end: "bottom 20%",
-            scrub: true,
-          },
-        },
-      );
-    }
-    gsap.from(".footer-prints a", {
-      y: 14,
-      opacity: 0.55,
-      stagger: 0.09,
-      duration: 0.45,
-      scrollTrigger: {
-        trigger: ".footer-prints",
-        start: "top 93%",
-        once: true,
-      },
-    });
-    gsap.fromTo(
-      ".film-poster",
-      { "--curtain": 0 },
-      {
-        "--curtain": 1,
-        ease: "none",
-        scrollTrigger: {
-          trigger: ".film-poster",
-          start: "top 90%",
-          end: "top 43%",
-          scrub: true,
-        },
-      },
-    );
-    gsap.fromTo(
-      ".album-book",
-      { "--book-pitch": 24 },
-      {
-        "--book-pitch": 0,
-        ease: "power2.out",
-        scrollTrigger: {
-          trigger: ".album-book",
-          start: "top 92%",
-          end: "center 58%",
-          scrub: true,
-        },
-      },
-    );
-
-    for (const text of document.querySelectorAll<HTMLElement>(
-      "[data-text-reveal]",
-    )) {
-      gsap.fromTo(
-        text,
-        { y: 12, opacity: 0.45, clipPath: "inset(0 -0.25em 85% -0.25em)" },
-        {
-          y: 0,
-          opacity: 1,
-          clipPath: "inset(-0.25em)",
-          clearProps: "transform,opacity,clipPath",
-          immediateRender: false,
-          duration: text.tagName === "H2" ? 0.64 : 0.46,
-          ease: "power2.out",
-          scrollTrigger: { trigger: text, start: "top 96%", once: true },
-        },
-      );
-    }
-
-    gsap.utils.toArray<HTMLElement>("[data-reveal]").forEach((element) => {
-      gsap.from(element, {
-        y: 22,
-        duration: 0.7,
-        ease: "power2.out",
-        scrollTrigger: { trigger: element, start: "top 93%", once: true },
-      });
-    });
-    gsap.from(".ascii-portrait", {
-      scale: 1.055,
-      clipPath: "inset(7% 2% 7% 2%)",
-      scrollTrigger: {
-        trigger: ".about-photo",
-        start: "top 90%",
-        end: "top 50%",
-        scrub: true,
-      },
-    });
-    gsap.fromTo(
-      ".process-steps",
-      { "--process-progress": 0 },
-      {
-        "--process-progress": 1,
-        ease: "none",
-        scrollTrigger: {
-          trigger: ".process-steps",
-          start: "top 88%",
-          end: () => (desktop.matches ? "top 46%" : "bottom 65%"),
-          scrub: true,
-          invalidateOnRefresh: true,
-        },
-      },
-    );
-    gsap.from(".film-poster img", {
-      scale: 1.12,
-      scrollTrigger: {
-        trigger: ".film-poster",
-        start: "top bottom",
-        end: "center center",
-        scrub: true,
-      },
-    });
-    gsap.to(".contact", {
-      "--sunset": 1,
-      scrollTrigger: {
-        trigger: ".contact",
-        start: "top bottom",
-        end: "top 32%",
-        scrub: true,
-      },
-    });
   });
-  const nav = document.querySelector<HTMLElement>(".nav-shell");
-  const pointerEffects = matchMedia(
-    "(hover: hover) and (pointer: fine)",
-  ).matches;
-  function reflect(event: PointerEvent) {
-    if (!nav || event.pointerType !== "mouse") return;
-    const bounds = nav.getBoundingClientRect();
-    nav.style.setProperty("--glass-x", `${event.clientX - bounds.left}px`);
-  }
-  function ripple(event: PointerEvent) {
-    if (event.pointerType !== "mouse" || !(event.target instanceof Element))
-      return;
-    const element = event.target.closest<HTMLElement>(".ripple");
-    if (!element || element.contains(event.relatedTarget as Node | null))
-      return;
-    const rect = element.getBoundingClientRect();
-    element.style.setProperty("--ripple-x", `${event.clientX - rect.left}px`);
-    element.style.setProperty("--ripple-y", `${event.clientY - rect.top}px`);
-    element
-      .getAnimations({ subtree: true })
-      .filter((animation) => animation.id === "pond")
-      .forEach((animation) => animation.cancel());
-    const animation = element.querySelector("img")?.animate(
-      [
-        { transform: "scale(1.01) skew(0deg)", filter: "brightness(1)" },
-        {
-          transform: "scale(1.035) skew(0.65deg, -0.45deg)",
-          filter: "brightness(1.08)",
-        },
-        { transform: "scale(1.02) skew(0deg)", filter: "brightness(1)" },
-      ],
-      { duration: 650, easing: "ease-out" },
-    );
-    if (animation) animation.id = "pond";
-    element.querySelector(".ripple-ring")?.animate(
-      [
-        { opacity: 0, scale: "0.4" },
-        { opacity: 0.58, offset: 0.22 },
-        { opacity: 0, scale: "10" },
-      ],
-      { duration: 730, easing: "ease-out" },
-    );
+
+  if (document.fonts?.ready) {
+    void document.fonts.ready.then(() => ScrollTrigger.refresh());
   }
 
-  const magnetic = [
-    ...document.querySelectorAll<HTMLElement>(
-      ".hero-actions a, .service-list .text-link",
-    ),
-  ];
-  function drawMagnet(event: PointerEvent) {
-    if (
-      event.pointerType !== "mouse" ||
-      !(event.currentTarget instanceof HTMLElement)
-    )
+  // Subtle 3D magnetic tilt for curated photo cards on desktop fine pointers
+  const pointerEffects = matchMedia(
+    "(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)",
+  ).matches;
+
+  const tiltCards = [...document.querySelectorAll<HTMLElement>("[data-tilt-card]")];
+
+  function onTiltMove(event: PointerEvent) {
+    if (event.pointerType !== "mouse" || !(event.currentTarget instanceof HTMLElement))
       return;
-    const link = event.currentTarget;
-    const { left, top, width, height } = link.getBoundingClientRect();
-    gsap.to(link, {
-      x: (event.clientX - left - width / 2) * 0.12,
-      y: (event.clientY - top - height / 2) * 0.14,
-      duration: 0.25,
-      overwrite: "auto",
-    });
+    const card = event.currentTarget;
+    const rect = card.getBoundingClientRect();
+    const nx = (event.clientX - rect.left) / Math.max(1, rect.width) - 0.5;
+    const ny = (event.clientY - rect.top) / Math.max(1, rect.height) - 0.5;
+    card.style.setProperty("--rx", `${(-ny * 5.5).toFixed(2)}deg`);
+    card.style.setProperty("--ry", `${(nx * 6.5).toFixed(2)}deg`);
+    card.style.setProperty("--gx", `${((nx + 0.5) * 100).toFixed(1)}%`);
+    card.style.setProperty("--gy", `${((ny + 0.5) * 100).toFixed(1)}%`);
   }
-  function releaseMagnet(event: PointerEvent) {
-    gsap.to(event.currentTarget, {
-      x: 0,
-      y: 0,
-      duration: 0.28,
-      overwrite: "auto",
-    });
+
+  function onTiltLeave(event: PointerEvent) {
+    if (!(event.currentTarget instanceof HTMLElement)) return;
+    const card = event.currentTarget;
+    card.style.setProperty("--rx", "0deg");
+    card.style.setProperty("--ry", "0deg");
   }
 
   if (pointerEffects) {
-    nav?.addEventListener("pointermove", reflect);
-    magnetic.forEach((link) => {
-      link.addEventListener("pointermove", drawMagnet);
-      link.addEventListener("pointerleave", releaseMagnet);
+    tiltCards.forEach((card) => {
+      card.addEventListener("pointermove", onTiltMove);
+      card.addEventListener("pointerleave", onTiltLeave);
     });
-    document.addEventListener("pointerover", ripple);
   }
+
   return () => {
+    revealObserver.disconnect();
+    removeEventListener("hashchange", revealAll);
     context.revert();
     cleanHero();
-    nav?.removeEventListener("pointermove", reflect);
-    nav?.style.removeProperty("--glass-x");
     media.revert();
-    document.removeEventListener("pointerover", ripple);
-    magnetic.forEach((link) => {
-      link.removeEventListener("pointermove", drawMagnet);
-      link.removeEventListener("pointerleave", releaseMagnet);
+    tiltCards.forEach((card) => {
+      card.removeEventListener("pointermove", onTiltMove);
+      card.removeEventListener("pointerleave", onTiltLeave);
+      card.style.removeProperty("--rx");
+      card.style.removeProperty("--ry");
     });
-    gsap.killTweensOf(magnetic);
-    gsap.set(magnetic, { clearProps: "transform" });
   };
 }

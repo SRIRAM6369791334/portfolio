@@ -1,19 +1,36 @@
-import { WeddingBackdrop } from "../components/WeddingBackdrop";
+import "photoswipe/style.css";
 import { useEffect, useRef, useState } from "react";
-import { Images, Maximize2 } from "lucide-react";
+import { Images } from "lucide-react";
 import {
   categories,
   photographs,
   weddingEdit,
   type Category,
 } from "../content";
-import { ContactSheet, PhotoChapters } from "./PhotoChapters";
 
-import { WeddingEdit } from "./WeddingEdit";
+type GalleryItem = {
+  readonly id: string;
+  readonly title: string;
+  readonly category: Category | string;
+  readonly alt: string;
+  readonly width: number;
+  readonly height: number;
+  readonly portrait?: boolean;
+};
 
-type GalleryPhoto =
-  | Pick<(typeof photographs)[number], "id" | "title" | "alt">
-  | (typeof weddingEdit)[number];
+const allFrames: readonly GalleryItem[] = [
+  ...photographs.map((item) => ({
+    ...item,
+    width: 512,
+    height: 512,
+    portrait: false,
+  })),
+  ...weddingEdit.map((item) => ({
+    ...item,
+    category: "Wedding" as const,
+    portrait: true,
+  })),
+];
 
 export function Gallery() {
   const [category, setCategory] = useState<Category>("All");
@@ -21,41 +38,36 @@ export function Gallery() {
   const [opening, setOpening] = useState(false);
   const openingRef = useRef(false);
   const lightbox = useRef<{ destroy: () => void } | null>(null);
-  useEffect(() => () => lightbox.current?.destroy(), []);
-  const visible = photographs.filter(
-    (photo) => category === "All" || photo.category === category,
-  );
 
-  async function open(
-    index: number,
-    trigger: HTMLButtonElement,
-    source: readonly GalleryPhoto[] = visible,
-  ) {
+  useEffect(() => () => lightbox.current?.destroy(), []);
+
+  const visible =
+    category === "All"
+      ? allFrames
+      : allFrames.filter((photo) => photo.category === category);
+
+  async function open(index: number, trigger: HTMLButtonElement) {
     if (openingRef.current || lightbox.current) return;
     openingRef.current = true;
     setOpening(true);
     setFailed(false);
     try {
-      const [{ default: PhotoSwipe }] = await Promise.all([
-        import("photoswipe"),
-        import("photoswipe/style.css"),
-      ]);
+      const [{ default: PhotoSwipe }] = await Promise.all([import("photoswipe")]);
+      const reduce =
+        matchMedia("(prefers-reduced-motion: reduce)").matches ||
+        Boolean(document.querySelector('[data-quality="low"]'));
       const viewer = new PhotoSwipe({
         index,
-        showHideAnimationType:
-          matchMedia("(prefers-reduced-motion: reduce)").matches ||
-          document.querySelector('[data-quality="low"]')
-            ? "none"
-            : "zoom",
+        showHideAnimationType: reduce ? "none" : "zoom",
         returnFocus: false,
-        dataSource: source.map((photo, photoIndex) => ({
+        dataSource: visible.map((photo, photoIndex) => ({
           element: photoIndex === index ? trigger : undefined,
           thumbCropped: true,
           src: `/images/${photo.id}.webp`,
-          width: "width" in photo ? photo.width : 512,
-          height: "height" in photo ? photo.height : 512,
+          width: photo.width,
+          height: photo.height,
           alt: photo.alt,
-          caption: photo.title,
+          caption: `${photo.title} — ${photo.category}`,
         })),
       });
       viewer.on("uiRegister", () => {
@@ -77,7 +89,7 @@ export function Gallery() {
         trigger.focus();
       });
       viewer.on("afterInit", () => {
-        viewer.element?.setAttribute("aria-label", "Photography gallery");
+        viewer.element?.setAttribute("aria-label", "Photography archive");
         viewer.element?.setAttribute("aria-modal", "true");
       });
       lightbox.current = viewer;
@@ -90,95 +102,93 @@ export function Gallery() {
     }
   }
 
-  const openFromStory = (photo: GalleryPhoto, trigger: HTMLButtonElement) => {
-    const source: readonly GalleryPhoto[] =
-      "width" in photo ? weddingEdit : photographs;
-    const index = source.indexOf(photo);
-    if (index >= 0) void open(index, trigger, source);
-  };
-
   return (
-    <section className="portfolio" id="portfolio">
-      <div
-        className="day-grade-band"
-        data-grade-transition="muhurtham"
-        aria-hidden="true"
-      />
-      <div className="portfolio-paper" data-wedding-backdrop>
-        <WeddingBackdrop base="courtyard" reveal="mandapam" />
-        <div className="wrap">
-          <div className="section-heading" data-reveal>
-            <div>
-              <p className="eyebrow">
-                <Images size={14} /> Selected frames
-              </p>
-              <h2 data-text-reveal>
-                Stories in <em>still.</em>
-              </h2>
-            </div>
-            <p>
-              Rituals, portraits and the moments in between. An illustrative
-              collection of the stories I’m drawn to.
+    <section className="portfolio" id="portfolio" aria-labelledby="archive-title">
+      <div className="wrap">
+        <div className="section-heading" data-reveal>
+          <div>
+            <p className="eyebrow">
+              <Images size={14} aria-hidden="true" /> Curated archive
             </p>
+            <h2 id="archive-title">
+              Stories in <em>still.</em>
+            </h2>
           </div>
-          <div className="filters" role="group" aria-label="Filter photographs">
-            {categories.map((item) => (
-              <button
-                key={item}
-                aria-pressed={category === item}
-                onClick={() => setCategory(item)}
-              >
-                {item}
-              </button>
-            ))}
-          </div>
-          <p className="sr-only" aria-live="polite">
-            {visible.length} photographs
+          <p className="heading-lead">
+            Rituals, portraits, and the quiet hours between ceremonies—framed
+            with natural light and unhurried presence.
           </p>
-          <div
-            className="gallery-grid"
-            data-editorial={category === "All"}
-            key={category}
-          >
-            {visible.map((photo, index) => (
-              <article className="gallery-card" key={photo.id}>
-                <button
-                  className="photo-frame ripple"
-                  aria-label={`View ${photo.title}`}
-                  aria-disabled={opening}
-                  onClick={(event) => void open(index, event.currentTarget)}
-                >
+        </div>
+
+        <div className="filters" role="group" aria-label="Filter photographs">
+          {categories.map((item) => (
+            <button
+              key={item}
+              type="button"
+              aria-pressed={category === item}
+              onClick={() => setCategory(item)}
+            >
+              {item}
+            </button>
+          ))}
+        </div>
+
+        <p className="sr-only" aria-live="polite">
+          {visible.length} photographs
+        </p>
+
+        <div
+          className="archive-grid"
+          data-single={visible.length === 1}
+          key={category}
+        >
+          {visible.map((photo, index) => (
+            <article
+              className={`archive-card${photo.portrait ? " is-portrait" : ""}`}
+              key={photo.id}
+            >
+              <button
+                type="button"
+                className="archive-frame"
+                data-tilt-card
+                aria-label={`View ${photo.title}`}
+                aria-disabled={opening}
+                onClick={(event) => void open(index, event.currentTarget)}
+              >
+                <span className="archive-frame-inner">
                   <img
-                    src={`/images/${photo.id}-small.webp`}
-                    srcSet={`/images/${photo.id}-small.webp 384w, /images/${photo.id}.webp 512w`}
-                    sizes="(max-width: 440px) 92vw, (max-width: 760px) 46vw, 52vw"
-                    width="512"
-                    height="512"
+                    src={
+                      photo.portrait
+                        ? `/images/${photo.id}.webp`
+                        : `/images/${photo.id}-small.webp`
+                    }
+                    srcSet={
+                      photo.portrait
+                        ? undefined
+                        : `/images/${photo.id}-small.webp 384w, /images/${photo.id}.webp 512w`
+                    }
+                    sizes="(max-width: 760px) 92vw, 32vw"
+                    width={photo.width}
+                    height={photo.height}
                     loading="lazy"
                     decoding="async"
                     alt={photo.alt}
                   />
-                  <span className="ripple-ring" aria-hidden="true" />
-                  <span className="zoom-icon">
-                    <Maximize2 size={16} />
-                  </span>
-                </button>
-                <div className="photo-caption">
-                  <h3>{photo.title}</h3>
-                  <p>{photo.category}</p>
-                </div>
-              </article>
-            ))}
-          </div>
-          {failed && (
-            <p role="alert">The gallery could not open. Please try again.</p>
-          )}
-          <WeddingEdit
-            open={(index, trigger) => void open(index, trigger, weddingEdit)}
-          />
-          <PhotoChapters open={openFromStory} />
-          <ContactSheet open={openFromStory} />
+                </span>
+              </button>
+              <div className="archive-meta">
+                <h3>{photo.title}</h3>
+                <span>{photo.category}</span>
+              </div>
+            </article>
+          ))}
         </div>
+
+        {failed && (
+          <p role="alert" className="archive-error">
+            The gallery could not open. Please try again.
+          </p>
+        )}
       </div>
     </section>
   );

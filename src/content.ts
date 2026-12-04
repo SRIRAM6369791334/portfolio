@@ -35,9 +35,9 @@ export const hero = {
 
 export const profile = {
   image: "/images/about.webp",
-  alt: "Illustrative portrait of a photographer holding a camera",
+  alt: "Kaviarasu holding a camera in natural studio light",
   intro:
-    "I’m Kaviarasu, a wedding and lifestyle photographer drawn to the moments that happen in between. The quick glance, the unplanned laughter, the quiet after the ceremony.",
+    "I’m Kaviarasu, a Tamil wedding and lifestyle photographer drawn to the moments that happen in between. The quick glance, the unplanned laughter, the quiet after the ceremony.",
   philosophy:
     "My approach is simple. Give people room to be themselves, pay attention to the light, and make photographs that feel like being there again.",
 };
@@ -177,9 +177,9 @@ export function formatRupees(amount: number) {
 export const film = {
   title: "A day in golden light",
   poster: "/images/hero.webp",
-  source: "",
+  source: "/images/studio-reel.mp4",
   embed: "",
-  description: "Wedding films",
+  description: "Studio showreel",
 };
 
 export const processSteps = [

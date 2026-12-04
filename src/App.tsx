@@ -1,4 +1,3 @@
-import { WeddingBackdrop } from "./components/WeddingBackdrop";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import {
@@ -25,13 +24,10 @@ import {
   proof,
 } from "./content";
 import { Contact } from "./sections/Contact";
-import { KolamRail } from "./components/KolamRail";
-import { DayGrade } from "./components/DayGrade";
+import { HeroAmbienceCanvas } from "./components/three/HeroAmbienceCanvas";
 import { BookingFaq, FeaturedStory } from "./sections/StudioNotes";
-import { AsciiPortrait } from "./components/ui/ascii-art";
-import { FilmShowcase, Album } from "./sections/FilmAlbum";
+import { FilmShowcase } from "./sections/FilmAlbum";
 import { Gallery } from "./sections/Gallery";
-import { WeddingCoverage } from "./sections/WeddingEdit";
 
 type Quality = "high" | "medium" | "low";
 
@@ -48,7 +44,7 @@ function slot(id: string) {
 function Brand() {
   return (
     <a className="brand" href="#home" aria-label="Kaviarasu Photography home">
-      <Aperture size={26} strokeWidth={1.45} />
+      <Aperture size={24} strokeWidth={1.4} aria-hidden="true" />
       <span>
         KAVIARASU <small>PHOTOGRAPHY</small>
       </span>
@@ -171,18 +167,35 @@ export default function App() {
   useEffect(() => {
     const stage = slot("hero");
     stage.dataset.cardOpen = String(cardOpen);
-    if (quality === "low" || cardOpen) {
+    if (quality === "low") {
       delete stage.dataset.lightOn;
+      stage.style.removeProperty("--card-rx");
+      stage.style.removeProperty("--card-ry");
       return;
     }
     const move = (event: PointerEvent) => {
       if (event.pointerType !== "mouse") return;
       const bounds = stage.getBoundingClientRect();
-      stage.style.setProperty("--light-x", `${event.clientX - bounds.left}px`);
-      stage.style.setProperty("--light-y", `${event.clientY - bounds.top}px`);
-      stage.dataset.lightOn = "true";
+      const px = event.clientX - bounds.left;
+      const py = event.clientY - bounds.top;
+      const nx = (px / Math.max(1, bounds.width) - 0.5) * 2;
+      const ny = (py / Math.max(1, bounds.height) - 0.5) * 2;
+      stage.style.setProperty("--card-rx", `${(-ny * 6.5).toFixed(2)}deg`);
+      stage.style.setProperty("--card-ry", `${(nx * 8.5).toFixed(2)}deg`);
+      stage.style.setProperty("--foil-x", `${((nx * 0.5 + 0.5) * 100).toFixed(1)}%`);
+      stage.style.setProperty("--foil-y", `${((ny * 0.5 + 0.5) * 100).toFixed(1)}%`);
+      if (!cardOpen) {
+        stage.style.setProperty("--light-x", `${px}px`);
+        stage.style.setProperty("--light-y", `${py}px`);
+        stage.dataset.lightOn = "true";
+      }
     };
-    const leave = () => delete stage.dataset.lightOn;
+    const leave = () => {
+      delete stage.dataset.lightOn;
+      stage.style.setProperty("--card-rx", "0deg");
+      stage.style.setProperty("--card-ry", "0deg");
+    };
+    if (cardOpen) delete stage.dataset.lightOn;
     stage.addEventListener("pointermove", move);
     stage.addEventListener("pointerleave", leave);
     return () => {
@@ -196,6 +209,8 @@ export default function App() {
     setReduced(!reduced);
   }
 
+  const currentService = services[activeService];
+
   return (
     <>
       {createPortal(
@@ -203,8 +218,6 @@ export default function App() {
           <a className="skip" href="#main">
             Skip to content
           </a>
-          <DayGrade />
-          <KolamRail />
           <header
             className={`site-header ${scrolled ? "header-scrolled" : ""}`}
           >
@@ -249,7 +262,7 @@ export default function App() {
                 ))}
                 <a
                   href="#contact"
-                  className="button nav-mobile-cta"
+                  className="button button-gold nav-mobile-cta"
                   onClick={() => setMenuOpen(false)}
                 >
                   Book Your Date
@@ -260,13 +273,14 @@ export default function App() {
               </a>
               <button
                 ref={menuButton}
+                type="button"
                 className="menu-toggle"
                 aria-label={menuOpen ? "Close menu" : "Open menu"}
                 aria-expanded={menuOpen}
                 aria-controls="navigation"
                 onClick={() => setMenuOpen(!menuOpen)}
               >
-                {menuOpen ? <X /> : <Menu />}
+                {menuOpen ? <X size={20} /> : <Menu size={20} />}
               </button>
             </div>
           </header>
@@ -279,41 +293,46 @@ export default function App() {
             tabIndex={pastHero && active !== "contact" ? undefined : -1}
             aria-hidden={pastHero && active !== "contact" ? undefined : true}
           >
-            <MessageCircle size={22} aria-hidden="true" />
+            <MessageCircle size={19} aria-hidden="true" />
             <span>Check my date</span>
           </a>
         </>,
         slot("site-top"),
       )}
+
       {createPortal(
-        <div className="hero-card-layer" id="studio-card">
-          <div
-            className="visiting-card"
-            aria-label="Kaviarasu Photography visiting card"
-          >
-            <div className="visiting-copy">
-              <Aperture size={31} strokeWidth={1.35} aria-hidden="true" />
-              <strong>Kaviarasu</strong>
-              <span>{studio.tagline}</span>
-              <div className="visiting-contact">
-                <span>{studio.phoneLabel}</span>
-                <span>{studio.email}</span>
+        <>
+          <HeroAmbienceCanvas active={quality !== "low"} />
+          <div className="hero-card-layer" id="studio-card">
+            <div
+              className="visiting-card"
+              aria-label="Kaviarasu Photography visiting card"
+            >
+              <div className="visiting-copy">
+                <Aperture size={28} strokeWidth={1.35} aria-hidden="true" />
+                <strong>Kaviarasu</strong>
+                <span>{studio.tagline}</span>
+                <div className="visiting-contact">
+                  <span>{studio.phoneLabel}</span>
+                  <span>{studio.email}</span>
+                </div>
               </div>
+              <img
+                className="hero-image"
+                src={hero.smallImage}
+                srcSet={`${hero.smallImage} 768w, ${hero.image} 1536w`}
+                sizes="(max-width: 760px) 42vw, 23vw"
+                alt=""
+                width="1536"
+                height="1024"
+                draggable={false}
+              />
             </div>
-            <img
-              className="hero-image"
-              src={hero.smallImage}
-              srcSet={`${hero.smallImage} 768w, ${hero.image} 1536w`}
-              sizes="(max-width: 760px) 42vw, 23vw"
-              alt=""
-              width="1536"
-              height="1024"
-              draggable={false}
-            />
           </div>
-        </div>,
+        </>,
         slot("hero-card-slot"),
       )}
+
       {createPortal(
         <button
           className="flashlight-toggle"
@@ -322,48 +341,53 @@ export default function App() {
           aria-pressed={cardOpen}
           onClick={() => setCardOpen((visible) => !visible)}
         >
-          <Flashlight size={16} aria-hidden="true" />
+          <Flashlight size={15} aria-hidden="true" />
           {cardOpen ? "Hide visiting card" : "Reveal visiting card"}
         </button>,
         slot("hero-controls-slot"),
       )}
+
       {createPortal(
         <div className="hero-foot">
           <a href="#portfolio">
-            <ArrowDown strokeWidth={1.4} size={16} />
+            <ArrowDown strokeWidth={1.4} size={15} aria-hidden="true" />
             <span>Scroll to explore</span>
           </a>
           <span>
-            <Camera size={15} strokeWidth={1.5} /> Photography &amp; films
+            <Camera size={14} strokeWidth={1.5} aria-hidden="true" />{" "}
+            Photography &amp; films
           </span>
         </div>,
         slot("hero-foot-slot"),
       )}
+
       {createPortal(
         <>
           <Gallery />
-          <FilmShowcase />
-          <Album motion={quality !== "low"} />
-          <section id="about" className="about" data-wedding-backdrop>
-            <WeddingBackdrop base="mandapam" reveal="courtyard" />
+          <FilmShowcase motion={quality !== "low"} />
+          <section id="about" className="about" aria-labelledby="about-title">
             <div className="wrap about-grid">
               <figure className="about-photo" data-reveal>
-                <AsciiPortrait
-                  src={profile.image}
-                  alt={profile.alt}
-                  animate={quality !== "low"}
-                />
-                <figcaption>Illustrative studio portrait</figcaption>
+                <div className="about-photo-inner">
+                  <img
+                    src={profile.image}
+                    alt={profile.alt}
+                    width="720"
+                    height="1080"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                </div>
               </figure>
               <div className="about-copy" data-reveal>
                 <p className="eyebrow">
-                  <Aperture size={14} /> Behind the lens
+                  <Aperture size={14} aria-hidden="true" /> Behind the lens
                 </p>
-                <h2 data-text-reveal>
+                <h2 id="about-title">
                   A feeling
                   <br /> <em>worth keeping.</em>
                 </h2>
-                <p data-text-reveal>{profile.intro}</p>
+                <p>{profile.intro}</p>
                 <p>{profile.philosophy}</p>
                 {(proof.weddings !== null ||
                   proof.years !== null ||
@@ -398,33 +422,28 @@ export default function App() {
               </div>
             </div>
           </section>
+
           <FeaturedStory />
-          <WeddingCoverage />
-          <section id="services" className="services" data-wedding-backdrop>
-            <WeddingBackdrop
-              base="silk"
-              reveal={
-                activeService === 1 || activeService === 3
-                  ? "reception"
-                  : activeService === 2
-                    ? "courtyard"
-                    : "mandapam"
-              }
-            />
+
+          <section
+            id="services"
+            className="services"
+            aria-labelledby="services-title"
+          >
             <div className="wrap">
               <div className="section-heading" data-reveal>
                 <div>
                   <p className="eyebrow">
-                    <Camera size={14} /> What I do
+                    <Camera size={14} aria-hidden="true" /> What I do
                   </p>
-                  <h2 data-text-reveal>
+                  <h2 id="services-title">
                     Made for <em>your day.</em>
                   </h2>
                 </div>
                 <div className="heading-aside">
-                  <p>
-                    Coverage for a single celebration, a gathering of family and
-                    friends, or a wedding told in photographs and film.
+                  <p className="heading-lead">
+                    Coverage for an intimate ceremony, a family gathering, or an
+                    entire wedding told in photographs and film.
                   </p>
                   {pricing.weddingsFrom !== null && (
                     <p className="pricing-line">
@@ -436,136 +455,97 @@ export default function App() {
                   )}
                 </div>
               </div>
-              <figure className="service-preview">
-                <img
-                  key={services[activeService].photo}
-                  src={`/images/${services[activeService].photo}.webp`}
-                  alt=""
-                  loading="lazy"
-                  decoding="async"
-                />
-                <figcaption aria-live="polite">
-                  {services[activeService].name}
-                </figcaption>
-              </figure>
-              <div className="service-list">
-                {services.map(({ name, text, icon: Icon }, index) => (
-                  <article key={name} data-reveal>
-                    <Icon size={27} strokeWidth={1.35} aria-hidden="true" />
-                    <div>
-                      <h3>
-                        <button
-                          type="button"
-                          className="service-picker"
-                          aria-pressed={activeService === index}
-                          onClick={() => setActiveService(index)}
-                        >
-                          {name}
-                        </button>
-                      </h3>
-                      <p>{text}</p>
-                    </div>
-                    <a
-                      className="text-link"
-                      href="#contact"
-                      aria-label={`Enquire about ${name}`}
-                      onClick={() =>
-                        setEnquiry({ type: name, count: enquiry.count + 1 })
-                      }
+
+              <div className="services-split">
+                <figure className="service-preview" data-reveal>
+                  <div className="service-preview-inner">
+                    <img
+                      key={currentService.photo}
+                      src={`/images/${currentService.photo}.webp`}
+                      alt={`${currentService.name} preview`}
+                      loading="lazy"
+                      decoding="async"
+                    />
+                  </div>
+                  <figcaption aria-live="polite">
+                    <span>Selected craft</span>
+                    <strong>{currentService.name}</strong>
+                  </figcaption>
+                </figure>
+
+                <div className="service-list">
+                  {services.map(({ name, text, icon: Icon }, index) => (
+                    <article
+                      key={name}
+                      className={activeService === index ? "is-active" : undefined}
+                      data-reveal
                     >
-                      Enquire
-                    </a>
-                  </article>
-                ))}
-              </div>
-            </div>
-          </section>
-          <section className="process" data-wedding-backdrop>
-            <WeddingBackdrop base="courtyard" reveal="silk" />
-            <div className="wrap">
-              <div className="section-heading" data-reveal>
-                <div>
-                  <p className="eyebrow">The process</p>
-                  <h2 data-text-reveal>
-                    From hello <em>to keepsake.</em>
-                  </h2>
+                      <Icon size={24} strokeWidth={1.35} aria-hidden="true" />
+                      <div className="service-body">
+                        <h3>
+                          <button
+                            type="button"
+                            className="service-picker"
+                            aria-pressed={activeService === index}
+                            onClick={() => setActiveService(index)}
+                          >
+                            {name}
+                          </button>
+                        </h3>
+                        <p>{text}</p>
+                      </div>
+                      <a
+                        className="text-link"
+                        href="#contact"
+                        aria-label={`Enquire about ${name}`}
+                        onClick={() =>
+                          setEnquiry({ type: name, count: enquiry.count + 1 })
+                        }
+                      >
+                        Enquire
+                      </a>
+                    </article>
+                  ))}
                 </div>
               </div>
-              <ol className="process-steps">
-                {processSteps.map(([title, text], index) => (
-                  <li key={title} data-reveal>
-                    <span className="step-marker" aria-hidden="true">
-                      {String(index + 1).padStart(2, "0")}
-                    </span>
-                    <h3>{title}</h3>
-                    <p>{text}</p>
-                  </li>
-                ))}
-              </ol>
+
+              <div className="process-strip" data-reveal>
+                <div className="process-header">
+                  <p className="eyebrow">The process</p>
+                  <h3>
+                    From hello <em>to keepsake.</em>
+                  </h3>
+                </div>
+                <ol className="process-steps">
+                  {processSteps.map(([title, text], index) => (
+                    <li key={title}>
+                      <span className="step-marker" aria-hidden="true">
+                        {String(index + 1).padStart(2, "0")}
+                      </span>
+                      <h4>{title}</h4>
+                      <p>{text}</p>
+                    </li>
+                  ))}
+                </ol>
+              </div>
             </div>
           </section>
+
           <BookingFaq />
-          <Contact selection={enquiry} animateInvitation={quality !== "low"} />
+          <Contact selection={enquiry} />
         </>,
         slot("main"),
       )}
+
       {createPortal(
-        <footer className="footer" data-wedding-backdrop>
-          <WeddingBackdrop base="reception" reveal="mandapam" />
+        <footer className="footer">
           <div className="wrap">
-            <div className="footer-invitation">
-              <div>
-                <h2 data-text-reveal>
-                  Let’s keep <em>the day.</em>
-                </h2>
-                <p data-text-reveal>
-                  Tell us when and where you’re celebrating.
-                </p>
-                <div className="footer-actions">
-                  <a className="button button-gold" href="#contact">
-                    Book Your Date
-                  </a>
-                  <a className="button button-outline" href={whatsapp()}>
-                    Chat on WhatsApp
-                  </a>
-                </div>
-              </div>
-              <div className="footer-prints">
-                <a href="#chapter-dawn" aria-label="Explore Dawn">
-                  <img
-                    src="/images/portrait-small.webp"
-                    width="384"
-                    height="384"
-                    alt=""
-                    loading="lazy"
-                  />
-                </a>
-                <a href="#chapter-muhurtham" aria-label="Explore the muhurtham">
-                  <img
-                    src="/images/wedding-mandapam.webp"
-                    width="500"
-                    height="1000"
-                    alt=""
-                    loading="lazy"
-                  />
-                </a>
-                <a href="#chapter-night" aria-label="Explore Night">
-                  <img
-                    src="/images/wedding-reception.webp"
-                    width="500"
-                    height="1000"
-                    alt=""
-                    loading="lazy"
-                  />
-                </a>
-              </div>
-            </div>
             <div className="footer-main">
-              <div>
+              <div className="footer-brand">
                 <Brand />
                 <p>
-                  Wedding and lifestyle photography
-                  <br /> with Kaviarasu.
+                  Tamil wedding photographs and films, crafted to bring the day
+                  back the moment you open them.
                 </p>
               </div>
               <nav aria-label="Footer navigation">
@@ -574,15 +554,18 @@ export default function App() {
                     {label}
                   </a>
                 ))}
-                <a href="#wedding-edit">Wedding Edit</a>
+                <a href="#featured-story">Wedding Day</a>
                 <a href="#faq">Booking FAQ</a>
               </nav>
               <div className="footer-contact">
+                <a href={whatsapp()} target="_blank" rel="noreferrer">
+                  WhatsApp Concierge
+                </a>
                 <a href={`mailto:${studio.email}`}>{studio.email}</a>
                 <a href={`tel:${studio.phone}`}>{studio.phoneLabel}</a>
                 {studio.instagram && (
                   <a href={studio.instagram}>
-                    <Camera size={16} /> Instagram
+                    <Camera size={15} aria-hidden="true" /> Instagram
                   </a>
                 )}
               </div>
@@ -591,11 +574,15 @@ export default function App() {
               <span>
                 © {new Date().getFullYear()} {studio.name}
               </span>
-              <button onClick={toggleMotion} aria-pressed={reduced}>
+              <button
+                type="button"
+                onClick={toggleMotion}
+                aria-pressed={reduced}
+              >
                 {reduced ? "Reduced motion on" : "Reduce motion"}
               </button>
               <a href="#home">
-                <ArrowUp size={15} /> Back to top
+                <ArrowUp size={14} aria-hidden="true" /> Back to top
               </a>
             </div>
           </div>
