@@ -3,7 +3,6 @@ import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import {
   Aperture,
-  ArrowDown,
   ArrowUp,
   Camera,
   Flashlight,
@@ -26,7 +25,7 @@ import {
 } from "./content";
 import { Contact } from "./sections/Contact";
 import { HeroAmbienceCanvas } from "./components/three/HeroAmbienceCanvas";
-import { BookingFaq, FeaturedStory } from "./sections/StudioNotes";
+import { BookingFaq } from "./sections/StudioNotes";
 import { FilmShowcase } from "./sections/FilmAlbum";
 import { Gallery } from "./sections/Gallery";
 
@@ -360,22 +359,8 @@ export default function App() {
       )}
 
       {createPortal(
-        <div className="hero-foot">
-          <a href="#cinematic-story">
-            <ArrowDown strokeWidth={1.4} size={15} aria-hidden="true" />
-            <span>Scroll to explore</span>
-          </a>
-          <span>
-            <Camera size={14} strokeWidth={1.5} aria-hidden="true" />{" "}
-            Photography &amp; films
-          </span>
-        </div>,
-        slot("hero-foot-slot"),
-      )}
-
-      {createPortal(
         <>
-          <CinematicStory />
+          <CinematicStory simplePlayback={quality === "low" && !reduced} />
           <Gallery />
           <FilmShowcase motion={quality !== "low"} />
           <section id="about" className="about" aria-labelledby="about-title">
@@ -436,8 +421,6 @@ export default function App() {
             </div>
           </section>
 
-          <FeaturedStory />
-
           <section
             id="services"
             className="services"
@@ -471,19 +454,15 @@ export default function App() {
 
               <div className="services-split">
                 <figure className="service-preview" data-reveal>
-                  <div className="service-preview-inner">
-                    <img
-                      key={currentService.photo}
-                      src={`/images/${currentService.photo}.webp`}
-                      alt={`${currentService.name} preview`}
-                      loading="lazy"
-                      decoding="async"
+                  <div className="service-note" aria-live="polite">
+                    <currentService.icon
+                      size={34}
+                      strokeWidth={1.2}
+                      aria-hidden="true"
                     />
+                    <h3>{currentService.name}</h3>
+                    <p>{currentService.focus}</p>
                   </div>
-                  <figcaption aria-live="polite">
-                    <span>Selected craft</span>
-                    <strong>{currentService.name}</strong>
-                  </figcaption>
                 </figure>
 
                 <div className="service-list">
@@ -564,12 +543,12 @@ export default function App() {
                 </p>
               </div>
               <nav aria-label="Footer navigation">
-                {navigation.slice(1).map(([label, id]) => (
+                {navigation.map(([label, id]) => (
                   <a key={id} href={`#${id}`}>
                     {label}
                   </a>
                 ))}
-                <a href="#featured-story">Wedding Day</a>
+
                 <a href="#faq">Booking FAQ</a>
               </nav>
               <div className="footer-contact">

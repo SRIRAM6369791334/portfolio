@@ -11,7 +11,7 @@ import {
 type GalleryItem = {
   readonly id: string;
   readonly title: string;
-  readonly category: Category | string;
+  readonly category: Category;
   readonly alt: string;
   readonly width: number;
   readonly height: number;
@@ -27,7 +27,10 @@ const allFrames: readonly GalleryItem[] = [
   })),
   ...weddingEdit.map((item) => ({
     ...item,
-    category: "Wedding" as const,
+    category:
+      item.id === "wedding-reception"
+        ? ("Celebrations" as const)
+        : ("Rituals" as const),
     portrait: true,
   })),
 ];
@@ -52,7 +55,9 @@ export function Gallery() {
     setOpening(true);
     setFailed(false);
     try {
-      const [{ default: PhotoSwipe }] = await Promise.all([import("photoswipe")]);
+      const [{ default: PhotoSwipe }] = await Promise.all([
+        import("photoswipe"),
+      ]);
       const reduce =
         matchMedia("(prefers-reduced-motion: reduce)").matches ||
         Boolean(document.querySelector('[data-quality="low"]'));
@@ -103,7 +108,11 @@ export function Gallery() {
   }
 
   return (
-    <section className="portfolio" id="portfolio" aria-labelledby="archive-title">
+    <section
+      className="portfolio"
+      id="portfolio"
+      aria-labelledby="archive-title"
+    >
       <div className="wrap">
         <div className="section-heading" data-reveal>
           <div>

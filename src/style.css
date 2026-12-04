@@ -586,8 +586,8 @@ summary:focus-visible {
   position: absolute;
   top: 50%;
   right: 4.5%;
-  transform: translateY(-50%) perspective(1200px)
-    rotateX(var(--card-rx, 0deg)) rotateY(var(--card-ry, 0deg)) rotate(-3deg);
+  transform: translateY(-50%) perspective(1200px) rotateX(var(--card-rx, 0deg))
+    rotateY(var(--card-ry, 0deg)) rotate(-3deg);
   transform-style: preserve-3d;
   transition:
     transform 0.24s var(--ease-luxury),
@@ -971,7 +971,11 @@ summary:focus-visible {
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(circle at 50% 50%, rgb(17 15 13 / 0.12), rgb(17 15 13 / 0.58)),
+    radial-gradient(
+      circle at 50% 50%,
+      rgb(17 15 13 / 0.12),
+      rgb(17 15 13 / 0.58)
+    ),
     linear-gradient(0deg, rgb(17 15 13 / 0.88) 0%, transparent 55%);
   pointer-events: none;
 }
@@ -1972,4 +1976,25 @@ summary:focus-visible {
     visibility: hidden;
     pointer-events: none;
   }
+}
+
+.service-note {
+  display: grid;
+  align-content: center;
+  justify-items: start;
+  gap: 1.25rem;
+  padding: clamp(2rem, 5vw, 5rem);
+  background: #242019;
+  color: #f6e8d2;
+  border-radius: 15px;
+}
+.service-note svg {
+  color: #dec196;
+}
+.service-note h3 {
+  font: 400 clamp(2.3rem, 4vw, 4.5rem)/1.05 var(--serif);
+}
+.service-note p {
+  max-width: 32ch;
+  line-height: 1.6;
 }

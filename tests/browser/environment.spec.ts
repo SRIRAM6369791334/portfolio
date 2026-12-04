@@ -32,9 +32,9 @@ test("serves a usable portfolio with accessible markup and photography", async (
       .click();
     await expect(page.getByRole("button", { name: "Open menu" })).toBeVisible();
   } else {
-    await page.getByRole("link", { name: "See the work" }).click();
+    await page.getByRole("link", { name: "Enter the wedding story" }).click();
   }
-  await expect(page).toHaveURL(/#portfolio$/);
+  await expect(page).toHaveURL(isMobile ? /#portfolio$/ : /#cinematic-story$/);
   expect(
     await page.evaluate(() => document.documentElement.scrollWidth),
   ).toBeLessThanOrEqual(await page.evaluate(() => innerWidth));
@@ -47,7 +47,7 @@ test("filters photographs and opens the keyboard-accessible lightbox", async ({
 }) => {
   await page.goto("/#portfolio");
   await page.getByRole("button", { name: "Portraits", exact: true }).click();
-  await expect(page.locator(".archive-card")).toHaveCount(1);
+  await expect(page.locator(".archive-card")).toHaveCount(3);
   const photo = page.getByRole("button", { name: "View The quiet before" });
   await photo.click();
   await expect(page.locator(".pswp")).toBeVisible();
@@ -103,12 +103,9 @@ test("each gallery category selects the matching photograph", async ({
   await page.goto("/#portfolio");
   const filters = page.getByRole("group", { name: "Filter photographs" });
   for (const [category, expectedCount] of [
-    ["Wedding", 4],
-    ["Engagement", 1],
-    ["Pre-Wedding", 1],
-    ["Candid Photography", 1],
-    ["Events", 1],
-    ["Portraits", 1],
+    ["Rituals", 3],
+    ["Portraits", 3],
+    ["Celebrations", 3],
   ] as const) {
     await filters.getByRole("button", { name: category, exact: true }).click();
     await expect(page.locator(".archive-card")).toHaveCount(expectedCount);
@@ -147,19 +144,15 @@ test("wedding chapters, services preview, and FAQ work with keyboard controls", 
   page,
 }) => {
   await page.goto("/");
-  const story = page.getByRole("region", {
-    name: "Four hours of light.",
-  });
-  const next = story.getByRole("button", { name: "Next chapter" });
-  await next.click();
-  await expect(story.locator(".story-description h3")).toHaveText(
-    "The muhurtham",
-  );
+  await expect(page.locator(".evening-sequence h3")).toHaveText([
+    "The courtyard at dusk.",
+    "As evening falls.",
+  ]);
 
   await page
     .getByRole("button", { name: "Wedding Videography", exact: true })
     .click();
-  await expect(page.locator(".service-preview figcaption strong")).toHaveText(
+  await expect(page.locator(".service-preview h3")).toHaveText(
     "Wedding Videography",
   );
 
@@ -179,9 +172,11 @@ test("the cinematic story scrubs both ways and offers static scenes with reduced
   const story = page.getByRole("region", { name: "Inside the mandapam." });
   const track = story.locator(".cinematic-track");
   const intro = story.getByRole("figure").first();
-  await expect(story.getByRole("figure")).toHaveCount(3);
+  const clip = story.locator(".cinematic-reveal-clip");
+  await expect(track.getByRole("figure")).toHaveCount(3);
   if (isMobile) {
     await expect(track).not.toHaveClass(/is-scrubbing/);
+    await expect(clip).not.toHaveAttribute("src", /.+/);
   } else {
     await expect(track).toHaveClass(/is-scrubbing/);
     const seek = (progress: number) =>
@@ -195,12 +190,43 @@ test("the cinematic story scrubs both ways and offers static scenes with reduced
           behavior: "instant",
         });
       }, progress);
+    await seek(0.4);
+    await expect(clip).toHaveAttribute("data-ready", "true");
+    const time = () =>
+      clip.evaluate((video: HTMLVideoElement) => video.currentTime);
+    await expect.poll(time).toBeGreaterThan(4);
     await seek(0.78);
     await expect(intro).toHaveCSS("opacity", "0");
     await seek(0);
     await expect(intro).toHaveCSS("opacity", "1");
+    await expect.poll(time).toBeLessThan(0.1);
   }
   await expect(
     story.getByRole("button", { name: "Play soundtrack" }),
   ).toBeAttached();
+});
+
+test("story navigation tracks the entrance during normal motion", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/");
+  await page.getByRole("link", { name: "Enter the wedding story" }).click();
+  await expect(page.locator("#navigation [aria-current]")).toHaveText(
+    "The story",
+  );
+  const track = page.locator(".cinematic-track");
+  const mode = page.locator("#site");
+  if ((await mode.getAttribute("data-quality")) === "low") {
+    await expect(track.locator("video[controls]")).toBeVisible();
+  } else {
+    await expect(track).toHaveClass(/is-scrubbing/);
+    await track.evaluate((el) =>
+      scrollBy(0, el.getBoundingClientRect().top + 300),
+    );
+    await expect(track.locator(".cinematic-reveal-clip")).toHaveAttribute(
+      "data-ready",
+      "true",
+    );
+  }
 });

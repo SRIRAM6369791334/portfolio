@@ -37,7 +37,7 @@ export function enableMotion(high: boolean) {
     gsap.set(pillar, { zIndex: 3 });
     gsap.set(couple, { zIndex: 2 });
     gsap.set(ceremony, { zIndex: 1 });
-    gsap
+    const sequence = gsap
       .timeline({
         defaults: { ease: "none" },
         scrollTrigger: {
@@ -71,7 +71,51 @@ export function enableMotion(high: boolean) {
         { scale: 1.08, duration: 0.44 },
         0.56,
       );
-    return () => storyTrack.classList.remove("is-scrubbing");
+    const clip = storyTrack.querySelector<HTMLVideoElement>(
+      ".cinematic-reveal-clip",
+    );
+    if (!clip) return () => storyTrack.classList.remove("is-scrubbing");
+    const playback = { progress: 0 };
+    const syncFrame = () => {
+      if (
+        clip.readyState < 2 ||
+        clip.seeking ||
+        !Number.isFinite(clip.duration)
+      )
+        return;
+      const time = playback.progress * Math.max(0, clip.duration - 1 / 24);
+      if (Math.abs(clip.currentTime - time) > 1 / 30) {
+        clip.currentTime = time;
+      } else {
+        clip.dataset.ready = "true";
+      }
+    };
+    clip.addEventListener("loadeddata", syncFrame);
+    clip.addEventListener("seeked", syncFrame);
+    const preload = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting || !clip.dataset.src) return;
+        clip.preload = "auto";
+        clip.src = clip.dataset.src;
+        preload.disconnect();
+      },
+      { rootMargin: "360px" },
+    );
+    preload.observe(storyTrack);
+    sequence
+      .to(playback, { progress: 1, duration: 0.62, onUpdate: syncFrame }, 0)
+      .to(clip, { opacity: 0, duration: 0.23 }, 0.56);
+    return () => {
+      storyTrack.classList.remove("is-scrubbing");
+      preload.disconnect();
+      clip.removeEventListener("loadeddata", syncFrame);
+      clip.removeEventListener("seeked", syncFrame);
+      delete clip.dataset.ready;
+      if (clip.hasAttribute("src")) {
+        clip.removeAttribute("src");
+        clip.load();
+      }
+    };
   });
 
   // Safe, never-stuck reveal observer for [data-reveal] blocks

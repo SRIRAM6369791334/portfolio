@@ -1,35 +1,36 @@
 import { useEffect, useRef, useState } from "react";
-import pillar from "../../production/cinematic-kit-v1/images/01-mandapam-pillar.webp";
-import couple from "../../production/cinematic-kit-v1/images/02-couple-reveal.webp";
-import ceremony from "../../production/cinematic-kit-v1/images/03-muhurtham.webp";
-import score from "../../production/cinematic-kit-v1/audio/original-score-sketch.wav";
+
 import "./cinematic-story.css";
 
 const shots = [
   {
     title: "Into the mandapam",
-    image: pillar,
-    width: 1536,
-    height: 1024,
+    image: "/cinematic/scene01_mandapam_clean_plate.webp",
+    width: 1344,
+    height: 756,
     alt: "A stone pillar at the entrance of a Tamil wedding mandapam",
   },
   {
     title: "The couple",
-    image: couple,
-    width: 500,
-    height: 1000,
+    image: "/cinematic/mandapam-couple.webp",
+    width: 960,
+    height: 540,
     alt: "A couple in red silk and ivory beneath a carved mandapam",
   },
   {
     title: "The muhurtham",
-    image: ceremony,
-    width: 512,
-    height: 512,
-    alt: "A Tamil bridal ceremony surrounded by flowers",
+    image: "/cinematic/scene02_muhurtham_wide_ceremony.webp",
+    width: 1344,
+    height: 756,
+    alt: "The sacred fire beneath a flower-draped wedding canopy",
   },
 ];
 
-export function CinematicStory() {
+export function CinematicStory({
+  simplePlayback,
+}: {
+  simplePlayback: boolean;
+}) {
   const stage = useRef<HTMLDivElement>(null);
   const audio = useRef<HTMLAudioElement>(null);
   const [playing, setPlaying] = useState(false);
@@ -73,19 +74,40 @@ export function CinematicStory() {
       </div>
       <div className="cinematic-track">
         <div className="cinematic-stage" ref={stage}>
-          {shots.map(({ title, image, width, height, alt }) => (
+          {shots.map(({ title, image, width, height, alt }, index) => (
             <figure className="cinematic-shot" key={title}>
-              <img
-                src={image}
-                width={width}
-                height={height}
-                alt={alt}
-                loading="lazy"
-                decoding="async"
-              />
+              {simplePlayback && index === 0 ? (
+                <video
+                  className="ceremony-replay"
+                  controls
+                  playsInline
+                  muted
+                  preload="none"
+                  poster={image}
+                  aria-label="Watch the mandapam entrance"
+                  src="/cinematic/mandapam-reveal.mp4"
+                />
+              ) : (
+                <img
+                  src={image}
+                  width={width}
+                  height={height}
+                  alt={alt}
+                  loading="lazy"
+                  decoding="async"
+                />
+              )}
               <figcaption>{title}</figcaption>
             </figure>
           ))}
+          <video
+            className="cinematic-reveal-clip"
+            data-src="/cinematic/mandapam-reveal.mp4"
+            muted
+            playsInline
+            preload="none"
+            aria-hidden="true"
+          />
           <div className="cinematic-audio">
             <button
               type="button"
@@ -99,7 +121,7 @@ export function CinematicStory() {
             )}
             <audio
               ref={audio}
-              src={score}
+              src="/cinematic/mandapam-soundtrack.m4a"
               preload="none"
               onPlay={() => setPlaying(true)}
               onPause={() => setPlaying(false)}
@@ -107,6 +129,34 @@ export function CinematicStory() {
             />
           </div>
         </div>
+      </div>
+      <div className="wrap evening-sequence" id="featured-story">
+        <figure>
+          <img
+            src="/cinematic/scene03_ponmaalai_golden_hour.webp"
+            width="1344"
+            height="756"
+            loading="lazy"
+            alt="Late sunlight crosses the empty courtyard and a brass bowl of blossoms"
+          />
+          <figcaption>
+            <span lang="ta">பொன்மாலை</span>
+            <h3>The courtyard at dusk.</h3>
+          </figcaption>
+        </figure>
+        <figure>
+          <img
+            src="/cinematic/scene04_reception_twilight_lit.webp"
+            width="1344"
+            height="756"
+            loading="lazy"
+            alt="Families gather beneath lanterns in the twilight courtyard"
+          />
+          <figcaption>
+            <span lang="ta">இரவு</span>
+            <h3>As evening falls.</h3>
+          </figcaption>
+        </figure>
       </div>
       <div className="wrap cinematic-end">
         <a className="text-link" href="#portfolio">

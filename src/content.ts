@@ -18,7 +18,7 @@ export const studio = {
 };
 
 export const navigation = [
-  ["Home", "home"],
+  ["The story", "cinematic-story"],
   ["Portfolio", "portfolio"],
   ["Films", "films"],
   ["About", "about"],
@@ -44,12 +44,9 @@ export const profile = {
 
 export const categories = [
   "All",
-  "Wedding",
-  "Engagement",
-  "Pre-Wedding",
-  "Candid Photography",
-  "Events",
+  "Rituals",
   "Portraits",
+  "Celebrations",
 ] as const;
 export type Category = (typeof categories)[number];
 
@@ -57,13 +54,13 @@ export const photographs = [
   {
     id: "ceremony",
     title: "A vow in gold",
-    category: "Wedding",
+    category: "Rituals",
     alt: "Tamil bridal ceremony surrounded by flowers",
   },
   {
     id: "candid",
     title: "In between",
-    category: "Candid Photography",
+    category: "Portraits",
     alt: "Couple leaning close beneath tropical foliage",
   },
   {
@@ -75,19 +72,19 @@ export const photographs = [
   {
     id: "engagement",
     title: "A promise",
-    category: "Engagement",
+    category: "Celebrations",
     alt: "Henna-adorned hands exchanging rings",
   },
   {
     id: "events",
     title: "All together",
-    category: "Events",
+    category: "Celebrations",
     alt: "Wedding guests laughing under warm chandeliers",
   },
   {
     id: "prewedding",
     title: "An afternoon for two",
-    category: "Pre-Wedding",
+    category: "Portraits",
     alt: "Couple walking past sunlit heritage architecture",
   },
 ] as const;
@@ -119,37 +116,43 @@ export const weddingEdit = [
 export const services = [
   {
     name: "Wedding Photography",
-    photo: "wedding-mandapam",
+    focus:
+      "The exchange of garlands, the hands that tie the knot, and the family watching from the front row.",
     text: "The rituals, portraits and spontaneous moments that make your day yours.",
     icon: Camera,
   },
   {
     name: "Wedding Videography",
-    photo: "wedding-reception",
+    focus:
+      "The sound of the vows, the pause before an embrace, and the movement between rituals.",
     text: "Wedding films that hold onto the movement, voices and atmosphere of the day.",
     icon: Film,
   },
   {
     name: "Pre-Wedding Shoots",
-    photo: "prewedding",
+    focus:
+      "A walk together in familiar surroundings, with time for the light to change.",
     text: "Time together in a setting that feels like you, with room to slow down.",
     icon: Heart,
   },
   {
     name: "Event Photography",
-    photo: "events",
+    focus:
+      "The arrival of your guests, the room filling, and the friends who stay until the end.",
     text: "Considered coverage of celebrations, gatherings and milestone occasions.",
     icon: Aperture,
   },
   {
     name: "Candid Photography",
-    photo: "candid",
+    focus:
+      "A glance across the room or a hand on a shoulder while everyone else watches the ceremony.",
     text: "Natural, observant photographs of the moments that unfold on their own.",
     icon: ScanFace,
   },
   {
     name: "Video Editing & Colour Grading",
-    photo: "wedding-rituals",
+    focus:
+      "The rhythm of a cut, the warmth of skin tones, and the space around a voice.",
     text: "An edit shaped around your story, with considered pacing, sound and colour.",
     icon: Clapperboard,
   },
