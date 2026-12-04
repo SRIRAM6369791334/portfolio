@@ -117,10 +117,10 @@ export function Gallery() {
         <div className="section-heading" data-reveal>
           <div>
             <p className="eyebrow">
-              <Images size={14} aria-hidden="true" /> Curated archive
+              <Images size={14} aria-hidden="true" /> The portfolio
             </p>
             <h2 id="archive-title">
-              Stories in <em>still.</em>
+              Selected <em>photographs.</em>
             </h2>
           </div>
           <p className="heading-lead">
@@ -176,7 +176,7 @@ export function Gallery() {
                         ? undefined
                         : `/images/${photo.id}-small.webp 640w, /images/${photo.id}.webp ${photo.width}w`
                     }
-                    sizes="(max-width: 760px) 92vw, 32vw"
+                    sizes="(max-width: 760px) 92vw, (max-width: 960px) 46vw, 40vw"
                     width={photo.width}
                     height={photo.height}
                     loading="lazy"

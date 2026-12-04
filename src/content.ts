@@ -179,7 +179,7 @@ export function formatRupees(amount: number) {
 
 export const film = {
   title: "A day in golden light",
-  poster: "/images/hero.webp",
+  poster: "/images/studio-reel-poster.webp",
   source: "/images/studio-reel.mp4",
   embed: "",
   description: "Studio showreel",

@@ -186,3 +186,25 @@
 .cinematic-shot:has(.ceremony-replay) figcaption {
   position: static;
 }
+
+.cinematic-heading {
+  border-top: 1px solid #a38f745e;
+  padding-top: 1.65rem;
+}
+.cinematic-heading p {
+  font-size: 0.84rem;
+}
+.cinematic-shot figcaption {
+  background: #211911eb;
+  color: #fff4e2;
+  border-left: 2px solid #dcab70;
+  padding: 0.55rem 1rem;
+  font-size: clamp(1.05rem, 2vw, 1.8rem);
+}
+.evening-sequence figcaption {
+  border-top: 1px solid #887358;
+  margin-top: 0.8rem;
+}
+.cinematic-end {
+  text-align: right;
+}

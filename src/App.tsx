@@ -382,8 +382,7 @@ export default function App() {
                   <Aperture size={14} aria-hidden="true" /> Behind the lens
                 </p>
                 <h2 id="about-title">
-                  A feeling
-                  <br /> <em>worth keeping.</em>
+                  Meet <em>Kaviarasu.</em>
                 </h2>
                 <p>{profile.intro}</p>
                 <p>{profile.philosophy}</p>
@@ -411,9 +410,7 @@ export default function App() {
                     )}
                   </dl>
                 )}
-                <div className="signature" aria-label="Kaviarasu">
-                  Kaviarasu
-                </div>
+
                 <a href="#contact" className="text-link">
                   Let’s talk about your day
                 </a>
@@ -430,10 +427,10 @@ export default function App() {
               <div className="section-heading" data-reveal>
                 <div>
                   <p className="eyebrow">
-                    <Camera size={14} aria-hidden="true" /> What I do
+                    <Camera size={14} aria-hidden="true" /> Studio services
                   </p>
                   <h2 id="services-title">
-                    Made for <em>your day.</em>
+                    Wedding <em>coverage.</em>
                   </h2>
                 </div>
                 <div className="heading-aside">
@@ -487,6 +484,11 @@ export default function App() {
                           </button>
                         </h3>
                         <p>{text}</p>
+                        {activeService === index && (
+                          <p className="service-mobile-focus">
+                            {currentService.focus}
+                          </p>
+                        )}
                       </div>
                       <a
                         className="text-link"
