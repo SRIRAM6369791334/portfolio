@@ -11,6 +11,7 @@ const chapterFrames = [
     image: "/images/portrait.webp",
     alt: "Bride wearing jasmine flowers and gold jewelry in soft morning light",
     portrait: false,
+    size: 1024,
   },
   {
     id: chapters[1].id,
@@ -20,6 +21,7 @@ const chapterFrames = [
     image: "/images/wedding-mandapam.webp",
     alt: "Tamil bride and groom in traditional wedding attire beneath a carved mandapam",
     portrait: true,
+    size: 500,
   },
   {
     id: chapters[2].id,
@@ -29,6 +31,7 @@ const chapterFrames = [
     image: "/images/prewedding.webp",
     alt: "Couple walking past sunlit heritage architecture during golden hour",
     portrait: false,
+    size: 512,
   },
   {
     id: chapters[3].id,
@@ -38,6 +41,7 @@ const chapterFrames = [
     image: "/images/events.webp",
     alt: "Wedding guests celebrating under warm evening lights",
     portrait: false,
+    size: 1024,
   },
 ] as const;
 
@@ -174,8 +178,8 @@ export function FeaturedStory() {
             <img
               src={current.image}
               alt={current.alt}
-              width={current.portrait ? 500 : 512}
-              height={current.portrait ? 1000 : 512}
+              width={current.portrait ? 500 : current.size}
+              height={current.portrait ? 1000 : current.size}
               loading="lazy"
               decoding="async"
             />
