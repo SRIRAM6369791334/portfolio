@@ -1,0 +1,38 @@
+[
+  {
+    "shot": "01-mandapam-pillar",
+    "durationSeconds": 3.0,
+    "motion": "Track right past the pillar",
+    "source": "hero"
+  },
+  {
+    "shot": "02-couple-reveal",
+    "durationSeconds": 3.5,
+    "motion": "Push toward the couple",
+    "source": "wedding-mandapam"
+  },
+  {
+    "shot": "03-muhurtham",
+    "durationSeconds": 2.5,
+    "motion": "Cut from wide to thali detail",
+    "source": "ceremony"
+  },
+  {
+    "shot": "04-golden-hour",
+    "durationSeconds": 3.5,
+    "motion": "Follow the hands into the courtyard",
+    "source": "prewedding"
+  },
+  {
+    "shot": "05-reception",
+    "durationSeconds": 3.0,
+    "motion": "Ease into the reception wide",
+    "source": "wedding-reception"
+  },
+  {
+    "shot": "06-pathirikai",
+    "durationSeconds": 2.5,
+    "motion": "Settle above the invitation",
+    "source": "wedding-rituals"
+  }
+]
