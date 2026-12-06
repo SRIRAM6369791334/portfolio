@@ -99,22 +99,22 @@ export const weddingEdit = [
     id: "wedding-rituals",
     title: "Before the vows",
     alt: "Brass wedding tray surrounded by flowers on red silk",
-    width: 500,
-    height: 1000,
+    width: 1000,
+    height: 2000,
   },
   {
     id: "wedding-mandapam",
     title: "Under the mandapam",
     alt: "Tamil bride and groom in wedding attire beneath a carved mandapam",
-    width: 500,
-    height: 1000,
+    width: 1000,
+    height: 2000,
   },
   {
     id: "wedding-reception",
     title: "After the sun sets",
     alt: "Wedding reception with warm lights and hanging flowers",
-    width: 500,
-    height: 1000,
+    width: 1000,
+    height: 2000,
   },
 ];
 
@@ -138,8 +138,8 @@ export const services = [
     focus:
       "The sound of the vows, the pause before an embrace, and the movement between rituals.",
     text: "Wedding films that hold onto the movement, voices and atmosphere of the day.",
-    image: "/images/wedding-reception.webp",
-    imageAlt: "Wedding reception with warm lights and hanging flowers",
+    image: "/cinematic/scene04_reception_twilight_lit.webp",
+    imageAlt: "Families gather beneath lanterns in the twilight courtyard",
     deliverables: ["Feature film", "Teaser reel", "Ambient sound mix"],
     icon: Film,
   },
@@ -186,9 +186,8 @@ export const services = [
     focus:
       "The rhythm of a cut, the warmth of skin tones, and the space around a voice.",
     text: "An edit shaped around your story, with considered pacing, sound and colour.",
-    image: "/images/wedding-mandapam.webp",
-    imageAlt:
-      "Tamil bride and groom in wedding attire beneath a carved mandapam",
+    image: "/cinematic/scene02_muhurtham_wide_ceremony.webp",
+    imageAlt: "The sacred fire beneath a flower-draped wedding canopy",
     deliverables: ["Film colour grade", "Narrative pacing", "4K master"],
     icon: Clapperboard,
   },

@@ -52,8 +52,8 @@ export function FilmShowcase({ motion = true }: { motion?: boolean }) {
               <img
                 src={film.poster}
                 alt=""
-                width="1536"
-                height="1024"
+                width="1920"
+                height="1080"
                 loading="lazy"
                 decoding="async"
               />

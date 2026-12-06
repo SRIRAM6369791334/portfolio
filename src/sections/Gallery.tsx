@@ -21,8 +21,8 @@ type GalleryItem = {
 const allFrames: readonly GalleryItem[] = [
   ...photographs.map((item) => ({
     ...item,
-    width: item.id === "prewedding" ? 512 : 1024,
-    height: item.id === "prewedding" ? 512 : 1024,
+    width: item.id === "prewedding" ? 1280 : 1536,
+    height: item.id === "prewedding" ? 1280 : 1536,
     portrait: false,
   })),
   ...weddingEdit.map((item) => ({
@@ -174,7 +174,7 @@ export function Gallery() {
                     srcSet={
                       photo.portrait
                         ? undefined
-                        : `/images/${photo.id}-small.webp 640w, /images/${photo.id}.webp ${photo.width}w`
+                        : `/images/${photo.id}-small.webp 768w, /images/${photo.id}.webp ${photo.width}w`
                     }
                     sizes="(max-width: 760px) 92vw, (max-width: 960px) 46vw, 40vw"
                     width={photo.width}

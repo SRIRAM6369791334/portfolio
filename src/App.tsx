@@ -397,8 +397,8 @@ export default function App() {
                   <img
                     src={profile.image}
                     alt={profile.alt}
-                    width="720"
-                    height="1080"
+                    width="1080"
+                    height="1620"
                     loading="lazy"
                     decoding="async"
                   />
