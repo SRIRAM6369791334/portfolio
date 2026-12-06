@@ -59,6 +59,9 @@ export function FilmShowcase({ motion = true }: { motion?: boolean }) {
               />
             )}
             <span className="film-scrim" aria-hidden="true" />
+            <span className="film-meta-badge" aria-hidden="true">
+              4K · Colour Graded
+            </span>
             <span className="film-play" aria-hidden="true">
               <Play fill="currentColor" size={22} />
             </span>

@@ -40,6 +40,11 @@ export const profile = {
     "I’m Kaviarasu, a Tamil wedding and lifestyle photographer drawn to the moments that happen in between. The quick glance, the unplanned laughter, the quiet after the ceremony.",
   philosophy:
     "My approach is simple. Give people room to be themselves, pay attention to the light, and make photographs that feel like being there again.",
+  ethos: [
+    ["Light", "Natural & Ambient"],
+    ["Presence", "Unhurried Framing"],
+    ["Heritage", "Tamil Ceremonies"],
+  ] as const,
 };
 
 export const categories = [
@@ -119,6 +124,13 @@ export const services = [
     focus:
       "The exchange of garlands, the hands that tie the knot, and the family watching from the front row.",
     text: "The rituals, portraits and spontaneous moments that make your day yours.",
+    image: "/images/ceremony.webp",
+    imageAlt: "Tamil bridal ceremony surrounded by flowers",
+    deliverables: [
+      "Full-day coverage",
+      "Editorial retouching",
+      "Heirloom album",
+    ],
     icon: Camera,
   },
   {
@@ -126,6 +138,9 @@ export const services = [
     focus:
       "The sound of the vows, the pause before an embrace, and the movement between rituals.",
     text: "Wedding films that hold onto the movement, voices and atmosphere of the day.",
+    image: "/images/wedding-reception.webp",
+    imageAlt: "Wedding reception with warm lights and hanging flowers",
+    deliverables: ["Feature film", "Teaser reel", "Ambient sound mix"],
     icon: Film,
   },
   {
@@ -133,6 +148,13 @@ export const services = [
     focus:
       "A walk together in familiar surroundings, with time for the light to change.",
     text: "Time together in a setting that feels like you, with room to slow down.",
+    image: "/images/prewedding.webp",
+    imageAlt: "Couple walking past sunlit heritage architecture",
+    deliverables: [
+      "Golden hour session",
+      "Location scouting",
+      "Curated gallery",
+    ],
     icon: Heart,
   },
   {
@@ -140,6 +162,9 @@ export const services = [
     focus:
       "The arrival of your guests, the room filling, and the friends who stay until the end.",
     text: "Considered coverage of celebrations, gatherings and milestone occasions.",
+    image: "/images/events.webp",
+    imageAlt: "Wedding guests laughing under warm chandeliers",
+    deliverables: ["Candid coverage", "Family portraits", "Fast turnaround"],
     icon: Aperture,
   },
   {
@@ -147,6 +172,13 @@ export const services = [
     focus:
       "A glance across the room or a hand on a shoulder while everyone else watches the ceremony.",
     text: "Natural, observant photographs of the moments that unfold on their own.",
+    image: "/images/candid.webp",
+    imageAlt: "Couple leaning close beneath tropical foliage",
+    deliverables: [
+      "Unposed storytelling",
+      "Low-light craft",
+      "High-res archive",
+    ],
     icon: ScanFace,
   },
   {
@@ -154,6 +186,10 @@ export const services = [
     focus:
       "The rhythm of a cut, the warmth of skin tones, and the space around a voice.",
     text: "An edit shaped around your story, with considered pacing, sound and colour.",
+    image: "/images/wedding-mandapam.webp",
+    imageAlt:
+      "Tamil bride and groom in wedding attire beneath a carved mandapam",
+    deliverables: ["Film colour grade", "Narrative pacing", "4K master"],
     icon: Clapperboard,
   },
 ];

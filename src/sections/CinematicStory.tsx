@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { Volume2, VolumeX } from "lucide-react";
 
 import "./cinematic-story.css";
 
@@ -70,7 +71,7 @@ export function CinematicStory({
         <h2 id="cinematic-title">
           Inside the <em>mandapam.</em>
         </h2>
-        <p>Illustrative wedding sequence</p>
+        <p>Four movements of a Tamil wedding — from first light to twilight</p>
       </div>
       <div className="cinematic-track">
         <div className="cinematic-stage" ref={stage}>
@@ -114,6 +115,11 @@ export function CinematicStory({
               className="button button-outline"
               onClick={toggleAudio}
             >
+              {playing ? (
+                <Volume2 size={15} aria-hidden="true" />
+              ) : (
+                <VolumeX size={15} aria-hidden="true" />
+              )}
               {playing ? "Pause soundtrack" : "Play soundtrack"}
             </button>
             {audioError && (

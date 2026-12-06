@@ -183,6 +183,9 @@ export function Gallery() {
                     decoding="async"
                     alt={photo.alt}
                   />
+                  <span className="archive-view-cue" aria-hidden="true">
+                    View frame ↗
+                  </span>
                 </span>
               </button>
               <div className="archive-meta">

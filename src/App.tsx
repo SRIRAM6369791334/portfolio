@@ -3,8 +3,10 @@ import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import {
   Aperture,
+  ArrowDown,
   ArrowUp,
   Camera,
+  Clapperboard,
   Flashlight,
   Menu,
   MessageCircle,
@@ -112,6 +114,14 @@ export default function App() {
     const render = () => {
       id = 0;
       const offset = scrollY;
+      const maxScroll = Math.max(
+        1,
+        document.documentElement.scrollHeight - innerHeight,
+      );
+      document.documentElement.style.setProperty(
+        "--scroll-progress",
+        Math.min(1, Math.max(0, offset / maxScroll)).toFixed(4),
+      );
       setScrolled(offset > 32);
       setPastHero(offset > innerHeight * 0.9);
       const current = [...navigation]
@@ -221,6 +231,7 @@ export default function App() {
     <>
       {createPortal(
         <>
+          <div className="scroll-progress" aria-hidden="true" />
           <a className="skip" href="#main">
             Skip to content
           </a>
@@ -345,17 +356,33 @@ export default function App() {
       )}
 
       {createPortal(
-        <button
-          className="flashlight-toggle"
-          type="button"
-          aria-controls="studio-card"
-          aria-pressed={cardOpen}
-          onClick={() => setCardOpen((visible) => !visible)}
-        >
-          <Flashlight size={15} aria-hidden="true" />
-          {cardOpen ? "Hide visiting card" : "Reveal visiting card"}
-        </button>,
+        <div className="hero-controls">
+          <a className="hero-reel-link" href="#films">
+            <Clapperboard size={14} aria-hidden="true" />
+            Watch showreel
+          </a>
+          <button
+            className="flashlight-toggle"
+            type="button"
+            aria-controls="studio-card"
+            aria-pressed={cardOpen}
+            onClick={() => setCardOpen((visible) => !visible)}
+          >
+            <Flashlight size={15} aria-hidden="true" />
+            {cardOpen ? "Hide visiting card" : "Studio card"}
+          </button>
+        </div>,
         slot("hero-controls-slot"),
+      )}
+
+      {createPortal(
+        <div className="hero-foot">
+          <span>Tamil Nadu · Weddings &amp; Films</span>
+          <a href="#cinematic-story">
+            Scroll to explore <ArrowDown size={13} aria-hidden="true" />
+          </a>
+        </div>,
+        slot("hero-foot-slot"),
       )}
 
       {createPortal(
@@ -385,7 +412,15 @@ export default function App() {
                   Meet <em>Kaviarasu.</em>
                 </h2>
                 <p>{profile.intro}</p>
-                <p>{profile.philosophy}</p>
+                <p className="about-philosophy">{profile.philosophy}</p>
+                <dl className="about-ethos">
+                  {profile.ethos.map(([label, value]) => (
+                    <div key={label}>
+                      <dt>{label}</dt>
+                      <dd>{value}</dd>
+                    </div>
+                  ))}
+                </dl>
                 {(proof.weddings !== null ||
                   proof.years !== null ||
                   proof.places.length > 0) && (
@@ -451,14 +486,32 @@ export default function App() {
 
               <div className="services-split">
                 <figure className="service-preview" data-reveal>
-                  <div className="service-note" aria-live="polite">
-                    <currentService.icon
-                      size={34}
-                      strokeWidth={1.2}
-                      aria-hidden="true"
-                    />
-                    <h3>{currentService.name}</h3>
-                    <p>{currentService.focus}</p>
+                  <div
+                    className="service-preview-stage"
+                    key={currentService.name}
+                  >
+                    <div className="service-preview-media">
+                      <img
+                        src={currentService.image}
+                        alt=""
+                        loading="lazy"
+                        decoding="async"
+                      />
+                    </div>
+                    <div className="service-note" aria-live="polite">
+                      <currentService.icon
+                        size={28}
+                        strokeWidth={1.35}
+                        aria-hidden="true"
+                      />
+                      <h3>{currentService.name}</h3>
+                      <p>{currentService.focus}</p>
+                      <ul className="service-deliverables">
+                        {currentService.deliverables.map((item) => (
+                          <li key={item}>{item}</li>
+                        ))}
+                      </ul>
+                    </div>
                   </div>
                 </figure>
 
@@ -471,7 +524,10 @@ export default function App() {
                       }
                       data-reveal
                     >
-                      <Icon size={24} strokeWidth={1.35} aria-hidden="true" />
+                      <span className="service-index" aria-hidden="true">
+                        {String(index + 1).padStart(2, "0")}
+                      </span>
+                      <Icon size={22} strokeWidth={1.35} aria-hidden="true" />
                       <div className="service-body">
                         <h3>
                           <button
