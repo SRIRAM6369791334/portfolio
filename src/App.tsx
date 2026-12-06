@@ -301,6 +301,21 @@ export default function App() {
               </button>
             </div>
           </header>
+          <nav className="scroll-rail" aria-label="Chapter progress">
+            {navigation.map(([name, id], index) => (
+              <a
+                key={id}
+                href={`#${id}`}
+                aria-label={name}
+                aria-current={active === id ? "location" : undefined}
+              >
+                <span className="scroll-rail-dot" aria-hidden="true" />
+                <span className="scroll-rail-label" aria-hidden="true">
+                  <small>{String(index + 1).padStart(2, "0")}</small> {name}
+                </span>
+              </a>
+            ))}
+          </nav>
           <nav
             aria-label="Quick booking"
             aria-hidden={pastHero && active !== "contact" ? undefined : true}

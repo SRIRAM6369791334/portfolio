@@ -12,7 +12,14 @@ export function enableMotion(high: boolean) {
     media.add(
       "(min-width: 800px) and (prefers-reduced-motion: no-preference)",
       () => {
-        const lenis = new Lenis({ anchors: false, autoRaf: false });
+        const lenis = new Lenis({
+          anchors: false,
+          autoRaf: false,
+          duration: 1.25,
+          easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+          smoothWheel: true,
+          wheelMultiplier: 0.95,
+        });
         const tick = (seconds: number) => lenis.raf(seconds * 1000);
         lenis.on("scroll", ScrollTrigger.update);
         gsap.ticker.lagSmoothing(0);
@@ -118,26 +125,33 @@ export function enableMotion(high: boolean) {
     };
   });
 
-  // Safe, never-stuck reveal observer for [data-reveal] blocks
+  // Safe, never-stuck editorial reveal observer for [data-reveal] blocks
   const revealTargets = [
     ...document.querySelectorAll<HTMLElement>("[data-reveal]"),
   ];
+  const pendingReveals = new Set<HTMLElement>();
+
+  const showElement = (el: HTMLElement, duration = 0.82) => {
+    if (!pendingReveals.has(el)) return;
+    pendingReveals.delete(el);
+    revealObserver.unobserve(el);
+    gsap.to(el, {
+      y: 0,
+      opacity: 1,
+      clearProps: "transform,opacity",
+      duration,
+      ease: "power3.out",
+    });
+  };
+
   const revealObserver = new IntersectionObserver(
     (entries) => {
       for (const entry of entries) {
         if (!entry.isIntersecting) continue;
-        const el = entry.target as HTMLElement;
-        revealObserver.unobserve(el);
-        gsap.to(el, {
-          y: 0,
-          opacity: 1,
-          clearProps: "transform,opacity",
-          duration: 0.65,
-          ease: "power3.out",
-        });
+        showElement(entry.target as HTMLElement);
       }
     },
-    { rootMargin: "100px 0px 100px 0px", threshold: 0.01 },
+    { rootMargin: "120px 0px 120px 0px", threshold: 0.01 },
   );
 
   for (const element of revealTargets) {
@@ -145,28 +159,322 @@ export function enableMotion(high: boolean) {
     if (rect.top < innerHeight + 80) {
       gsap.set(element, { opacity: 1, y: 0 });
     } else {
-      gsap.set(element, { y: 18 });
+      pendingReveals.add(element);
+      gsap.set(element, { opacity: 0, y: 36 });
       revealObserver.observe(element);
     }
   }
 
-  const revealAll = () => {
-    for (const element of revealTargets) {
-      if (element.getBoundingClientRect().top < innerHeight + 240) {
-        revealObserver.unobserve(element);
-        gsap.to(element, {
-          y: 0,
-          opacity: 1,
-          clearProps: "transform,opacity",
-          duration: 0.45,
-          ease: "power2.out",
-        });
+  const revealVisible = () => {
+    for (const element of pendingReveals) {
+      if (element.getBoundingClientRect().top < innerHeight + 220) {
+        showElement(element, 0.48);
       }
     }
   };
-  addEventListener("hashchange", revealAll);
+  addEventListener("hashchange", revealVisible);
+  addEventListener("scroll", revealVisible, { passive: true });
 
+  // Section-by-section scroll choreography
   const context = gsap.context(() => {
+    // 1. Hero scroll lift as the 2.5D camera pushes into the mandapam
+    const heroTrack = document.querySelector(".hero-track");
+    if (heroTrack) {
+      gsap
+        .timeline({
+          defaults: { ease: "none" },
+          scrollTrigger: {
+            trigger: heroTrack,
+            start: "top top",
+            end: "bottom top",
+            scrub: 0.4,
+          },
+        })
+        .to(".hero-inner", { yPercent: -14, duration: 1 }, 0)
+        .to(".hero-inner", { opacity: 0.14, duration: 0.55 }, 0.35)
+        .to(".hero-foot", { opacity: 0, y: 12, duration: 0.32 }, 0);
+    }
+
+    // 2. Evening sequence diptych curtain reveals & counter-parallax
+    const eveningFigures = gsap.utils.toArray<HTMLElement>(
+      ".evening-sequence figure",
+    );
+    eveningFigures.forEach((figure) => {
+      const img = figure.querySelector("img");
+      if (!img) return;
+      gsap.fromTo(
+        img,
+        { clipPath: "inset(14% 0% 0% 0%)", scale: 1.09 },
+        {
+          clipPath: "inset(0% 0% 0% 0%)",
+          scale: 1,
+          duration: 0.95,
+          ease: "power3.out",
+          clearProps: "clipPath,transform",
+          scrollTrigger: {
+            trigger: figure,
+            start: "top 88%",
+            once: true,
+          },
+        },
+      );
+    });
+
+    if (
+      matchMedia("(min-width: 761px)").matches &&
+      eveningFigures.length >= 2
+    ) {
+      gsap.fromTo(
+        eveningFigures[0],
+        { y: 28 },
+        {
+          y: -26,
+          ease: "none",
+          scrollTrigger: {
+            trigger: ".evening-sequence",
+            start: "top bottom",
+            end: "bottom top",
+            scrub: 0.55,
+          },
+        },
+      );
+      gsap.fromTo(
+        eveningFigures[1],
+        { y: 64 },
+        {
+          y: -36,
+          ease: "none",
+          scrollTrigger: {
+            trigger: ".evening-sequence",
+            start: "top bottom",
+            end: "bottom top",
+            scrub: 0.55,
+          },
+        },
+      );
+    }
+
+    // 3. Portfolio gallery multi-column depth parallax on desktop
+    if (matchMedia("(min-width: 961px)").matches) {
+      gsap.fromTo(
+        ".archive-card:nth-child(3n + 2)",
+        { y: 32 },
+        {
+          y: -32,
+          ease: "none",
+          scrollTrigger: {
+            trigger: "#portfolio",
+            start: "top 80%",
+            end: "bottom 20%",
+            scrub: 0.6,
+          },
+        },
+      );
+      gsap.fromTo(
+        ".archive-card:nth-child(3n)",
+        { y: 18 },
+        {
+          y: -18,
+          ease: "none",
+          scrollTrigger: {
+            trigger: "#portfolio",
+            start: "top 80%",
+            end: "bottom 20%",
+            scrub: 0.6,
+          },
+        },
+      );
+    }
+
+    // 4. Film screening room scale-in & ambient zoom
+    const filmShell = document.querySelector(".film-stage-shell");
+    if (filmShell) {
+      gsap.fromTo(
+        filmShell,
+        { scale: 0.91, y: 38 },
+        {
+          scale: 1,
+          y: 0,
+          ease: "none",
+          scrollTrigger: {
+            trigger: filmShell,
+            start: "top 92%",
+            end: "center center",
+            scrub: 0.55,
+          },
+        },
+      );
+      const filmMedia = filmShell.querySelector(".film-ambient, img");
+      if (filmMedia) {
+        gsap.fromTo(
+          filmMedia,
+          { scale: 1.12 },
+          {
+            scale: 1,
+            ease: "none",
+            scrollTrigger: {
+              trigger: filmShell,
+              start: "top bottom",
+              end: "bottom top",
+              scrub: 0.5,
+            },
+          },
+        );
+      }
+    }
+
+    // 5. About portrait curtain reveal, parallax, and ethos stagger
+    const aboutPhotoInner = document.querySelector(".about-photo-inner");
+    const aboutImg = aboutPhotoInner?.querySelector("img");
+    if (aboutPhotoInner) {
+      gsap.fromTo(
+        aboutPhotoInner,
+        { clipPath: "inset(12% 0% 0% 0%)" },
+        {
+          clipPath: "inset(0% 0% 0% 0%)",
+          duration: 0.95,
+          ease: "power3.out",
+          clearProps: "clipPath",
+          scrollTrigger: {
+            trigger: aboutPhotoInner,
+            start: "top 86%",
+            once: true,
+          },
+        },
+      );
+    }
+    if (aboutImg) {
+      gsap.fromTo(
+        aboutImg,
+        { yPercent: -5, scale: 1.09 },
+        {
+          yPercent: 5,
+          scale: 1.02,
+          ease: "none",
+          scrollTrigger: {
+            trigger: "#about",
+            start: "top bottom",
+            end: "bottom top",
+            scrub: 0.5,
+          },
+        },
+      );
+    }
+    const ethosItems = gsap.utils.toArray<HTMLElement>(".about-ethos > div");
+    if (ethosItems.length) {
+      gsap.from(ethosItems, {
+        y: 22,
+        duration: 0.65,
+        stagger: 0.1,
+        ease: "power3.out",
+        clearProps: "transform",
+        scrollTrigger: {
+          trigger: ".about-ethos",
+          start: "top 88%",
+          once: true,
+        },
+      });
+    }
+
+    // 6. Services staggered rows & Process timeline golden line draw
+    const serviceRows = gsap.utils.toArray<HTMLElement>(
+      ".service-list article",
+    );
+    if (serviceRows.length) {
+      gsap.from(serviceRows, {
+        y: 24,
+        duration: 0.65,
+        stagger: 0.06,
+        ease: "power3.out",
+        clearProps: "transform",
+        scrollTrigger: {
+          trigger: ".service-list",
+          start: "top 86%",
+          once: true,
+        },
+      });
+    }
+
+    const processList = document.querySelector<HTMLElement>(".process-steps");
+    if (processList) {
+      gsap.fromTo(
+        processList,
+        { "--timeline-scale": 0 },
+        {
+          "--timeline-scale": 1,
+          ease: "none",
+          scrollTrigger: {
+            trigger: ".process-strip",
+            start: "top 84%",
+            end: "center 56%",
+            scrub: 0.4,
+          },
+        },
+      );
+      gsap.from(".process-steps li", {
+        y: 28,
+        scale: 0.95,
+        duration: 0.65,
+        stagger: 0.08,
+        ease: "power3.out",
+        clearProps: "transform",
+        scrollTrigger: {
+          trigger: ".process-steps",
+          start: "top 86%",
+          once: true,
+        },
+      });
+    }
+
+    // 7. FAQ & Contact booking folio entrance
+    const faqItems = gsap.utils.toArray<HTMLElement>(".faq-list details");
+    if (faqItems.length) {
+      gsap.from(faqItems, {
+        y: 20,
+        duration: 0.6,
+        stagger: 0.06,
+        ease: "power3.out",
+        clearProps: "transform",
+        scrollTrigger: {
+          trigger: ".faq-list",
+          start: "top 86%",
+          once: true,
+        },
+      });
+    }
+
+    const enquiryBezel = document.querySelector(".enquiry-bezel");
+    if (enquiryBezel) {
+      gsap.from(enquiryBezel, {
+        y: 42,
+        scale: 0.97,
+        duration: 0.85,
+        ease: "power3.out",
+        clearProps: "transform",
+        scrollTrigger: {
+          trigger: enquiryBezel,
+          start: "top 88%",
+          once: true,
+        },
+      });
+    }
+
+    const contactLinks = gsap.utils.toArray<HTMLElement>(".contact-links a");
+    if (contactLinks.length) {
+      gsap.from(contactLinks, {
+        y: 18,
+        duration: 0.55,
+        stagger: 0.08,
+        ease: "power3.out",
+        clearProps: "transform",
+        scrollTrigger: {
+          trigger: ".contact-links",
+          start: "top 90%",
+          once: true,
+        },
+      });
+    }
+
     if (high) {
       gsap.utils.toArray<HTMLElement>("[data-parallax]").forEach((mediaEl) => {
         gsap.fromTo(
@@ -232,7 +540,9 @@ export function enableMotion(high: boolean) {
 
   return () => {
     revealObserver.disconnect();
-    removeEventListener("hashchange", revealAll);
+    pendingReveals.clear();
+    removeEventListener("hashchange", revealVisible);
+    removeEventListener("scroll", revealVisible);
     context.revert();
     story.revert();
     cleanHero();
