@@ -23,12 +23,7 @@ export function CinemaFilmstrip() {
         </p>
       </div>
 
-      <div
-        className="filmstrip-viewport"
-        role="region"
-        aria-label="35mm wedding photography reel"
-        tabIndex={0}
-      >
+      <div className="filmstrip-viewport">
         <div className="filmstrip-sprockets" aria-hidden="true" />
         <div className="filmstrip-track">
           {filmstripFrames.map((frame) => (
