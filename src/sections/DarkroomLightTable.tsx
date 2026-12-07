@@ -1,5 +1,6 @@
 import { useRef, useState, type CSSProperties, type PointerEvent } from "react";
 import { FlipHorizontal2, Grid2x2, Lamp, Layers, Shuffle } from "lucide-react";
+import { WhitePaintSplash } from "../components/WhitePaintSplash";
 import { lightTablePrints } from "../content";
 
 type PrintPosition = {
@@ -282,6 +283,10 @@ export function DarkroomLightTable({ interactive }: { interactive: boolean }) {
           data-cursor={effectiveLayout === "scatter" ? "DRAG" : undefined}
           data-reveal
         >
+          <WhitePaintSplash
+            variant="splatter"
+            className="paint-splash--table"
+          />
           {lightTablePrints.map((item) => {
             const pos = positions[item.id] ?? {
               ...item.scatter,

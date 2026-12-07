@@ -557,30 +557,114 @@ export function enableMotion(high: boolean) {
       );
     });
 
-    // 9. Spatial Z-depth camera approach along the 3D track (transform-only, full opacity preserved)
-    gsap.utils
-      .toArray<HTMLElement>(
-        ".portfolio > .wrap, .filmstrip > .wrap, .film > .wrap, .colour-grade > .wrap, .wedding-album > .wrap, .light-table-section > .wrap, .keepsake-section > .wrap, .about > .wrap, .services > .wrap, .booking-faq > .wrap, .contact > .wrap",
-      )
-      .forEach((wrap) => {
-        if (wrap.getBoundingClientRect().top <= innerHeight * 0.72) return;
+    // 9. Unique Z-axis forward reveal & exit choreography per section (transform & clip-path only)
+    const animateZone = (
+      selector: string,
+      enterFrom: gsap.TweenVars,
+      exitTo?: gsap.TweenVars,
+    ) => {
+      const el = document.querySelector<HTMLElement>(selector);
+      const section = el?.closest("section");
+      if (!el || !section) return;
+
+      const usesClip = "clipPath" in enterFrom;
+      if (section.getBoundingClientRect().top > innerHeight * 0.65) {
         gsap.fromTo(
-          wrap,
-          { scale: 0.945, y: 40 },
+          el,
+          { transformPerspective: 1400, ...enterFrom },
           {
             scale: 1,
+            x: 0,
             y: 0,
+            rotateX: 0,
+            rotateY: 0,
+            rotateZ: 0,
+            transformPerspective: 1400,
+            ...(usesClip ? { clipPath: "inset(0% 0% 0% 0% round 0px)" } : {}),
             ease: "none",
-            clearProps: "transform",
+            clearProps: usesClip ? "clipPath,transform" : "transform",
             scrollTrigger: {
-              trigger: wrap,
+              trigger: section,
               start: "top 98%",
-              end: "top 52%",
-              scrub: 0.45,
+              end: "top 32%",
+              scrub: 0.5,
             },
           },
         );
-      });
+      }
+
+      if (exitTo) {
+        gsap.to(el, {
+          transformPerspective: 1400,
+          ...exitTo,
+          ease: "none",
+          immediateRender: false,
+          scrollTrigger: {
+            trigger: section,
+            start: "bottom 42%",
+            end: "bottom -15%",
+            scrub: 0.5,
+          },
+        });
+      }
+    };
+
+    // Each section approaches out of the 3D background and exits with its own signature motion
+    animateZone(
+      ".portfolio > .wrap",
+      { scale: 0.78, y: 48, clipPath: "inset(8% 6% 8% 6% round 32px)" },
+      { scale: 1.08, y: -24 },
+    );
+    animateZone(
+      ".filmstrip > .wrap",
+      { scale: 0.8, rotateX: 14, y: 44 },
+      { scale: 1.06, rotateX: -11, y: -20 },
+    );
+    animateZone(
+      ".film > .wrap",
+      { scale: 0.76, clipPath: "inset(16% 5% 16% 5% round 4px)" },
+      { scale: 1.1, y: -28 },
+    );
+    animateZone(
+      ".colour-grade > .wrap",
+      { scale: 0.8, rotateZ: -1.6, y: 42 },
+      { scale: 1.07, rotateZ: 1.4, y: -20 },
+    );
+    animateZone(
+      ".wedding-album > .wrap",
+      { scale: 0.78, rotateX: 16, y: 52 },
+      { scale: 1.06, rotateX: -9, y: -20 },
+    );
+    animateZone(
+      ".light-table-section > .wrap",
+      { scale: 0.76, rotateY: -6, y: 40 },
+      { scale: 1.07, rotateY: 5, y: -20 },
+    );
+    animateZone(
+      ".keepsake-section > .wrap",
+      { scale: 0.75, y: 46, clipPath: "inset(0% 10% 0% 10% round 6px)" },
+      { scale: 1.08, y: -24 },
+    );
+    animateZone(
+      ".about > .wrap",
+      { scale: 0.8, rotateY: 9, y: 40 },
+      { scale: 1.05, rotateY: -7, y: -18 },
+    );
+    animateZone(
+      ".services > .wrap",
+      { scale: 0.82, y: 50, rotateX: 9 },
+      { scale: 1.05, y: -20, rotateX: -6 },
+    );
+    animateZone(
+      ".booking-faq > .wrap",
+      { scale: 0.84, y: 36 },
+      { scale: 1.04, y: -16 },
+    );
+    animateZone(".contact > .wrap", {
+      scale: 0.8,
+      y: 44,
+      clipPath: "inset(6% 4% 6% 4% round 8px)",
+    });
 
     if (high) {
       gsap.utils.toArray<HTMLElement>("[data-parallax]").forEach((mediaEl) => {

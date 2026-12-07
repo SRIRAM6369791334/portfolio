@@ -30,6 +30,7 @@ import { AmbientSoundPlayer } from "./components/AmbientSoundPlayer";
 import { CinemaCursor } from "./components/CinemaCursor";
 import { CinemaPreloader } from "./components/CinemaPreloader";
 import { WeddingWorldCanvas } from "./components/three/WeddingWorldCanvas";
+import { WhitePaintSplash } from "./components/WhitePaintSplash";
 import { BookingFaq } from "./sections/StudioNotes";
 import { CinemaFilmstrip } from "./sections/CinemaFilmstrip";
 import { ColourGradeShowcase } from "./sections/ColourGradeShowcase";
@@ -441,6 +442,10 @@ export default function App() {
             <section id="about" className="about" aria-labelledby="about-title">
               <div className="wrap about-grid">
                 <figure className="about-photo" data-reveal>
+                  <WhitePaintSplash
+                    variant="corner"
+                    className="paint-splash--about"
+                  />
                   <div className="about-photo-inner">
                     <img
                       src={profile.image}

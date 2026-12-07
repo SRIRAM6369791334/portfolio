@@ -8,6 +8,7 @@ import {
   Sparkles,
   Usb,
 } from "lucide-react";
+import { WhitePaintSplash } from "../components/WhitePaintSplash";
 import { keepsakeItems } from "../content";
 
 function renderSlotProp(id: string) {
@@ -89,6 +90,10 @@ export function KeepsakeBox({
             data-open={isOpen}
             data-motion={interactive ? "full" : "reduced"}
           >
+            <WhitePaintSplash
+              variant="splatter"
+              className="paint-splash--keepsake"
+            />
             <div className="keepsake-box-3d">
               <div
                 className="keepsake-tray"

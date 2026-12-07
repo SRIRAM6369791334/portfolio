@@ -7,6 +7,7 @@ import {
   VolumeX,
 } from "lucide-react";
 import type { PageFlip } from "page-flip";
+import { WhitePaintSplash } from "../components/WhitePaintSplash";
 import {
   albumFabrics,
   albumSpreads,
@@ -356,6 +357,7 @@ export function WeddingAlbum({
         </div>
 
         <div className="album-stage-wrap" data-reveal>
+          <WhitePaintSplash variant="streak" className="paint-splash--album" />
           <div className="album-toolbar">
             <div
               className="album-swatches"

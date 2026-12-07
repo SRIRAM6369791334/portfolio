@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { CalendarDays, Mail, MessageCircle, Phone } from "lucide-react";
+import { WhitePaintSplash } from "../components/WhitePaintSplash";
 import { services, studio, whatsapp } from "../content";
 import {
   enquiryMessage,
@@ -130,129 +131,135 @@ export function Contact({
           </div>
         </div>
 
-        <div className="enquiry-bezel" data-spotlight>
-          <form
-            className="enquiry"
-            onSubmit={handleSubmit(send)}
-            noValidate
-            aria-labelledby="enquiry-title"
-          >
-            <div className="enquiry-heading span">
-              <h3 id="enquiry-title">Tell us about your day.</h3>
-              <p>Wedding, engagement, or private celebration.</p>
-            </div>
-            <label>
-              Full name
-              <input
-                autoComplete="name"
-                placeholder="Your name"
-                required
-                {...register("name")}
-                {...invalid("name")}
-              />
-              {error("name")}
-            </label>
-            <label>
-              Phone number
-              <input
-                type="tel"
-                autoComplete="tel"
-                placeholder="+91 98765 43210"
-                required
-                {...register("phone")}
-                {...invalid("phone")}
-              />
-              {error("phone")}
-            </label>
-            <label className="span">
-              Email address
-              <input
-                type="email"
-                autoComplete="email"
-                placeholder="you@example.com"
-                required
-                {...register("email")}
-                {...invalid("email")}
-              />
-              {error("email")}
-            </label>
-            <label>
-              Event type
-              <select required {...register("type")} {...invalid("type")}>
-                <option value="">Select event type</option>
-                {services.map(({ name }) => (
-                  <option key={name}>{name}</option>
-                ))}
-                <option>Other</option>
-              </select>
-              {error("type")}
-            </label>
-            <label>
-              Event date
-              <input
-                type="date"
-                min={localDate()}
-                required
-                {...register("date")}
-                {...invalid("date")}
-              />
-              {error("date")}
-            </label>
-            <label className="span">
-              Event location
-              <input
-                autoComplete="address-level2"
-                placeholder="City or venue"
-                required
-                {...register("location")}
-                {...invalid("location")}
-              />
-              {error("location")}
-            </label>
-            <label className="span">
-              Message (optional)
-              <textarea
-                rows={3}
-                placeholder="Ceremonies, timings, or anything else you’d like to share"
-                {...register("message")}
-                {...invalid("message")}
-              />
-              {error("message")}
-            </label>
-            <div className="enquiry-actions span">
-              <button
-                type="submit"
-                className="button button-gold"
-                data-magnetic
-                disabled={isSubmitting}
-              >
-                {isSubmitting ? "Preparing…" : "Prepare enquiry"}
-              </button>
-              {status && (
-                <p className="enquiry-status" role="status">
-                  {status}
-                </p>
-              )}
-              {draft && (
-                <div className="enquiry-draft">
-                  <a
-                    className="button button-outline"
-                    href={whatsapp(draft)}
-                    target="_blank"
-                    rel="noreferrer"
-                  >
-                    Open WhatsApp
-                  </a>
-                  <a
-                    className="button button-outline"
-                    href={`mailto:${studio.email}?subject=${encodeURIComponent("Photography booking enquiry")}&body=${encodeURIComponent(draft)}`}
-                  >
-                    Open email
-                  </a>
-                </div>
-              )}
-            </div>
-          </form>
+        <div className="enquiry-stage">
+          <WhitePaintSplash
+            variant="corner"
+            className="paint-splash--contact"
+          />
+          <div className="enquiry-bezel" data-spotlight>
+            <form
+              className="enquiry"
+              onSubmit={handleSubmit(send)}
+              noValidate
+              aria-labelledby="enquiry-title"
+            >
+              <div className="enquiry-heading span">
+                <h3 id="enquiry-title">Tell us about your day.</h3>
+                <p>Wedding, engagement, or private celebration.</p>
+              </div>
+              <label>
+                Full name
+                <input
+                  autoComplete="name"
+                  placeholder="Your name"
+                  required
+                  {...register("name")}
+                  {...invalid("name")}
+                />
+                {error("name")}
+              </label>
+              <label>
+                Phone number
+                <input
+                  type="tel"
+                  autoComplete="tel"
+                  placeholder="+91 98765 43210"
+                  required
+                  {...register("phone")}
+                  {...invalid("phone")}
+                />
+                {error("phone")}
+              </label>
+              <label className="span">
+                Email address
+                <input
+                  type="email"
+                  autoComplete="email"
+                  placeholder="you@example.com"
+                  required
+                  {...register("email")}
+                  {...invalid("email")}
+                />
+                {error("email")}
+              </label>
+              <label>
+                Event type
+                <select required {...register("type")} {...invalid("type")}>
+                  <option value="">Select event type</option>
+                  {services.map(({ name }) => (
+                    <option key={name}>{name}</option>
+                  ))}
+                  <option>Other</option>
+                </select>
+                {error("type")}
+              </label>
+              <label>
+                Event date
+                <input
+                  type="date"
+                  min={localDate()}
+                  required
+                  {...register("date")}
+                  {...invalid("date")}
+                />
+                {error("date")}
+              </label>
+              <label className="span">
+                Event location
+                <input
+                  autoComplete="address-level2"
+                  placeholder="City or venue"
+                  required
+                  {...register("location")}
+                  {...invalid("location")}
+                />
+                {error("location")}
+              </label>
+              <label className="span">
+                Message (optional)
+                <textarea
+                  rows={3}
+                  placeholder="Ceremonies, timings, or anything else you’d like to share"
+                  {...register("message")}
+                  {...invalid("message")}
+                />
+                {error("message")}
+              </label>
+              <div className="enquiry-actions span">
+                <button
+                  type="submit"
+                  className="button button-gold"
+                  data-magnetic
+                  disabled={isSubmitting}
+                >
+                  {isSubmitting ? "Preparing…" : "Prepare enquiry"}
+                </button>
+                {status && (
+                  <p className="enquiry-status" role="status">
+                    {status}
+                  </p>
+                )}
+                {draft && (
+                  <div className="enquiry-draft">
+                    <a
+                      className="button button-outline"
+                      href={whatsapp(draft)}
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      Open WhatsApp
+                    </a>
+                    <a
+                      className="button button-outline"
+                      href={`mailto:${studio.email}?subject=${encodeURIComponent("Photography booking enquiry")}&body=${encodeURIComponent(draft)}`}
+                    >
+                      Open email
+                    </a>
+                  </div>
+                )}
+              </div>
+            </form>
+          </div>
         </div>
       </div>
     </section>

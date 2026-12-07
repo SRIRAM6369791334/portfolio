@@ -1,6 +1,7 @@
 import "photoswipe/style.css";
 import { useEffect, useRef, useState } from "react";
 import { Images } from "lucide-react";
+import { WhitePaintSplash } from "../components/WhitePaintSplash";
 import {
   ASSET_VERSION,
   categories,
@@ -115,6 +116,7 @@ export function Gallery() {
       aria-labelledby="archive-title"
     >
       <div className="wrap">
+        <WhitePaintSplash variant="arc" className="paint-splash--gallery" />
         <div className="section-heading" data-reveal>
           <div>
             <p className="eyebrow">

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Clapperboard, Play, X } from "lucide-react";
+import { WhitePaintSplash } from "../components/WhitePaintSplash";
 import { film } from "../content";
 
 export function FilmShowcase({ motion = true }: { motion?: boolean }) {
@@ -29,6 +30,7 @@ export function FilmShowcase({ motion = true }: { motion?: boolean }) {
           </p>
         </div>
 
+        <WhitePaintSplash variant="streak" className="paint-splash--film" />
         <div className="film-stage-shell" data-reveal>
           <button
             ref={trigger}

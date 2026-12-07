@@ -4539,9 +4539,12 @@ summary:focus-visible {
 }
 
 .print-card-front {
-  background: #171310;
-  border: 1px solid var(--border-gold);
-  color: var(--ivory);
+  background: #ffffff;
+  border: 1px solid #e6ddcf;
+  color: #110e0c;
+  box-shadow:
+    0 22px 48px rgb(0 0 0 / 0.65),
+    0 0 0 1px rgb(255 255 255 / 0.35);
 }
 
 .print-card-photo {
@@ -4571,18 +4574,18 @@ summary:focus-visible {
   font-size: 0.66rem;
   font-weight: 700;
   letter-spacing: 0.16em;
-  color: var(--gold);
+  color: #6b4c1d;
 }
 
 .print-ta {
   font-family: var(--font-tamil);
   font-size: 0.78rem;
-  color: var(--gold-bright);
+  color: #5c4018;
 }
 
 .print-title {
   font: 400 1.08rem / 1.2 var(--serif);
-  color: var(--ivory);
+  color: #110e0c;
 }
 
 .print-flip-cue {
@@ -4592,7 +4595,7 @@ summary:focus-visible {
   font-weight: 700;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: var(--gold);
+  color: #5c4018;
 }
 
 .print-card-back {
@@ -5074,6 +5077,114 @@ summary:focus-visible {
   .world-zone--craft-desk::after {
     right: calc(50% - var(--wrap) / 2 - 22px);
   }
+}
+
+/* ==========================================================================
+   Pure White Paint-Stroke Gallery Accents & Z-Axis Section Safety
+   ========================================================================== */
+
+.portfolio,
+.filmstrip,
+.film,
+.colour-grade,
+.wedding-album,
+.light-table-section,
+.keepsake-section,
+.about,
+.services,
+.booking-faq,
+.contact {
+  overflow: clip;
+  transform-style: flat;
+}
+
+.portfolio > .wrap,
+.film > .wrap,
+.album-stage-wrap,
+.keepsake-stage,
+.about-photo,
+.enquiry-stage {
+  position: relative;
+}
+
+.about-photo {
+  overflow: visible;
+}
+
+.portfolio > .wrap > :not(.paint-splash),
+.film > .wrap > :not(.paint-splash),
+.album-stage-wrap > :not(.paint-splash),
+.keepsake-stage > :not(.paint-splash),
+.about-photo > :not(.paint-splash),
+.enquiry-stage > :not(.paint-splash) {
+  position: relative;
+  z-index: 1;
+}
+
+.paint-splash {
+  position: absolute;
+  pointer-events: none;
+  z-index: 0;
+  color: #ffffff;
+  opacity: 0.88;
+  filter: drop-shadow(0 12px 30px rgb(255 255 255 / 0.14));
+}
+
+.paint-splash--gallery {
+  top: 6px;
+  right: -18px;
+  width: clamp(190px, 24vw, 310px);
+  opacity: 0.16;
+}
+
+.paint-splash--film {
+  bottom: -20px;
+  left: -20px;
+  width: clamp(180px, 22vw, 300px);
+  opacity: 0.86;
+}
+
+.paint-splash--album {
+  top: 68px;
+  right: -22px;
+  width: clamp(180px, 22vw, 290px);
+  opacity: 0.82;
+}
+
+.paint-splash--table {
+  bottom: 10px;
+  right: 12px;
+  width: clamp(140px, 16vw, 210px);
+  opacity: 0.22;
+}
+
+.paint-splash--keepsake {
+  top: -18px;
+  left: -20px;
+  width: clamp(150px, 18vw, 220px);
+  opacity: 0.85;
+}
+
+.paint-splash--about {
+  bottom: -22px;
+  right: -24px;
+  width: clamp(160px, 20vw, 250px);
+  opacity: 0.9;
+}
+
+.paint-splash--contact {
+  top: -18px;
+  right: -18px;
+  width: clamp(150px, 18vw, 220px);
+  opacity: 0.82;
+}
+
+section:not(#home) h2 {
+  color: #ffffff;
+}
+
+.archive-card:hover .archive-frame {
+  border-color: rgb(255 255 255 / 0.65);
 }
 
 @media (max-width: 960px) {
