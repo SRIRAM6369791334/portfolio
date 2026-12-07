@@ -331,10 +331,16 @@ export const marqueeItems = [
   "கவியரசு",
 ] as const;
 
+export type AlbumSpreadLayout =
+  "cover" | "framed-hero" | "editorial-mat" | "full-bleed" | "back";
+
 export type AlbumSpread = {
   readonly id: string;
   readonly kind: "cover" | "photo" | "back";
+  readonly layout?: AlbumSpreadLayout;
   readonly pageNo: string;
+  readonly shortLabel: string;
+  readonly plateLabel?: string;
   readonly tamil: string;
   readonly title: string;
   readonly caption: string;
@@ -346,16 +352,24 @@ export const albumSpreads: readonly AlbumSpread[] = [
   {
     id: "album-cover",
     kind: "cover",
+    layout: "cover",
     pageNo: "01",
+    shortLabel: "Cover",
+    plateLabel: "HANDCRAFTED FLUSH-MOUNT · 12×12 INCH",
     tamil: "திருமண நினைவுகள்",
     title: "Kaviarasu Heirloom",
     caption:
       "Handcrafted flush-mount wedding albums printed on archival cotton rag.",
+    image: assetUrl("/images/hero-small.webp"),
+    alt: "A bride and groom sharing a quiet moment in a stone mandapam",
   },
   {
     id: "album-ceremony",
     kind: "photo",
+    layout: "framed-hero",
     pageNo: "02",
+    shortLabel: "Muhurtham",
+    plateLabel: "PLATE I · MADURAI MANDAPAM",
     tamil: "முகூர்த்தம்",
     title: "A vow in gold",
     caption:
@@ -366,7 +380,10 @@ export const albumSpreads: readonly AlbumSpread[] = [
   {
     id: "album-candid",
     kind: "photo",
+    layout: "editorial-mat",
     pageNo: "03",
+    shortLabel: "Candid",
+    plateLabel: "PLATE II · CHETTINAD COURTYARD",
     tamil: "சிரிப்பு",
     title: "In between",
     caption: "The unscripted glance in a sunlit Chettinad courtyard.",
@@ -376,7 +393,10 @@ export const albumSpreads: readonly AlbumSpread[] = [
   {
     id: "album-portrait",
     kind: "photo",
+    layout: "full-bleed",
     pageNo: "04",
+    shortLabel: "Portrait",
+    plateLabel: "PLATE III · MORNING STILLNESS",
     tamil: "அமைதி",
     title: "The quiet before",
     caption: "Ivory silk, temple gold, and morning stillness by the window.",
@@ -386,7 +406,10 @@ export const albumSpreads: readonly AlbumSpread[] = [
   {
     id: "album-dusk",
     kind: "photo",
+    layout: "editorial-mat",
     pageNo: "05",
+    shortLabel: "Golden Hour",
+    plateLabel: "PLATE IV · PONMAALAI LIGHT",
     tamil: "பொன்மாலை",
     title: "Courtyard at dusk",
     caption: "Late golden light crossing brass vessels and jasmine petals.",
@@ -396,7 +419,10 @@ export const albumSpreads: readonly AlbumSpread[] = [
   {
     id: "album-prewedding",
     kind: "photo",
+    layout: "framed-hero",
     pageNo: "06",
+    shortLabel: "Pre-Wedding",
+    plateLabel: "PLATE V · THANJAVUR COLONNADE",
     tamil: "நடைபயணம்",
     title: "Afternoon for two",
     caption: "Unhurried footsteps past sandstone temple colonnades.",
@@ -406,7 +432,10 @@ export const albumSpreads: readonly AlbumSpread[] = [
   {
     id: "album-twilight",
     kind: "photo",
+    layout: "full-bleed",
     pageNo: "07",
+    shortLabel: "Twilight",
+    plateLabel: "PLATE VI · RECEPTION LANTERNS",
     tamil: "இரவு",
     title: "Lanterns lit",
     caption: "Families gathered beneath warm twilight lanterns at dusk.",
@@ -416,7 +445,10 @@ export const albumSpreads: readonly AlbumSpread[] = [
   {
     id: "album-back",
     kind: "back",
+    layout: "back",
     pageNo: "08",
+    shortLabel: "Back",
+    plateLabel: "KAVIARASU STUDIO · ARCHIVAL COTTON RAG",
     tamil: "அன்புடன்",
     title: "Made to be held.",
     caption:

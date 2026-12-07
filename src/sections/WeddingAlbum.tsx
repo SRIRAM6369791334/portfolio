@@ -66,15 +66,99 @@ function playPageTurnSound(ctxRef: { current: AudioContext | null }) {
   }
 }
 
-function buildAlbumPageNode(spread: AlbumSpread) {
+function buildAlbumPageNode(spread: AlbumSpread, index: number) {
+  const layout = spread.layout ?? spread.kind;
+  const sideClass =
+    index > 0 && index < albumSpreads.length - 1
+      ? index % 2 === 1
+        ? "album-page--left"
+        : "album-page--right"
+      : "";
+
   const page = document.createElement("article");
-  page.className = `album-page album-page--${spread.kind}`;
+  page.className =
+    `album-page album-page--${spread.kind} album-layout--${layout} ${sideClass}`.trim();
   if (spread.kind !== "photo") {
     page.dataset.density = "hard";
   }
 
+  const spine = document.createElement("span");
+  spine.className = "album-spine-crease";
+  spine.setAttribute("aria-hidden", "true");
+  page.append(spine);
+
   const inner = document.createElement("div");
   inner.className = "album-page-inner";
+
+  if (spread.kind === "cover" || spread.kind === "back") {
+    const frame = document.createElement("div");
+    frame.className = "album-cover-frame";
+
+    const top = document.createElement("div");
+    top.className = "album-cover-top";
+
+    const brandOrNo = document.createElement("span");
+    brandOrNo.className = "album-page-no";
+    brandOrNo.textContent =
+      spread.kind === "cover" ? "KAVIARASU PHOTOGRAPHY" : spread.pageNo;
+
+    const tamil = document.createElement("span");
+    tamil.className = "album-page-ta";
+    tamil.lang = "ta";
+    tamil.textContent = spread.tamil;
+
+    top.append(brandOrNo, tamil);
+    frame.append(top);
+
+    if (spread.kind === "cover" && spread.image) {
+      const cameo = document.createElement("div");
+      cameo.className = "album-cover-cameo";
+      const img = document.createElement("img");
+      img.src = spread.image;
+      img.alt = spread.alt ?? spread.title;
+      img.loading = "eager";
+      img.decoding = "async";
+      img.draggable = false;
+      cameo.append(img);
+      frame.append(cameo);
+    } else if (spread.kind === "back") {
+      const crest = document.createElement("div");
+      crest.className = "album-back-crest";
+      crest.setAttribute("aria-hidden", "true");
+      const mono = document.createElement("span");
+      mono.textContent = "KP";
+      const est = document.createElement("small");
+      est.textContent = "EST. TAMIL NADU";
+      crest.append(mono, est);
+      frame.append(crest);
+    }
+
+    const rule = document.createElement("span");
+    rule.className = "album-cover-rule";
+    rule.setAttribute("aria-hidden", "true");
+    rule.textContent = "✦";
+
+    const copy = document.createElement("div");
+    copy.className = "album-page-copy";
+    const heading = document.createElement("h3");
+    heading.textContent = spread.title;
+    const caption = document.createElement("p");
+    caption.textContent = spread.caption;
+    copy.append(heading, caption);
+
+    frame.append(rule, copy);
+
+    if (spread.plateLabel) {
+      const spec = document.createElement("span");
+      spec.className = "album-cover-spec";
+      spec.textContent = spread.plateLabel;
+      frame.append(spec);
+    }
+
+    inner.append(frame);
+    page.append(inner);
+    return page;
+  }
 
   const head = document.createElement("div");
   head.className = "album-page-head";
@@ -92,20 +176,27 @@ function buildAlbumPageNode(spread: AlbumSpread) {
   inner.append(head);
 
   if (spread.image) {
-    const frame = document.createElement("div");
-    frame.className = "album-page-media";
+    const mediaFrame = document.createElement("div");
+    mediaFrame.className = "album-page-media";
     const img = document.createElement("img");
     img.src = spread.image;
     img.alt = spread.alt ?? spread.title;
     img.loading = "lazy";
     img.decoding = "async";
     img.draggable = false;
-    frame.append(img);
-    inner.append(frame);
+    mediaFrame.append(img);
+    inner.append(mediaFrame);
   }
 
   const copy = document.createElement("div");
   copy.className = "album-page-copy";
+
+  if (spread.plateLabel) {
+    const plate = document.createElement("span");
+    plate.className = "album-plate-label";
+    plate.textContent = spread.plateLabel;
+    copy.append(plate);
+  }
 
   const heading = document.createElement("h3");
   heading.textContent = spread.title;
@@ -208,6 +299,21 @@ export function WeddingAlbum({
     };
   }, [interactive]);
 
+  function goToPage(targetIndex: number) {
+    if (targetIndex < 0 || targetIndex >= albumSpreads.length) return;
+    if (interactive && flipRef.current) {
+      try {
+        flipRef.current.flip(targetIndex, "top");
+      } catch {
+        flipRef.current.turnToPage(targetIndex);
+        setPage(targetIndex);
+      }
+      return;
+    }
+    if (pageSound) playPageTurnSound(audioCtxRef);
+    setPage(targetIndex);
+  }
+
   function prev() {
     if (interactive && flipRef.current) {
       flipRef.current.flipPrev("top");
@@ -227,6 +333,7 @@ export function WeddingAlbum({
   }
 
   const currentSpread = albumSpreads[page] ?? albumSpreads[0];
+  const currentLayout = currentSpread.layout ?? currentSpread.kind;
   const activeFabric =
     albumFabrics.find((item) => item.id === fabric) ?? albumFabrics[0];
 
@@ -286,43 +393,148 @@ export function WeddingAlbum({
               <span>{pageSound ? "Page sound: On" : "Page sound: Off"}</span>
             </button>
           </div>
-          <p className="album-fabric-note" aria-live="polite">
-            <span lang="ta">{activeFabric.tamil}</span> · {activeFabric.note}
-          </p>
+          <div className="album-stage-shell" data-fabric={fabric}>
+            <div className="album-table-caption" aria-live="polite">
+              <span>
+                <span lang="ta">{activeFabric.tamil}</span> ·{" "}
+                {activeFabric.note}
+              </span>
+              <strong>
+                {currentSpread.pageNo} · {currentSpread.title}
+              </strong>
+            </div>
+
+            <div
+              ref={stageRef}
+              className="album-stage"
+              data-fabric={fabric}
+              data-cursor="DRAG"
+            >
+              {!interactive && (
+                <article
+                  className={`album-fallback-card album-page--${currentSpread.kind} album-layout--${currentLayout}`}
+                >
+                  <span className="album-spine-crease" aria-hidden="true" />
+                  <div className="album-page-inner">
+                    {currentSpread.kind === "cover" ||
+                    currentSpread.kind === "back" ? (
+                      <div className="album-cover-frame">
+                        <div className="album-cover-top">
+                          <span className="album-page-no">
+                            {currentSpread.kind === "cover"
+                              ? "KAVIARASU PHOTOGRAPHY"
+                              : currentSpread.pageNo}
+                          </span>
+                          <span className="album-page-ta" lang="ta">
+                            {currentSpread.tamil}
+                          </span>
+                        </div>
+                        {currentSpread.kind === "cover" &&
+                        currentSpread.image ? (
+                          <div className="album-cover-cameo">
+                            <img
+                              src={currentSpread.image}
+                              alt={currentSpread.alt ?? currentSpread.title}
+                              width="768"
+                              height="512"
+                              loading="eager"
+                              decoding="async"
+                            />
+                          </div>
+                        ) : (
+                          <div className="album-back-crest" aria-hidden="true">
+                            <span>KP</span>
+                            <small>EST. TAMIL NADU</small>
+                          </div>
+                        )}
+                        <span className="album-cover-rule" aria-hidden="true">
+                          ✦
+                        </span>
+                        <div className="album-page-copy">
+                          <h3>{currentSpread.title}</h3>
+                          <p>{currentSpread.caption}</p>
+                        </div>
+                        {currentSpread.plateLabel && (
+                          <span className="album-cover-spec">
+                            {currentSpread.plateLabel}
+                          </span>
+                        )}
+                      </div>
+                    ) : (
+                      <>
+                        <div className="album-page-head">
+                          <span className="album-page-no">
+                            {currentSpread.pageNo}
+                          </span>
+                          <span className="album-page-ta" lang="ta">
+                            {currentSpread.tamil}
+                          </span>
+                        </div>
+                        {currentSpread.image && (
+                          <div className="album-page-media">
+                            <img
+                              src={currentSpread.image}
+                              alt={currentSpread.alt ?? currentSpread.title}
+                              width="768"
+                              height="576"
+                              loading="lazy"
+                              decoding="async"
+                            />
+                          </div>
+                        )}
+                        <div className="album-page-copy">
+                          {currentSpread.plateLabel && (
+                            <span className="album-plate-label">
+                              {currentSpread.plateLabel}
+                            </span>
+                          )}
+                          <h3>{currentSpread.title}</h3>
+                          <p>{currentSpread.caption}</p>
+                        </div>
+                      </>
+                    )}
+                  </div>
+                </article>
+              )}
+            </div>
+          </div>
+
           <div
-            ref={stageRef}
-            className="album-stage"
-            data-fabric={fabric}
-            data-cursor="DRAG"
+            className="album-thumbs"
+            role="group"
+            aria-label="Jump to album page"
           >
-            {!interactive && (
-              <article
-                className={`album-fallback-card album-page--${currentSpread.kind}`}
+            {albumSpreads.map((spread, index) => (
+              <button
+                key={spread.id}
+                type="button"
+                className="album-thumb"
+                aria-pressed={page === index}
+                onClick={() => goToPage(index)}
               >
-                <div className="album-page-head">
-                  <span className="album-page-no">{currentSpread.pageNo}</span>
-                  <span className="album-page-ta" lang="ta">
-                    {currentSpread.tamil}
-                  </span>
-                </div>
-                {currentSpread.image && (
-                  <div className="album-page-media">
+                <span
+                  className={`album-thumb-preview album-thumb-preview--${spread.kind}`}
+                  aria-hidden="true"
+                >
+                  {spread.image ? (
                     <img
-                      src={currentSpread.image}
-                      alt={currentSpread.alt ?? currentSpread.title}
-                      width="768"
-                      height="576"
+                      src={spread.image}
+                      alt=""
+                      width="72"
+                      height="72"
                       loading="lazy"
                       decoding="async"
                     />
-                  </div>
-                )}
-                <div className="album-page-copy">
-                  <h3>{currentSpread.title}</h3>
-                  <p>{currentSpread.caption}</p>
-                </div>
-              </article>
-            )}
+                  ) : (
+                    <span>KP</span>
+                  )}
+                </span>
+                <span className="album-thumb-meta">
+                  <small>{spread.pageNo}</small>
+                  <span>{spread.shortLabel}</span>
+                </span>
+              </button>
+            ))}
           </div>
 
           <div className="album-controls">
