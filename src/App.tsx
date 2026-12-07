@@ -13,11 +13,13 @@ import {
   X,
 } from "lucide-react";
 import {
+  actBridges,
   hero,
   navigation,
   processSteps,
   profile,
   services,
+  storyChapters,
   studio,
   whatsapp,
   dateCheckMessage,
@@ -27,6 +29,7 @@ import {
 } from "./content";
 import { Contact } from "./sections/Contact";
 import { AmbientSoundPlayer } from "./components/AmbientSoundPlayer";
+import { ChapterBridge } from "./components/ChapterBridge";
 import { CinemaCursor } from "./components/CinemaCursor";
 import { CinemaPreloader } from "./components/CinemaPreloader";
 import { HeroAmbienceCanvas } from "./components/three/HeroAmbienceCanvas";
@@ -82,6 +85,7 @@ export default function App() {
   );
   const [quality, setQuality] = useState<Quality>(() => getQuality(reduced));
   const [active, setActive] = useState("home");
+  const [activeChapter, setActiveChapter] = useState("home");
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [pastHero, setPastHero] = useState(false);
@@ -134,17 +138,28 @@ export default function App() {
             innerHeight * 0.37,
         );
       setActive(current?.[1] ?? "home");
+      const chapter = [...storyChapters]
+        .reverse()
+        .find(
+          ([, target]) =>
+            (document.getElementById(target)?.getBoundingClientRect().top ??
+              Infinity) <
+            innerHeight * 0.45,
+        );
+      setActiveChapter(chapter?.[1] ?? "home");
     };
     const schedule = () => {
       if (!id) id = requestAnimationFrame(render);
     };
     addEventListener("scroll", schedule, { passive: true });
     addEventListener("resize", schedule);
+    addEventListener("hashchange", schedule);
     schedule();
     return () => {
       cancelAnimationFrame(id);
       removeEventListener("scroll", schedule);
       removeEventListener("resize", schedule);
+      removeEventListener("hashchange", schedule);
     };
   }, []);
 
@@ -232,6 +247,7 @@ export default function App() {
     <>
       {createPortal(
         <>
+          <div className="cinema-atmosphere" aria-hidden="true" />
           <div className="scroll-progress" aria-hidden="true" />
           <CinemaPreloader active={quality !== "low"} />
           <CinemaCursor active={quality === "high"} />
@@ -308,12 +324,15 @@ export default function App() {
             </div>
           </header>
           <nav className="scroll-rail" aria-label="Chapter progress">
-            {navigation.map(([name, id], index) => (
+            <span className="scroll-rail-track" aria-hidden="true">
+              <span className="scroll-rail-fill" />
+            </span>
+            {storyChapters.map(([name, id], index) => (
               <a
                 key={id}
                 href={`#${id}`}
                 aria-label={name}
-                aria-current={active === id ? "location" : undefined}
+                aria-current={activeChapter === id ? "location" : undefined}
               >
                 <span className="scroll-rail-dot" aria-hidden="true" />
                 <span className="scroll-rail-label" aria-hidden="true">
@@ -410,17 +429,24 @@ export default function App() {
         <>
           <CinematicStory simplePlayback={quality === "low" && !reduced} />
           <EditorialMarquee />
+          <ChapterBridge {...actBridges.toStills} />
           <Gallery />
           <CinemaFilmstrip />
           <FilmShowcase motion={quality !== "low"} />
           <ColourGradeShowcase
             onEnquire={(type) => setEnquiry({ type, count: enquiry.count + 1 })}
           />
+          <ChapterBridge {...actBridges.toHeirlooms} />
           <WeddingAlbum
             interactive={quality !== "low"}
             onEnquire={(type) => setEnquiry({ type, count: enquiry.count + 1 })}
           />
           <DarkroomLightTable interactive={quality !== "low"} />
+          <KeepsakeBox
+            interactive={quality !== "low"}
+            onEnquire={(type) => setEnquiry({ type, count: enquiry.count + 1 })}
+          />
+          <ChapterBridge {...actBridges.toArtist} />
           <section id="about" className="about" aria-labelledby="about-title">
             <div className="wrap about-grid">
               <figure className="about-photo" data-reveal>
@@ -615,11 +641,8 @@ export default function App() {
             </div>
           </section>
 
-          <KeepsakeBox
-            interactive={quality !== "low"}
-            onEnquire={(type) => setEnquiry({ type, count: enquiry.count + 1 })}
-          />
           <BookingFaq />
+          <ChapterBridge {...actBridges.toBooking} />
           <Contact selection={enquiry} />
         </>,
         slot("main"),

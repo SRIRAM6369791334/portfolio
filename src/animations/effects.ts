@@ -29,6 +29,13 @@ export function enableMotion(high: boolean) {
           ScrollTrigger.update();
         };
         addEventListener("hashchange", onHash);
+        if (location.hash) {
+          const initialTarget = document.getElementById(location.hash.slice(1));
+          if (initialTarget && initialTarget.getBoundingClientRect().top > 80) {
+            lenis.scrollTo(initialTarget, { immediate: true, force: true });
+            ScrollTrigger.update();
+          }
+        }
         lenis.on("scroll", ScrollTrigger.update);
         gsap.ticker.lagSmoothing(0);
         gsap.ticker.add(tick);
@@ -549,6 +556,87 @@ export function enableMotion(high: boolean) {
         },
       );
     });
+
+    // 9a. Scroll-drawn golden silk thread bridges connecting narrative acts
+    gsap.utils.toArray<HTMLElement>("[data-bridge]").forEach((bridge) => {
+      const topStem = bridge.querySelector(".chapter-bridge-stem--top");
+      const bottomStem = bridge.querySelector(".chapter-bridge-stem--bottom");
+      const core = bridge.querySelector(".chapter-bridge-core");
+      if (topStem) {
+        gsap.fromTo(
+          topStem,
+          { scaleY: 0 },
+          {
+            scaleY: 1,
+            ease: "none",
+            scrollTrigger: {
+              trigger: bridge,
+              start: "top 92%",
+              end: "center 64%",
+              scrub: 0.4,
+            },
+          },
+        );
+      }
+      if (core) {
+        gsap.fromTo(
+          core,
+          { y: 18, scale: 0.97 },
+          {
+            y: 0,
+            scale: 1,
+            ease: "none",
+            scrollTrigger: {
+              trigger: bridge,
+              start: "top 88%",
+              end: "center 56%",
+              scrub: 0.45,
+            },
+          },
+        );
+      }
+      if (bottomStem) {
+        gsap.fromTo(
+          bottomStem,
+          { scaleY: 0 },
+          {
+            scaleY: 1,
+            ease: "none",
+            scrollTrigger: {
+              trigger: bridge,
+              start: "center 72%",
+              end: "bottom 50%",
+              scrub: 0.4,
+            },
+          },
+        );
+      }
+    });
+
+    // 9b. Subtle liquid continuity glide on below-the-fold chapter wrappers
+    gsap.utils
+      .toArray<HTMLElement>(
+        ".gallery > .wrap, .film-stage > .wrap, .colour-grade > .wrap, .wedding-album > .wrap, .light-table-section > .wrap, .keepsake-section > .wrap, .about > .wrap, .services > .wrap, .faq > .wrap, .contact > .wrap",
+      )
+      .forEach((wrap) => {
+        if (wrap.getBoundingClientRect().top <= innerHeight * 0.75) return;
+        gsap.fromTo(
+          wrap,
+          { y: 28, scale: 0.985 },
+          {
+            y: 0,
+            scale: 1,
+            ease: "none",
+            clearProps: "transform",
+            scrollTrigger: {
+              trigger: wrap,
+              start: "top 95%",
+              end: "top 58%",
+              scrub: 0.45,
+            },
+          },
+        );
+      });
 
     if (high) {
       gsap.utils.toArray<HTMLElement>("[data-parallax]").forEach((mediaEl) => {
