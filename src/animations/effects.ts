@@ -557,81 +557,25 @@ export function enableMotion(high: boolean) {
       );
     });
 
-    // 9a. Scroll-drawn golden silk thread bridges connecting narrative acts
-    gsap.utils.toArray<HTMLElement>("[data-bridge]").forEach((bridge) => {
-      const topStem = bridge.querySelector(".chapter-bridge-stem--top");
-      const bottomStem = bridge.querySelector(".chapter-bridge-stem--bottom");
-      const core = bridge.querySelector(".chapter-bridge-core");
-      if (topStem) {
-        gsap.fromTo(
-          topStem,
-          { scaleY: 0 },
-          {
-            scaleY: 1,
-            ease: "none",
-            scrollTrigger: {
-              trigger: bridge,
-              start: "top 92%",
-              end: "center 64%",
-              scrub: 0.4,
-            },
-          },
-        );
-      }
-      if (core) {
-        gsap.fromTo(
-          core,
-          { y: 18, scale: 0.97 },
-          {
-            y: 0,
-            scale: 1,
-            ease: "none",
-            scrollTrigger: {
-              trigger: bridge,
-              start: "top 88%",
-              end: "center 56%",
-              scrub: 0.45,
-            },
-          },
-        );
-      }
-      if (bottomStem) {
-        gsap.fromTo(
-          bottomStem,
-          { scaleY: 0 },
-          {
-            scaleY: 1,
-            ease: "none",
-            scrollTrigger: {
-              trigger: bridge,
-              start: "center 72%",
-              end: "bottom 50%",
-              scrub: 0.4,
-            },
-          },
-        );
-      }
-    });
-
-    // 9b. Subtle liquid continuity glide on below-the-fold chapter wrappers
+    // 9. Spatial Z-depth camera approach along the 3D track (transform-only, full opacity preserved)
     gsap.utils
       .toArray<HTMLElement>(
-        ".gallery > .wrap, .film-stage > .wrap, .colour-grade > .wrap, .wedding-album > .wrap, .light-table-section > .wrap, .keepsake-section > .wrap, .about > .wrap, .services > .wrap, .faq > .wrap, .contact > .wrap",
+        ".portfolio > .wrap, .filmstrip > .wrap, .film > .wrap, .colour-grade > .wrap, .wedding-album > .wrap, .light-table-section > .wrap, .keepsake-section > .wrap, .about > .wrap, .services > .wrap, .booking-faq > .wrap, .contact > .wrap",
       )
       .forEach((wrap) => {
-        if (wrap.getBoundingClientRect().top <= innerHeight * 0.75) return;
+        if (wrap.getBoundingClientRect().top <= innerHeight * 0.72) return;
         gsap.fromTo(
           wrap,
-          { y: 28, scale: 0.985 },
+          { scale: 0.945, y: 40 },
           {
-            y: 0,
             scale: 1,
+            y: 0,
             ease: "none",
             clearProps: "transform",
             scrollTrigger: {
               trigger: wrap,
-              start: "top 95%",
-              end: "top 58%",
+              start: "top 98%",
+              end: "top 52%",
               scrub: 0.45,
             },
           },

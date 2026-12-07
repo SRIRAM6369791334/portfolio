@@ -13,13 +13,11 @@ import {
   X,
 } from "lucide-react";
 import {
-  actBridges,
   hero,
   navigation,
   processSteps,
   profile,
   services,
-  storyChapters,
   studio,
   whatsapp,
   dateCheckMessage,
@@ -29,10 +27,9 @@ import {
 } from "./content";
 import { Contact } from "./sections/Contact";
 import { AmbientSoundPlayer } from "./components/AmbientSoundPlayer";
-import { ChapterBridge } from "./components/ChapterBridge";
 import { CinemaCursor } from "./components/CinemaCursor";
 import { CinemaPreloader } from "./components/CinemaPreloader";
-import { HeroAmbienceCanvas } from "./components/three/HeroAmbienceCanvas";
+import { WeddingWorldCanvas } from "./components/three/WeddingWorldCanvas";
 import { BookingFaq } from "./sections/StudioNotes";
 import { CinemaFilmstrip } from "./sections/CinemaFilmstrip";
 import { ColourGradeShowcase } from "./sections/ColourGradeShowcase";
@@ -85,7 +82,6 @@ export default function App() {
   );
   const [quality, setQuality] = useState<Quality>(() => getQuality(reduced));
   const [active, setActive] = useState("home");
-  const [activeChapter, setActiveChapter] = useState("home");
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [pastHero, setPastHero] = useState(false);
@@ -138,15 +134,6 @@ export default function App() {
             innerHeight * 0.37,
         );
       setActive(current?.[1] ?? "home");
-      const chapter = [...storyChapters]
-        .reverse()
-        .find(
-          ([, target]) =>
-            (document.getElementById(target)?.getBoundingClientRect().top ??
-              Infinity) <
-            innerHeight * 0.45,
-        );
-      setActiveChapter(chapter?.[1] ?? "home");
     };
     const schedule = () => {
       if (!id) id = requestAnimationFrame(render);
@@ -247,7 +234,7 @@ export default function App() {
     <>
       {createPortal(
         <>
-          <div className="cinema-atmosphere" aria-hidden="true" />
+          <WeddingWorldCanvas active={quality !== "low"} />
           <div className="scroll-progress" aria-hidden="true" />
           <CinemaPreloader active={quality !== "low"} />
           <CinemaCursor active={quality === "high"} />
@@ -324,15 +311,12 @@ export default function App() {
             </div>
           </header>
           <nav className="scroll-rail" aria-label="Chapter progress">
-            <span className="scroll-rail-track" aria-hidden="true">
-              <span className="scroll-rail-fill" />
-            </span>
-            {storyChapters.map(([name, id], index) => (
+            {navigation.map(([name, id], index) => (
               <a
                 key={id}
                 href={`#${id}`}
                 aria-label={name}
-                aria-current={activeChapter === id ? "location" : undefined}
+                aria-current={active === id ? "location" : undefined}
               >
                 <span className="scroll-rail-dot" aria-hidden="true" />
                 <span className="scroll-rail-label" aria-hidden="true">
@@ -364,7 +348,6 @@ export default function App() {
 
       {createPortal(
         <>
-          <HeroAmbienceCanvas active={quality !== "low"} />
           <div className="hero-card-layer" id="studio-card">
             <div
               className="visiting-card"
@@ -429,221 +412,235 @@ export default function App() {
         <>
           <CinematicStory simplePlayback={quality === "low" && !reduced} />
           <EditorialMarquee />
-          <ChapterBridge {...actBridges.toStills} />
-          <Gallery />
-          <CinemaFilmstrip />
-          <FilmShowcase motion={quality !== "low"} />
-          <ColourGradeShowcase
-            onEnquire={(type) => setEnquiry({ type, count: enquiry.count + 1 })}
-          />
-          <ChapterBridge {...actBridges.toHeirlooms} />
-          <WeddingAlbum
-            interactive={quality !== "low"}
-            onEnquire={(type) => setEnquiry({ type, count: enquiry.count + 1 })}
-          />
-          <DarkroomLightTable interactive={quality !== "low"} />
-          <KeepsakeBox
-            interactive={quality !== "low"}
-            onEnquire={(type) => setEnquiry({ type, count: enquiry.count + 1 })}
-          />
-          <ChapterBridge {...actBridges.toArtist} />
-          <section id="about" className="about" aria-labelledby="about-title">
-            <div className="wrap about-grid">
-              <figure className="about-photo" data-reveal>
-                <div className="about-photo-inner">
-                  <img
-                    src={profile.image}
-                    alt={profile.alt}
-                    width="1080"
-                    height="1620"
-                    loading="lazy"
-                    decoding="async"
-                  />
-                </div>
-              </figure>
-              <div className="about-copy" data-reveal>
-                <p className="eyebrow">
-                  <Aperture size={14} aria-hidden="true" /> Behind the lens
-                </p>
-                <h2 id="about-title">
-                  Meet <em>Kaviarasu.</em>
-                </h2>
-                <p>{profile.intro}</p>
-                <p className="about-philosophy">{profile.philosophy}</p>
-                <dl className="about-ethos">
-                  {profile.ethos.map(([label, value]) => (
-                    <div key={label}>
-                      <dt>{label}</dt>
-                      <dd>{value}</dd>
-                    </div>
-                  ))}
-                </dl>
-                {(proof.weddings !== null ||
-                  proof.years !== null ||
-                  proof.places.length > 0) && (
-                  <dl className="proof-strip">
-                    {proof.weddings !== null && (
-                      <div>
-                        <dt>Weddings photographed</dt>
-                        <dd>{proof.weddings}</dd>
-                      </div>
-                    )}
-                    {proof.years !== null && (
-                      <div>
-                        <dt>Years behind the camera</dt>
-                        <dd>{proof.years}</dd>
-                      </div>
-                    )}
-                    {proof.places.length > 0 && (
-                      <div>
-                        <dt>Where I work</dt>
-                        <dd>{proof.places.join(", ")}</dd>
-                      </div>
-                    )}
-                  </dl>
-                )}
-
-                <a href="#contact" className="text-link">
-                  Let’s talk about your day
-                </a>
-              </div>
-            </div>
-          </section>
-
-          <section
-            id="services"
-            className="services"
-            aria-labelledby="services-title"
-          >
-            <div className="wrap">
-              <div className="section-heading" data-reveal>
-                <div>
-                  <p className="eyebrow">
-                    <Camera size={14} aria-hidden="true" /> Studio services
-                  </p>
-                  <h2 id="services-title">
-                    Wedding <em>coverage.</em>
-                  </h2>
-                </div>
-                <div className="heading-aside">
-                  <p className="heading-lead">
-                    Coverage for an intimate ceremony, a family gathering, or an
-                    entire wedding told in photographs and film.
-                  </p>
-                  {pricing.weddingsFrom !== null && (
-                    <p className="pricing-line">
-                      <strong>
-                        Weddings from {formatRupees(pricing.weddingsFrom)}
-                      </strong>{" "}
-                      {pricing.note}
-                    </p>
-                  )}
-                </div>
-              </div>
-
-              <div className="services-split">
-                <figure className="service-preview" data-reveal data-spotlight>
-                  <div
-                    className="service-preview-stage"
-                    key={currentService.name}
-                  >
-                    <div className="service-preview-media">
-                      <img
-                        src={currentService.image}
-                        alt=""
-                        loading="lazy"
-                        decoding="async"
-                      />
-                    </div>
-                    <div className="service-note" aria-live="polite">
-                      <currentService.icon
-                        size={28}
-                        strokeWidth={1.35}
-                        aria-hidden="true"
-                      />
-                      <h3>{currentService.name}</h3>
-                      <p>{currentService.focus}</p>
-                      <ul className="service-deliverables">
-                        {currentService.deliverables.map((item) => (
-                          <li key={item}>{item}</li>
-                        ))}
-                      </ul>
-                    </div>
+          <div className="world-zone world-zone--cinema">
+            <Gallery />
+            <CinemaFilmstrip />
+            <FilmShowcase motion={quality !== "low"} />
+            <ColourGradeShowcase
+              onEnquire={(type) =>
+                setEnquiry({ type, count: enquiry.count + 1 })
+              }
+            />
+          </div>
+          <div className="world-zone world-zone--craft-desk">
+            <WeddingAlbum
+              interactive={quality !== "low"}
+              onEnquire={(type) =>
+                setEnquiry({ type, count: enquiry.count + 1 })
+              }
+            />
+            <DarkroomLightTable interactive={quality !== "low"} />
+            <KeepsakeBox
+              interactive={quality !== "low"}
+              onEnquire={(type) =>
+                setEnquiry({ type, count: enquiry.count + 1 })
+              }
+            />
+          </div>
+          <div className="world-zone world-zone--studio">
+            <section id="about" className="about" aria-labelledby="about-title">
+              <div className="wrap about-grid">
+                <figure className="about-photo" data-reveal>
+                  <div className="about-photo-inner">
+                    <img
+                      src={profile.image}
+                      alt={profile.alt}
+                      width="1080"
+                      height="1620"
+                      loading="lazy"
+                      decoding="async"
+                    />
                   </div>
                 </figure>
-
-                <div className="service-list">
-                  {services.map(({ name, text, icon: Icon }, index) => (
-                    <article
-                      key={name}
-                      className={
-                        activeService === index ? "is-active" : undefined
-                      }
-                      data-reveal
-                      data-spotlight
-                    >
-                      <span className="service-index" aria-hidden="true">
-                        {String(index + 1).padStart(2, "0")}
-                      </span>
-                      <Icon size={22} strokeWidth={1.35} aria-hidden="true" />
-                      <div className="service-body">
-                        <h3>
-                          <button
-                            type="button"
-                            className="service-picker"
-                            aria-pressed={activeService === index}
-                            onClick={() => setActiveService(index)}
-                          >
-                            {name}
-                          </button>
-                        </h3>
-                        <p>{text}</p>
-                        {activeService === index && (
-                          <p className="service-mobile-focus">
-                            {currentService.focus}
-                          </p>
-                        )}
+                <div className="about-copy" data-reveal>
+                  <p className="eyebrow">
+                    <Aperture size={14} aria-hidden="true" /> Behind the lens
+                  </p>
+                  <h2 id="about-title">
+                    Meet <em>Kaviarasu.</em>
+                  </h2>
+                  <p>{profile.intro}</p>
+                  <p className="about-philosophy">{profile.philosophy}</p>
+                  <dl className="about-ethos">
+                    {profile.ethos.map(([label, value]) => (
+                      <div key={label}>
+                        <dt>{label}</dt>
+                        <dd>{value}</dd>
                       </div>
-                      <a
-                        className="text-link"
-                        href="#contact"
-                        aria-label={`Enquire about ${name}`}
-                        onClick={() =>
-                          setEnquiry({ type: name, count: enquiry.count + 1 })
+                    ))}
+                  </dl>
+                  {(proof.weddings !== null ||
+                    proof.years !== null ||
+                    proof.places.length > 0) && (
+                    <dl className="proof-strip">
+                      {proof.weddings !== null && (
+                        <div>
+                          <dt>Weddings photographed</dt>
+                          <dd>{proof.weddings}</dd>
+                        </div>
+                      )}
+                      {proof.years !== null && (
+                        <div>
+                          <dt>Years behind the camera</dt>
+                          <dd>{proof.years}</dd>
+                        </div>
+                      )}
+                      {proof.places.length > 0 && (
+                        <div>
+                          <dt>Where I work</dt>
+                          <dd>{proof.places.join(", ")}</dd>
+                        </div>
+                      )}
+                    </dl>
+                  )}
+
+                  <a href="#contact" className="text-link">
+                    Let’s talk about your day
+                  </a>
+                </div>
+              </div>
+            </section>
+
+            <section
+              id="services"
+              className="services"
+              aria-labelledby="services-title"
+            >
+              <div className="wrap">
+                <div className="section-heading" data-reveal>
+                  <div>
+                    <p className="eyebrow">
+                      <Camera size={14} aria-hidden="true" /> Studio services
+                    </p>
+                    <h2 id="services-title">
+                      Wedding <em>coverage.</em>
+                    </h2>
+                  </div>
+                  <div className="heading-aside">
+                    <p className="heading-lead">
+                      Coverage for an intimate ceremony, a family gathering, or
+                      an entire wedding told in photographs and film.
+                    </p>
+                    {pricing.weddingsFrom !== null && (
+                      <p className="pricing-line">
+                        <strong>
+                          Weddings from {formatRupees(pricing.weddingsFrom)}
+                        </strong>{" "}
+                        {pricing.note}
+                      </p>
+                    )}
+                  </div>
+                </div>
+
+                <div className="services-split">
+                  <figure
+                    className="service-preview"
+                    data-reveal
+                    data-spotlight
+                  >
+                    <div
+                      className="service-preview-stage"
+                      key={currentService.name}
+                    >
+                      <div className="service-preview-media">
+                        <img
+                          src={currentService.image}
+                          alt=""
+                          loading="lazy"
+                          decoding="async"
+                        />
+                      </div>
+                      <div className="service-note" aria-live="polite">
+                        <currentService.icon
+                          size={28}
+                          strokeWidth={1.35}
+                          aria-hidden="true"
+                        />
+                        <h3>{currentService.name}</h3>
+                        <p>{currentService.focus}</p>
+                        <ul className="service-deliverables">
+                          {currentService.deliverables.map((item) => (
+                            <li key={item}>{item}</li>
+                          ))}
+                        </ul>
+                      </div>
+                    </div>
+                  </figure>
+
+                  <div className="service-list">
+                    {services.map(({ name, text, icon: Icon }, index) => (
+                      <article
+                        key={name}
+                        className={
+                          activeService === index ? "is-active" : undefined
                         }
+                        data-reveal
+                        data-spotlight
                       >
-                        Enquire
-                      </a>
-                    </article>
-                  ))}
+                        <span className="service-index" aria-hidden="true">
+                          {String(index + 1).padStart(2, "0")}
+                        </span>
+                        <Icon size={22} strokeWidth={1.35} aria-hidden="true" />
+                        <div className="service-body">
+                          <h3>
+                            <button
+                              type="button"
+                              className="service-picker"
+                              aria-pressed={activeService === index}
+                              onClick={() => setActiveService(index)}
+                            >
+                              {name}
+                            </button>
+                          </h3>
+                          <p>{text}</p>
+                          {activeService === index && (
+                            <p className="service-mobile-focus">
+                              {currentService.focus}
+                            </p>
+                          )}
+                        </div>
+                        <a
+                          className="text-link"
+                          href="#contact"
+                          aria-label={`Enquire about ${name}`}
+                          onClick={() =>
+                            setEnquiry({ type: name, count: enquiry.count + 1 })
+                          }
+                        >
+                          Enquire
+                        </a>
+                      </article>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="process-strip" data-reveal>
+                  <div className="process-header">
+                    <p className="eyebrow">The process</p>
+                    <h3>
+                      From hello <em>to keepsake.</em>
+                    </h3>
+                  </div>
+                  <ol className="process-steps">
+                    {processSteps.map(([title, text], index) => (
+                      <li key={title}>
+                        <span className="step-marker" aria-hidden="true">
+                          {String(index + 1).padStart(2, "0")}
+                        </span>
+                        <h4>{title}</h4>
+                        <p>{text}</p>
+                      </li>
+                    ))}
+                  </ol>
                 </div>
               </div>
+            </section>
+          </div>
 
-              <div className="process-strip" data-reveal>
-                <div className="process-header">
-                  <p className="eyebrow">The process</p>
-                  <h3>
-                    From hello <em>to keepsake.</em>
-                  </h3>
-                </div>
-                <ol className="process-steps">
-                  {processSteps.map(([title, text], index) => (
-                    <li key={title}>
-                      <span className="step-marker" aria-hidden="true">
-                        {String(index + 1).padStart(2, "0")}
-                      </span>
-                      <h4>{title}</h4>
-                      <p>{text}</p>
-                    </li>
-                  ))}
-                </ol>
-              </div>
-            </div>
-          </section>
-
-          <BookingFaq />
-          <ChapterBridge {...actBridges.toBooking} />
-          <Contact selection={enquiry} />
+          <div className="world-zone world-zone--destination">
+            <BookingFaq />
+            <Contact selection={enquiry} />
+          </div>
         </>,
         slot("main"),
       )}

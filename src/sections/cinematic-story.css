@@ -1,10 +1,15 @@
 .cinematic-story {
   position: relative;
   padding-block: clamp(4rem, 7vw, 7.5rem) clamp(3.5rem, 6vw, 6.5rem);
-  background: var(--bg-void, #0a0908);
+  background: linear-gradient(
+    180deg,
+    rgb(10 9 8 / 0.35),
+    rgb(10 9 8 / 0.78) 12%,
+    rgb(10 9 8 / 0.78) 88%,
+    transparent
+  );
   color: var(--ivory, #f6efe4);
   scroll-margin-top: 84px;
-  border-top: 1px solid var(--border-subtle, rgb(223 185 124 / 0.14));
 }
 
 .cinematic-heading {

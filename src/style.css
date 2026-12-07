@@ -4980,57 +4980,23 @@ summary:focus-visible {
 }
 
 /* ==========================================================================
-   Seamless Cinema Continuity Architecture (Unified Room, Bridges & Rail)
+   One Continuous 3D Wedding Track & Seamless Spatial Zones
    ========================================================================== */
 
-.cinema-atmosphere {
+.world-3d-host,
+.world-3d-canvas {
   position: fixed;
   inset: 0;
   z-index: 0;
+  width: 100%;
+  height: 100%;
   pointer-events: none;
-  background-color: var(--bg-void);
-  background-image:
-    radial-gradient(
-      ellipse 68% 46% at calc(18% + var(--scroll-progress, 0) * 64%)
-        calc(22% + var(--scroll-progress, 0) * 32%),
-      rgb(223 185 124 / 0.085),
-      transparent 70%
-    ),
-    radial-gradient(
-      ellipse 54% 40% at calc(82% - var(--scroll-progress, 0) * 58%)
-        calc(78% - var(--scroll-progress, 0) * 28%),
-      rgb(155 44 49 / 0.055),
-      transparent 72%
-    );
 }
 
 #main,
-.site-footer {
+.footer {
   position: relative;
   z-index: 1;
-}
-
-.gallery,
-.filmstrip,
-.film-stage,
-.colour-grade,
-.wedding-album,
-.light-table-section,
-.keepsake-section,
-.about,
-.services,
-.faq,
-.contact {
-  border-top: 0;
-  border-bottom: 0;
-  background: linear-gradient(
-    180deg,
-    transparent 0%,
-    rgb(16 13 11 / 0.48) 18%,
-    rgb(16 13 11 / 0.48) 82%,
-    transparent 100%
-  );
-  padding-block: clamp(64px, 7.5vw, 112px);
 }
 
 .editorial-marquee {
@@ -5039,96 +5005,75 @@ summary:focus-visible {
   padding-block: 14px;
 }
 
-.chapter-bridge {
+.portfolio,
+.filmstrip,
+.film,
+.colour-grade,
+.about,
+.services,
+.booking-faq,
+.contact {
+  border-top: 0;
+  border-bottom: 0;
+  background: linear-gradient(
+    180deg,
+    transparent 0%,
+    rgb(14 11 9 / 0.58) 12%,
+    rgb(14 11 9 / 0.58) 88%,
+    transparent 100%
+  );
+  padding-block: clamp(56px, 7vw, 102px);
+}
+
+.world-zone {
   position: relative;
-  display: grid;
-  justify-items: center;
-  gap: 12px;
-  padding-block: clamp(18px, 3vw, 34px);
-  padding-inline: 6vw;
-  text-align: center;
   overflow: clip;
 }
 
-.chapter-bridge-stem {
-  width: 1px;
-  height: clamp(38px, 5vw, 66px);
+.world-zone--craft-desk {
   background: linear-gradient(
     180deg,
-    transparent,
-    rgb(223 185 124 / 0.72),
-    transparent
+    transparent 0%,
+    rgb(22 17 13 / 0.74) 5%,
+    rgb(22 17 13 / 0.74) 95%,
+    transparent 100%
   );
-  transform-origin: top center;
 }
 
-.chapter-bridge-core {
-  display: inline-grid;
-  justify-items: center;
-  gap: 4px;
-  max-width: min(90vw, 560px);
-  padding: 14px 26px;
-  border-radius: var(--radius-frame);
-  border: 1px solid var(--border-gold);
-  background: rgb(18 14 11 / 0.88);
-  box-shadow: 0 18px 44px rgb(0 0 0 / 0.45);
+.world-zone--craft-desk .wedding-album,
+.world-zone--craft-desk .light-table-section,
+.world-zone--craft-desk .keepsake-section {
+  background: transparent;
+  border-top: 0;
+  border-bottom: 0;
+  padding-block: clamp(48px, 5.5vw, 78px);
 }
 
-.chapter-bridge-act {
-  font-size: 0.64rem;
-  font-weight: 700;
-  letter-spacing: 0.24em;
-  text-transform: uppercase;
-  color: var(--gold-bright);
-}
+@media (min-width: 1100px) {
+  .world-zone--craft-desk::before,
+  .world-zone--craft-desk::after {
+    content: "";
+    position: absolute;
+    top: 48px;
+    bottom: 48px;
+    width: 1px;
+    pointer-events: none;
+    background: linear-gradient(
+      180deg,
+      transparent,
+      rgb(223 185 124 / 0.22) 8%,
+      rgb(223 185 124 / 0.22) 92%,
+      transparent
+    );
+  }
 
-.chapter-bridge-diamond {
-  font-size: 0.72rem;
-  color: var(--gold);
-  line-height: 1;
-}
+  .world-zone--craft-desk::before {
+    left: calc(50% - var(--wrap) / 2 - 22px);
+  }
 
-.chapter-bridge-ta {
-  font-family: var(--font-tamil);
-  font-size: 0.88rem;
-  color: var(--gold-bright);
-}
-
-.chapter-bridge-line {
-  margin: 2px 0 0;
-  font: italic 400 clamp(1.02rem, 1.7vw, 1.32rem) / 1.35 var(--serif);
-  color: var(--ivory);
-}
-
-.scroll-rail {
-  gap: 6px;
-}
-
-.scroll-rail-track {
-  position: absolute;
-  top: 14px;
-  bottom: 14px;
-  right: 8px;
-  width: 2px;
-  border-radius: 999px;
-  background: rgb(223 185 124 / 0.14);
-  overflow: hidden;
-  pointer-events: none;
-}
-
-.scroll-rail-fill {
-  display: block;
-  width: 100%;
-  height: 100%;
-  transform-origin: top center;
-  transform: scaleY(var(--scroll-progress, 0));
-  background: linear-gradient(180deg, var(--gold), var(--gold-bright));
-  box-shadow: 0 0 10px rgb(223 185 124 / 0.5);
-}
-
-.scroll-rail-dot {
-  position: relative;
-  z-index: 1;
+  .world-zone--craft-desk::after {
+    right: calc(50% - var(--wrap) / 2 - 22px);
+  }
 }
 
 @media (max-width: 960px) {
@@ -5377,9 +5322,5 @@ summary:focus-visible {
   .keepsake-lid,
   .keepsake-slot {
     transition: none;
-  }
-
-  .chapter-bridge-stem {
-    transform: scaleY(1);
   }
 }

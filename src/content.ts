@@ -32,41 +32,6 @@ export const navigation = [
   ["Contact", "contact"],
 ] as const;
 
-export const storyChapters = [
-  ["The story", "cinematic-story"],
-  ["Portfolio", "portfolio"],
-  ["Films", "films"],
-  ["Album", "album"],
-  ["Prints", "light-table"],
-  ["Keepsake", "keepsake-box"],
-  ["About", "about"],
-  ["Services", "services"],
-  ["Contact", "contact"],
-] as const;
-
-export const actBridges = {
-  toStills: {
-    act: "Act I",
-    tamil: "கதையிலிருந்து காட்சிகளுக்கு",
-    line: "From the living story, into the still frames",
-  },
-  toHeirlooms: {
-    act: "Act II",
-    tamil: "ஒளியிலிருந்து கைகளில் தவழும் நினைவுகளுக்கு",
-    line: "From cinema light, into heirlooms you hold",
-  },
-  toArtist: {
-    act: "Act III",
-    tamil: "ஒவ்வொரு தருணத்தின் பின்னாலும்",
-    line: "Behind every frame, one quiet observer",
-  },
-  toBooking: {
-    act: "Act IV",
-    tamil: "உங்கள் திருமணக் கதையைத் தொடங்கலாம்",
-    line: "Now let us begin your wedding story",
-  },
-} as const;
-
 export const hero = {
   // The hero headline and copy live in index.html so they paint before JS.
   image: "/images/hero.webp",
