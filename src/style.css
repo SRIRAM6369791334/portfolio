@@ -5030,7 +5030,8 @@ summary:focus-visible {
 
 .world-zone {
   position: relative;
-  overflow: clip;
+  overflow-x: clip;
+  overflow-y: visible;
 }
 
 .world-zone--craft-desk {
@@ -5185,6 +5186,115 @@ section:not(#home) h2 {
 
 .archive-card:hover .archive-frame {
   border-color: rgb(255 255 255 / 0.65);
+}
+
+/* ==========================================================================
+   Pinned Center Z-Tunnel Fly-Through Decks (Desktop High-Motion Only)
+   ========================================================================== */
+
+html.has-z-decks .z-deck {
+  position: relative;
+  width: 100%;
+}
+
+html.has-z-decks .z-deck--cinema {
+  height: 410svh;
+}
+
+html.has-z-decks .z-deck--craft {
+  height: 430svh;
+}
+
+html.has-z-decks .z-deck--about {
+  height: 175svh;
+}
+
+html.has-z-decks .z-deck-viewport {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  width: 100%;
+  overflow: clip;
+  perspective: 1400px;
+}
+
+html.has-z-decks .z-deck-viewport > section {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  align-items: center;
+  padding-block: 74px 20px;
+  background: transparent;
+  will-change: transform;
+}
+
+html.has-z-decks .z-deck-viewport .section-heading {
+  margin-bottom: clamp(12px, 1.8svh, 24px);
+  gap: 14px;
+}
+
+html.has-z-decks .z-deck-viewport .section-heading h2 {
+  font-size: clamp(2rem, 3.6vw, 3.25rem);
+}
+
+html.has-z-decks .z-deck-viewport .film-stage-shell {
+  max-width: 960px;
+  margin-inline: auto;
+}
+
+html.has-z-decks .z-deck-viewport .film-poster {
+  max-height: 54svh;
+}
+
+html.has-z-decks .z-deck-viewport .grade-compare-stage {
+  max-height: 50svh;
+}
+
+html.has-z-decks .z-deck-viewport .album-stage-wrap {
+  gap: 12px;
+}
+
+html.has-z-decks .z-deck-viewport .album-stage {
+  min-height: clamp(270px, 39svh, 420px);
+  padding: 12px 18px;
+}
+
+html.has-z-decks .z-deck-viewport .album-book-host {
+  max-width: 680px;
+}
+
+html.has-z-decks .z-deck-viewport .light-table-toolbar {
+  margin-bottom: 12px;
+}
+
+html.has-z-decks .z-deck-viewport .light-table-surface[data-layout="scatter"] {
+  min-height: clamp(320px, 47svh, 470px);
+  padding: 16px;
+}
+
+html.has-z-decks
+  .z-deck-viewport
+  .light-table-surface[data-layout="scatter"]
+  .print-card {
+  width: clamp(172px, 18.5vw, 226px);
+}
+
+html.has-z-decks .z-deck-viewport .keepsake-box-3d {
+  max-width: 410px;
+}
+
+html.has-z-decks .z-deck-viewport .keepsake-inspector {
+  padding: 18px 22px;
+  gap: 12px;
+}
+
+html.has-z-decks .z-deck-viewport .keepsake-detail-media {
+  max-height: 21svh;
+}
+
+html.has-z-decks .z-deck-viewport .about-photo,
+html.has-z-decks .z-deck-viewport .about-photo-inner {
+  max-height: 64svh;
 }
 
 @media (max-width: 960px) {

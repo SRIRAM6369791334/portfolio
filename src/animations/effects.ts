@@ -6,7 +6,38 @@ import { enableHeroFrames } from "./heroFrames";
 gsap.registerPlugin(ScrollTrigger);
 ScrollTrigger.config({ ignoreMobileResize: true });
 
+const DECK_HOLD_MAP: Record<string, { selector: string; hold: number }> = {
+  filmstrip: { selector: '[data-z-deck="cinema"]', hold: 0.16 },
+  films: { selector: '[data-z-deck="cinema"]', hold: 0.5 },
+  "colour-grade": { selector: '[data-z-deck="cinema"]', hold: 0.86 },
+  album: { selector: '[data-z-deck="craft"]', hold: 0.16 },
+  "light-table": { selector: '[data-z-deck="craft"]', hold: 0.5 },
+  "keepsake-box": { selector: '[data-z-deck="craft"]', hold: 0.86 },
+  about: { selector: '[data-z-deck="about"]', hold: 0.48 },
+};
+
 export function enableMotion(high: boolean) {
+  const useZDecks =
+    high &&
+    matchMedia(
+      "(min-width: 1024px) and (min-height: 680px) and (prefers-reduced-motion: no-preference)",
+    ).matches;
+
+  if (useZDecks) {
+    document.documentElement.classList.add("has-z-decks");
+  }
+
+  const resolveDeckScrollY = (id: string): number | null => {
+    if (!useZDecks) return null;
+    const entry = DECK_HOLD_MAP[id];
+    if (!entry) return null;
+    const deck = document.querySelector<HTMLElement>(entry.selector);
+    if (!deck) return null;
+    const deckTop = deck.getBoundingClientRect().top + window.scrollY;
+    const range = Math.max(0, deck.offsetHeight - window.innerHeight);
+    return deckTop + range * entry.hold;
+  };
+
   const media = gsap.matchMedia();
   if (high) {
     media.add(
@@ -23,17 +54,34 @@ export function enableMotion(high: boolean) {
         const tick = (seconds: number) => lenis.raf(seconds * 1000);
         const onHash = () => {
           const id = location.hash.slice(1);
-          const target = id ? document.getElementById(id) : null;
+          if (!id) return;
+          const deckY = resolveDeckScrollY(id);
+          if (deckY !== null) {
+            lenis.scrollTo(deckY, { immediate: true, force: true });
+            ScrollTrigger.update();
+            return;
+          }
+          const target = document.getElementById(id);
           if (!target) return;
           lenis.scrollTo(target, { immediate: true, force: true });
           ScrollTrigger.update();
         };
         addEventListener("hashchange", onHash);
         if (location.hash) {
-          const initialTarget = document.getElementById(location.hash.slice(1));
-          if (initialTarget && initialTarget.getBoundingClientRect().top > 80) {
-            lenis.scrollTo(initialTarget, { immediate: true, force: true });
+          const id = location.hash.slice(1);
+          const deckY = resolveDeckScrollY(id);
+          if (deckY !== null) {
+            lenis.scrollTo(deckY, { immediate: true, force: true });
             ScrollTrigger.update();
+          } else {
+            const initialTarget = document.getElementById(id);
+            if (
+              initialTarget &&
+              initialTarget.getBoundingClientRect().top > 80
+            ) {
+              lenis.scrollTo(initialTarget, { immediate: true, force: true });
+              ScrollTrigger.update();
+            }
           }
         }
         lenis.on("scroll", ScrollTrigger.update);
@@ -172,7 +220,10 @@ export function enableMotion(high: boolean) {
 
   for (const element of revealTargets) {
     const rect = element.getBoundingClientRect();
-    if (rect.top < innerHeight + 80) {
+    if (
+      rect.top < innerHeight + 80 ||
+      (useZDecks && element.closest(".z-deck-viewport"))
+    ) {
       gsap.set(element, { opacity: 1, y: 0 });
     } else {
       pendingReveals.add(element);
@@ -300,13 +351,14 @@ export function enableMotion(high: boolean) {
       );
     }
 
-    // 3b. Horizontal Scroll Cinema Filmstrip on desktop
+    // 3b. Horizontal Scroll Cinema Filmstrip on non-deck viewports
     const stripViewport = document.querySelector<HTMLElement>(
       ".filmstrip-viewport",
     );
     const stripTrack =
       stripViewport?.querySelector<HTMLElement>(".filmstrip-track");
     if (
+      !useZDecks &&
       stripViewport &&
       stripTrack &&
       matchMedia("(min-width: 900px)").matches
@@ -329,34 +381,91 @@ export function enableMotion(high: boolean) {
       );
     }
 
-    // 4. Film screening room scale-in & ambient zoom
-    const filmShell = document.querySelector(".film-stage-shell");
-    if (filmShell) {
-      gsap.fromTo(
-        filmShell,
-        { scale: 0.91, y: 38 },
-        {
-          scale: 1,
-          y: 0,
-          ease: "none",
-          scrollTrigger: {
-            trigger: filmShell,
-            start: "top 92%",
-            end: "center center",
-            scrub: 0.55,
-          },
-        },
-      );
-      const filmMedia = filmShell.querySelector(".film-ambient, img");
-      if (filmMedia) {
+    if (!useZDecks) {
+      // 4. Film screening room scale-in & ambient zoom
+      const filmShell = document.querySelector(".film-stage-shell");
+      if (filmShell) {
         gsap.fromTo(
-          filmMedia,
-          { scale: 1.12 },
+          filmShell,
+          { scale: 0.91, y: 38 },
           {
             scale: 1,
+            y: 0,
             ease: "none",
             scrollTrigger: {
               trigger: filmShell,
+              start: "top 92%",
+              end: "center center",
+              scrub: 0.55,
+            },
+          },
+        );
+        const filmMedia = filmShell.querySelector(".film-ambient, img");
+        if (filmMedia) {
+          gsap.fromTo(
+            filmMedia,
+            { scale: 1.12 },
+            {
+              scale: 1,
+              ease: "none",
+              scrollTrigger: {
+                trigger: filmShell,
+                start: "top bottom",
+                end: "bottom top",
+                scrub: 0.5,
+              },
+            },
+          );
+        }
+      }
+
+      // 4b. Colour grade comparison stage reveal
+      const gradeStage = document.querySelector(".grade-compare-stage");
+      if (gradeStage) {
+        gsap.from(gradeStage, {
+          y: 36,
+          scale: 0.97,
+          duration: 0.85,
+          ease: "power3.out",
+          clearProps: "transform",
+          scrollTrigger: {
+            trigger: gradeStage,
+            start: "top 88%",
+            once: true,
+          },
+        });
+      }
+
+      // 5. About portrait curtain reveal, parallax, and ethos stagger
+      const aboutPhotoInner = document.querySelector(".about-photo-inner");
+      const aboutImg = aboutPhotoInner?.querySelector("img");
+      if (aboutPhotoInner) {
+        gsap.fromTo(
+          aboutPhotoInner,
+          { clipPath: "inset(12% 0% 0% 0%)" },
+          {
+            clipPath: "inset(0% 0% 0% 0%)",
+            duration: 0.95,
+            ease: "power3.out",
+            clearProps: "clipPath",
+            scrollTrigger: {
+              trigger: aboutPhotoInner,
+              start: "top 86%",
+              once: true,
+            },
+          },
+        );
+      }
+      if (aboutImg) {
+        gsap.fromTo(
+          aboutImg,
+          { yPercent: -5, scale: 1.09 },
+          {
+            yPercent: 5,
+            scale: 1.02,
+            ease: "none",
+            scrollTrigger: {
+              trigger: "#about",
               start: "top bottom",
               end: "bottom top",
               scrub: 0.5,
@@ -364,76 +473,21 @@ export function enableMotion(high: boolean) {
           },
         );
       }
-    }
-
-    // 4b. Colour grade comparison stage reveal
-    const gradeStage = document.querySelector(".grade-compare-stage");
-    if (gradeStage) {
-      gsap.from(gradeStage, {
-        y: 36,
-        scale: 0.97,
-        duration: 0.85,
-        ease: "power3.out",
-        clearProps: "transform",
-        scrollTrigger: {
-          trigger: gradeStage,
-          start: "top 88%",
-          once: true,
-        },
-      });
-    }
-
-    // 5. About portrait curtain reveal, parallax, and ethos stagger
-    const aboutPhotoInner = document.querySelector(".about-photo-inner");
-    const aboutImg = aboutPhotoInner?.querySelector("img");
-    if (aboutPhotoInner) {
-      gsap.fromTo(
-        aboutPhotoInner,
-        { clipPath: "inset(12% 0% 0% 0%)" },
-        {
-          clipPath: "inset(0% 0% 0% 0%)",
-          duration: 0.95,
+      const ethosItems = gsap.utils.toArray<HTMLElement>(".about-ethos > div");
+      if (ethosItems.length) {
+        gsap.from(ethosItems, {
+          y: 22,
+          duration: 0.65,
+          stagger: 0.1,
           ease: "power3.out",
-          clearProps: "clipPath",
+          clearProps: "transform",
           scrollTrigger: {
-            trigger: aboutPhotoInner,
-            start: "top 86%",
+            trigger: ".about-ethos",
+            start: "top 88%",
             once: true,
           },
-        },
-      );
-    }
-    if (aboutImg) {
-      gsap.fromTo(
-        aboutImg,
-        { yPercent: -5, scale: 1.09 },
-        {
-          yPercent: 5,
-          scale: 1.02,
-          ease: "none",
-          scrollTrigger: {
-            trigger: "#about",
-            start: "top bottom",
-            end: "bottom top",
-            scrub: 0.5,
-          },
-        },
-      );
-    }
-    const ethosItems = gsap.utils.toArray<HTMLElement>(".about-ethos > div");
-    if (ethosItems.length) {
-      gsap.from(ethosItems, {
-        y: 22,
-        duration: 0.65,
-        stagger: 0.1,
-        ease: "power3.out",
-        clearProps: "transform",
-        scrollTrigger: {
-          trigger: ".about-ethos",
-          start: "top 88%",
-          once: true,
-        },
-      });
+        });
+      }
     }
 
     // 6. Services staggered rows & Process timeline golden line draw
@@ -535,9 +589,10 @@ export function enableMotion(high: boolean) {
       });
     }
 
-    // 8. Kinetic masked headline reveals for below-the-fold sections
+    // 8. Kinetic masked headline reveals for below-the-fold sections (outside pinned decks)
     const headings = gsap.utils.toArray<HTMLElement>("section:not(#home) h2");
     headings.forEach((heading) => {
+      if (useZDecks && heading.closest(".z-deck-viewport")) return;
       if (heading.getBoundingClientRect().top < innerHeight + 40) return;
       gsap.fromTo(
         heading,
@@ -609,62 +664,259 @@ export function enableMotion(high: boolean) {
       }
     };
 
-    // Each section approaches out of the 3D background and exits with its own signature motion
-    animateZone(
-      ".portfolio > .wrap",
-      { scale: 0.78, y: 48, clipPath: "inset(8% 6% 8% 6% round 32px)" },
-      { scale: 1.08, y: -24 },
-    );
-    animateZone(
-      ".filmstrip > .wrap",
-      { scale: 0.8, rotateX: 14, y: 44 },
-      { scale: 1.06, rotateX: -11, y: -20 },
-    );
-    animateZone(
-      ".film > .wrap",
-      { scale: 0.76, clipPath: "inset(16% 5% 16% 5% round 4px)" },
-      { scale: 1.1, y: -28 },
-    );
-    animateZone(
-      ".colour-grade > .wrap",
-      { scale: 0.8, rotateZ: -1.6, y: 42 },
-      { scale: 1.07, rotateZ: 1.4, y: -20 },
-    );
-    animateZone(
-      ".wedding-album > .wrap",
-      { scale: 0.78, rotateX: 16, y: 52 },
-      { scale: 1.06, rotateX: -9, y: -20 },
-    );
-    animateZone(
-      ".light-table-section > .wrap",
-      { scale: 0.76, rotateY: -6, y: 40 },
-      { scale: 1.07, rotateY: 5, y: -20 },
-    );
-    animateZone(
-      ".keepsake-section > .wrap",
-      { scale: 0.75, y: 46, clipPath: "inset(0% 10% 0% 10% round 6px)" },
-      { scale: 1.08, y: -24 },
-    );
-    animateZone(
-      ".about > .wrap",
-      { scale: 0.8, rotateY: 9, y: 40 },
-      { scale: 1.05, rotateY: -7, y: -18 },
-    );
-    animateZone(
-      ".services > .wrap",
-      { scale: 0.82, y: 50, rotateX: 9 },
-      { scale: 1.05, y: -20, rotateX: -6 },
-    );
-    animateZone(
-      ".booking-faq > .wrap",
-      { scale: 0.84, y: 36 },
-      { scale: 1.04, y: -16 },
-    );
-    animateZone(".contact > .wrap", {
-      scale: 0.8,
-      y: 44,
-      clipPath: "inset(6% 4% 6% 4% round 8px)",
-    });
+    if (useZDecks) {
+      // Deck 1: Cinema Darkroom (#filmstrip -> #films -> #colour-grade) pinned Z-tunnel
+      const cinemaDeck = document.querySelector<HTMLElement>(
+        '[data-z-deck="cinema"]',
+      );
+      const filmstripEl = cinemaDeck?.querySelector<HTMLElement>("#filmstrip");
+      const filmsEl = cinemaDeck?.querySelector<HTMLElement>("#films");
+      const gradeEl = cinemaDeck?.querySelector<HTMLElement>("#colour-grade");
+      if (cinemaDeck && filmstripEl && filmsEl && gradeEl) {
+        gsap.set(filmstripEl, {
+          zIndex: 3,
+          scale: 0.5,
+          rotateX: 18,
+          transformPerspective: 1400,
+          autoAlpha: 1,
+        });
+        gsap.set(filmsEl, {
+          zIndex: 2,
+          scale: 0.44,
+          clipPath: "inset(24% 8% 24% 8% round 4px)",
+          transformPerspective: 1400,
+          autoAlpha: 0,
+        });
+        gsap.set(gradeEl, {
+          zIndex: 1,
+          scale: 0.46,
+          rotateZ: -4,
+          transformPerspective: 1400,
+          autoAlpha: 0,
+        });
+        const cinemaTl = gsap.timeline({
+          defaults: { ease: "none" },
+          scrollTrigger: {
+            trigger: cinemaDeck,
+            start: "top top",
+            end: "bottom bottom",
+            scrub: 0.55,
+            invalidateOnRefresh: true,
+          },
+        });
+        cinemaTl.to(filmstripEl, { scale: 1, rotateX: 0, duration: 0.11 }, 0);
+        if (stripViewport && stripTrack) {
+          cinemaTl.to(
+            stripTrack,
+            {
+              x: () =>
+                -Math.max(
+                  0,
+                  stripTrack.scrollWidth - stripViewport.clientWidth,
+                ),
+              duration: 0.14,
+            },
+            0.11,
+          );
+        }
+        cinemaTl
+          .to(
+            filmstripEl,
+            { scale: 1.32, rotateX: -16, autoAlpha: 0, duration: 0.1 },
+            0.26,
+          )
+          .to(
+            filmsEl,
+            {
+              autoAlpha: 1,
+              scale: 1,
+              clipPath: "inset(0% 0% 0% 0% round 0px)",
+              duration: 0.13,
+            },
+            0.3,
+          )
+          .to(filmsEl, { scale: 1.36, autoAlpha: 0, duration: 0.12 }, 0.58)
+          .to(
+            gradeEl,
+            { autoAlpha: 1, scale: 1, rotateZ: 0, duration: 0.14 },
+            0.64,
+          )
+          .to(gradeEl, { scale: 1.14, rotateZ: 2.5, duration: 0.08 }, 0.92);
+      }
+
+      // Deck 2: Velvet Craft Desk (#album -> #light-table -> #keepsake-box) pinned Z-tunnel
+      const craftDeck = document.querySelector<HTMLElement>(
+        '[data-z-deck="craft"]',
+      );
+      const albumEl = craftDeck?.querySelector<HTMLElement>("#album");
+      const tableEl = craftDeck?.querySelector<HTMLElement>("#light-table");
+      const boxEl = craftDeck?.querySelector<HTMLElement>("#keepsake-box");
+      if (craftDeck && albumEl && tableEl && boxEl) {
+        gsap.set(albumEl, {
+          zIndex: 3,
+          scale: 0.5,
+          rotateX: 20,
+          transformPerspective: 1400,
+          autoAlpha: 1,
+        });
+        gsap.set(tableEl, {
+          zIndex: 2,
+          scale: 0.46,
+          rotateY: -14,
+          transformPerspective: 1400,
+          autoAlpha: 0,
+        });
+        gsap.set(boxEl, {
+          zIndex: 1,
+          scale: 0.46,
+          clipPath: "inset(0% 18% 0% 18% round 6px)",
+          transformPerspective: 1400,
+          autoAlpha: 0,
+        });
+        const craftTl = gsap.timeline({
+          defaults: { ease: "none" },
+          scrollTrigger: {
+            trigger: craftDeck,
+            start: "top top",
+            end: "bottom bottom",
+            scrub: 0.55,
+          },
+        });
+        craftTl
+          .to(albumEl, { scale: 1, rotateX: 0, duration: 0.11 }, 0)
+          .to(
+            albumEl,
+            { scale: 1.3, rotateX: -14, autoAlpha: 0, duration: 0.1 },
+            0.26,
+          )
+          .to(
+            tableEl,
+            { autoAlpha: 1, scale: 1, rotateY: 0, duration: 0.13 },
+            0.3,
+          )
+          .to(
+            tableEl,
+            { scale: 1.3, rotateY: 12, autoAlpha: 0, duration: 0.12 },
+            0.58,
+          )
+          .to(
+            boxEl,
+            {
+              autoAlpha: 1,
+              scale: 1,
+              clipPath: "inset(0% 0% 0% 0% round 0px)",
+              duration: 0.14,
+            },
+            0.64,
+          )
+          .to(boxEl, { scale: 1.14, duration: 0.08 }, 0.92);
+      }
+
+      // Deck 3: Studio Artist Portrait (#about) pinned editorial monograph stage
+      const aboutDeck = document.querySelector<HTMLElement>(
+        '[data-z-deck="about"]',
+      );
+      const aboutEl = aboutDeck?.querySelector<HTMLElement>("#about");
+      if (aboutDeck && aboutEl) {
+        gsap.set(aboutEl, {
+          scale: 0.52,
+          rotateY: 16,
+          transformPerspective: 1400,
+          autoAlpha: 1,
+        });
+        const aboutTl = gsap.timeline({
+          defaults: { ease: "none" },
+          scrollTrigger: {
+            trigger: aboutDeck,
+            start: "top top",
+            end: "bottom bottom",
+            scrub: 0.5,
+          },
+        });
+        aboutTl
+          .to(aboutEl, { scale: 1, rotateY: 0, duration: 0.34 }, 0)
+          .to(aboutEl, { scale: 1.24, rotateY: -12, duration: 0.28 }, 0.72);
+      }
+
+      // Tall scrollable / destination sections keep unique Z-depth arrival & exit
+      animateZone(
+        ".portfolio > .wrap",
+        { scale: 0.78, y: 48, clipPath: "inset(8% 6% 8% 6% round 32px)" },
+        { scale: 1.08, y: -24 },
+      );
+      animateZone(
+        ".services > .wrap",
+        { scale: 0.82, y: 50, rotateX: 9 },
+        { scale: 1.05, y: -20, rotateX: -6 },
+      );
+      animateZone(
+        ".booking-faq > .wrap",
+        { scale: 0.84, y: 36 },
+        { scale: 1.04, y: -16 },
+      );
+      animateZone(".contact > .wrap", {
+        scale: 0.8,
+        y: 44,
+        clipPath: "inset(6% 4% 6% 4% round 8px)",
+      });
+    } else {
+      // Fallback for narrow desktop / short viewports: non-pinned Z-axis approaches & exits
+      animateZone(
+        ".portfolio > .wrap",
+        { scale: 0.78, y: 48, clipPath: "inset(8% 6% 8% 6% round 32px)" },
+        { scale: 1.08, y: -24 },
+      );
+      animateZone(
+        ".filmstrip > .wrap",
+        { scale: 0.8, rotateX: 14, y: 44 },
+        { scale: 1.06, rotateX: -11, y: -20 },
+      );
+      animateZone(
+        ".film > .wrap",
+        { scale: 0.76, clipPath: "inset(16% 5% 16% 5% round 4px)" },
+        { scale: 1.1, y: -28 },
+      );
+      animateZone(
+        ".colour-grade > .wrap",
+        { scale: 0.8, rotateZ: -1.6, y: 42 },
+        { scale: 1.07, rotateZ: 1.4, y: -20 },
+      );
+      animateZone(
+        ".wedding-album > .wrap",
+        { scale: 0.78, rotateX: 16, y: 52 },
+        { scale: 1.06, rotateX: -9, y: -20 },
+      );
+      animateZone(
+        ".light-table-section > .wrap",
+        { scale: 0.76, rotateY: -6, y: 40 },
+        { scale: 1.07, rotateY: 5, y: -20 },
+      );
+      animateZone(
+        ".keepsake-section > .wrap",
+        { scale: 0.75, y: 46, clipPath: "inset(0% 10% 0% 10% round 6px)" },
+        { scale: 1.08, y: -24 },
+      );
+      animateZone(
+        ".about > .wrap",
+        { scale: 0.8, rotateY: 9, y: 40 },
+        { scale: 1.05, rotateY: -7, y: -18 },
+      );
+      animateZone(
+        ".services > .wrap",
+        { scale: 0.82, y: 50, rotateX: 9 },
+        { scale: 1.05, y: -20, rotateX: -6 },
+      );
+      animateZone(
+        ".booking-faq > .wrap",
+        { scale: 0.84, y: 36 },
+        { scale: 1.04, y: -16 },
+      );
+      animateZone(".contact > .wrap", {
+        scale: 0.8,
+        y: 44,
+        clipPath: "inset(6% 4% 6% 4% round 8px)",
+      });
+    }
 
     if (high) {
       gsap.utils.toArray<HTMLElement>("[data-parallax]").forEach((mediaEl) => {
@@ -688,6 +940,17 @@ export function enableMotion(high: boolean) {
 
   if (document.fonts?.ready) {
     void document.fonts.ready.then(() => ScrollTrigger.refresh());
+  }
+
+  if (useZDecks) {
+    ScrollTrigger.refresh();
+    if (location.hash) {
+      const deckY = resolveDeckScrollY(location.hash.slice(1));
+      if (deckY !== null) {
+        window.scrollTo(0, deckY);
+        ScrollTrigger.update();
+      }
+    }
   }
 
   // Subtle 3D magnetic tilt, magnetic buttons, and candlelight spotlight glow
@@ -781,6 +1044,7 @@ export function enableMotion(high: boolean) {
   }
 
   return () => {
+    document.documentElement.classList.remove("has-z-decks");
     revealObserver.disconnect();
     pendingReveals.clear();
     removeEventListener("hashchange", revealVisible);

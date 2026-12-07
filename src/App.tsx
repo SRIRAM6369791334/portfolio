@@ -415,96 +415,113 @@ export default function App() {
           <EditorialMarquee />
           <div className="world-zone world-zone--cinema">
             <Gallery />
-            <CinemaFilmstrip />
-            <FilmShowcase motion={quality !== "low"} />
-            <ColourGradeShowcase
-              onEnquire={(type) =>
-                setEnquiry({ type, count: enquiry.count + 1 })
-              }
-            />
+            <div className="z-deck z-deck--cinema" data-z-deck="cinema">
+              <div className="z-deck-viewport">
+                <CinemaFilmstrip />
+                <FilmShowcase motion={quality !== "low"} />
+                <ColourGradeShowcase
+                  onEnquire={(type) =>
+                    setEnquiry({ type, count: enquiry.count + 1 })
+                  }
+                />
+              </div>
+            </div>
           </div>
           <div className="world-zone world-zone--craft-desk">
-            <WeddingAlbum
-              interactive={quality !== "low"}
-              onEnquire={(type) =>
-                setEnquiry({ type, count: enquiry.count + 1 })
-              }
-            />
-            <DarkroomLightTable interactive={quality !== "low"} />
-            <KeepsakeBox
-              interactive={quality !== "low"}
-              onEnquire={(type) =>
-                setEnquiry({ type, count: enquiry.count + 1 })
-              }
-            />
+            <div className="z-deck z-deck--craft" data-z-deck="craft">
+              <div className="z-deck-viewport">
+                <WeddingAlbum
+                  interactive={quality !== "low"}
+                  onEnquire={(type) =>
+                    setEnquiry({ type, count: enquiry.count + 1 })
+                  }
+                />
+                <DarkroomLightTable interactive={quality !== "low"} />
+                <KeepsakeBox
+                  interactive={quality !== "low"}
+                  onEnquire={(type) =>
+                    setEnquiry({ type, count: enquiry.count + 1 })
+                  }
+                />
+              </div>
+            </div>
           </div>
           <div className="world-zone world-zone--studio">
-            <section id="about" className="about" aria-labelledby="about-title">
-              <div className="wrap about-grid">
-                <figure className="about-photo" data-reveal>
-                  <WhitePaintSplash
-                    variant="corner"
-                    className="paint-splash--about"
-                  />
-                  <div className="about-photo-inner">
-                    <img
-                      src={profile.image}
-                      alt={profile.alt}
-                      width="1080"
-                      height="1620"
-                      loading="lazy"
-                      decoding="async"
-                    />
-                  </div>
-                </figure>
-                <div className="about-copy" data-reveal>
-                  <p className="eyebrow">
-                    <Aperture size={14} aria-hidden="true" /> Behind the lens
-                  </p>
-                  <h2 id="about-title">
-                    Meet <em>Kaviarasu.</em>
-                  </h2>
-                  <p>{profile.intro}</p>
-                  <p className="about-philosophy">{profile.philosophy}</p>
-                  <dl className="about-ethos">
-                    {profile.ethos.map(([label, value]) => (
-                      <div key={label}>
-                        <dt>{label}</dt>
-                        <dd>{value}</dd>
+            <div className="z-deck z-deck--about" data-z-deck="about">
+              <div className="z-deck-viewport">
+                <section
+                  id="about"
+                  className="about"
+                  aria-labelledby="about-title"
+                >
+                  <div className="wrap about-grid">
+                    <figure className="about-photo" data-reveal>
+                      <WhitePaintSplash
+                        variant="corner"
+                        className="paint-splash--about"
+                      />
+                      <div className="about-photo-inner">
+                        <img
+                          src={profile.image}
+                          alt={profile.alt}
+                          width="1080"
+                          height="1620"
+                          loading="lazy"
+                          decoding="async"
+                        />
                       </div>
-                    ))}
-                  </dl>
-                  {(proof.weddings !== null ||
-                    proof.years !== null ||
-                    proof.places.length > 0) && (
-                    <dl className="proof-strip">
-                      {proof.weddings !== null && (
-                        <div>
-                          <dt>Weddings photographed</dt>
-                          <dd>{proof.weddings}</dd>
-                        </div>
+                    </figure>
+                    <div className="about-copy" data-reveal>
+                      <p className="eyebrow">
+                        <Aperture size={14} aria-hidden="true" /> Behind the
+                        lens
+                      </p>
+                      <h2 id="about-title">
+                        Meet <em>Kaviarasu.</em>
+                      </h2>
+                      <p>{profile.intro}</p>
+                      <p className="about-philosophy">{profile.philosophy}</p>
+                      <dl className="about-ethos">
+                        {profile.ethos.map(([label, value]) => (
+                          <div key={label}>
+                            <dt>{label}</dt>
+                            <dd>{value}</dd>
+                          </div>
+                        ))}
+                      </dl>
+                      {(proof.weddings !== null ||
+                        proof.years !== null ||
+                        proof.places.length > 0) && (
+                        <dl className="proof-strip">
+                          {proof.weddings !== null && (
+                            <div>
+                              <dt>Weddings photographed</dt>
+                              <dd>{proof.weddings}</dd>
+                            </div>
+                          )}
+                          {proof.years !== null && (
+                            <div>
+                              <dt>Years behind the camera</dt>
+                              <dd>{proof.years}</dd>
+                            </div>
+                          )}
+                          {proof.places.length > 0 && (
+                            <div>
+                              <dt>Where I work</dt>
+                              <dd>{proof.places.join(", ")}</dd>
+                            </div>
+                          )}
+                        </dl>
                       )}
-                      {proof.years !== null && (
-                        <div>
-                          <dt>Years behind the camera</dt>
-                          <dd>{proof.years}</dd>
-                        </div>
-                      )}
-                      {proof.places.length > 0 && (
-                        <div>
-                          <dt>Where I work</dt>
-                          <dd>{proof.places.join(", ")}</dd>
-                        </div>
-                      )}
-                    </dl>
-                  )}
 
-                  <a href="#contact" className="text-link">
-                    Let’s talk about your day
-                  </a>
-                </div>
+                      <a href="#contact" className="text-link">
+                        Let’s talk about your day
+                      </a>
+                    </div>
+                  </div>
+                </section>
               </div>
-            </section>
+            </div>
 
             <section
               id="services"
