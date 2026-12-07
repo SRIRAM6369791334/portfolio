@@ -21,10 +21,19 @@ export function enableMotion(high: boolean) {
           wheelMultiplier: 0.95,
         });
         const tick = (seconds: number) => lenis.raf(seconds * 1000);
+        const onHash = () => {
+          const id = location.hash.slice(1);
+          const target = id ? document.getElementById(id) : null;
+          if (!target) return;
+          lenis.scrollTo(target, { immediate: true, force: true });
+          ScrollTrigger.update();
+        };
+        addEventListener("hashchange", onHash);
         lenis.on("scroll", ScrollTrigger.update);
         gsap.ticker.lagSmoothing(0);
         gsap.ticker.add(tick);
         return () => {
+          removeEventListener("hashchange", onHash);
           gsap.ticker.remove(tick);
           lenis.destroy();
           gsap.ticker.lagSmoothing(500, 33);
@@ -190,9 +199,7 @@ export function enableMotion(high: boolean) {
             scrub: 0.4,
           },
         })
-        .to(".hero-inner", { yPercent: -14, duration: 1 }, 0)
-        .to(".hero-inner", { opacity: 0.14, duration: 0.55 }, 0.35)
-        .to(".hero-foot", { opacity: 0, y: 12, duration: 0.32 }, 0);
+        .to(".hero-inner", { yPercent: -14, duration: 1 }, 0);
     }
 
     // 2. Evening sequence diptych curtain reveals & counter-parallax
@@ -286,6 +293,35 @@ export function enableMotion(high: boolean) {
       );
     }
 
+    // 3b. Horizontal Scroll Cinema Filmstrip on desktop
+    const stripViewport = document.querySelector<HTMLElement>(
+      ".filmstrip-viewport",
+    );
+    const stripTrack =
+      stripViewport?.querySelector<HTMLElement>(".filmstrip-track");
+    if (
+      stripViewport &&
+      stripTrack &&
+      matchMedia("(min-width: 900px)").matches
+    ) {
+      gsap.fromTo(
+        stripTrack,
+        { x: 0 },
+        {
+          x: () =>
+            -Math.max(0, stripTrack.scrollWidth - stripViewport.clientWidth),
+          ease: "none",
+          scrollTrigger: {
+            trigger: ".filmstrip",
+            start: "top 82%",
+            end: "bottom 18%",
+            scrub: 0.65,
+            invalidateOnRefresh: true,
+          },
+        },
+      );
+    }
+
     // 4. Film screening room scale-in & ambient zoom
     const filmShell = document.querySelector(".film-stage-shell");
     if (filmShell) {
@@ -321,6 +357,23 @@ export function enableMotion(high: boolean) {
           },
         );
       }
+    }
+
+    // 4b. Colour grade comparison stage reveal
+    const gradeStage = document.querySelector(".grade-compare-stage");
+    if (gradeStage) {
+      gsap.from(gradeStage, {
+        y: 36,
+        scale: 0.97,
+        duration: 0.85,
+        ease: "power3.out",
+        clearProps: "transform",
+        scrollTrigger: {
+          trigger: gradeStage,
+          start: "top 88%",
+          once: true,
+        },
+      });
     }
 
     // 5. About portrait curtain reveal, parallax, and ethos stagger

@@ -34,6 +34,7 @@ export function FilmShowcase({ motion = true }: { motion?: boolean }) {
             ref={trigger}
             type="button"
             className="film-poster"
+            data-cursor="PLAY"
             onClick={() => setOpen(true)}
           >
             {film.source && motion ? (

@@ -7,6 +7,12 @@ import {
   ScanFace,
 } from "lucide-react";
 
+export const ASSET_VERSION = "v2";
+
+export function assetUrl(path: string) {
+  return `${path}?${ASSET_VERSION}`;
+}
+
 export const studio = {
   name: "Kaviarasu Photography",
   tagline: "Wedding & Lifestyle Photography",
@@ -34,7 +40,7 @@ export const hero = {
 };
 
 export const profile = {
-  image: "/images/about.webp",
+  image: assetUrl("/images/about.webp"),
   alt: "Kaviarasu holding a camera in natural studio light",
   intro:
     "I’m Kaviarasu, a Tamil wedding and lifestyle photographer drawn to the moments that happen in between. The quick glance, the unplanned laughter, the quiet after the ceremony.",
@@ -124,7 +130,7 @@ export const services = [
     focus:
       "The exchange of garlands, the hands that tie the knot, and the family watching from the front row.",
     text: "The rituals, portraits and spontaneous moments that make your day yours.",
-    image: "/images/ceremony.webp",
+    image: assetUrl("/images/ceremony.webp"),
     imageAlt: "Tamil bridal ceremony surrounded by flowers",
     deliverables: [
       "Full-day coverage",
@@ -138,7 +144,7 @@ export const services = [
     focus:
       "The sound of the vows, the pause before an embrace, and the movement between rituals.",
     text: "Wedding films that hold onto the movement, voices and atmosphere of the day.",
-    image: "/cinematic/scene04_reception_twilight_lit.webp",
+    image: assetUrl("/cinematic/scene04_reception_twilight_lit.webp"),
     imageAlt: "Families gather beneath lanterns in the twilight courtyard",
     deliverables: ["Feature film", "Teaser reel", "Ambient sound mix"],
     icon: Film,
@@ -148,7 +154,7 @@ export const services = [
     focus:
       "A walk together in familiar surroundings, with time for the light to change.",
     text: "Time together in a setting that feels like you, with room to slow down.",
-    image: "/images/prewedding.webp",
+    image: assetUrl("/images/prewedding.webp"),
     imageAlt: "Couple walking past sunlit heritage architecture",
     deliverables: [
       "Golden hour session",
@@ -162,7 +168,7 @@ export const services = [
     focus:
       "The arrival of your guests, the room filling, and the friends who stay until the end.",
     text: "Considered coverage of celebrations, gatherings and milestone occasions.",
-    image: "/images/events.webp",
+    image: assetUrl("/images/events.webp"),
     imageAlt: "Wedding guests laughing under warm chandeliers",
     deliverables: ["Candid coverage", "Family portraits", "Fast turnaround"],
     icon: Aperture,
@@ -172,7 +178,7 @@ export const services = [
     focus:
       "A glance across the room or a hand on a shoulder while everyone else watches the ceremony.",
     text: "Natural, observant photographs of the moments that unfold on their own.",
-    image: "/images/candid.webp",
+    image: assetUrl("/images/candid.webp"),
     imageAlt: "Couple leaning close beneath tropical foliage",
     deliverables: [
       "Unposed storytelling",
@@ -186,7 +192,7 @@ export const services = [
     focus:
       "The rhythm of a cut, the warmth of skin tones, and the space around a voice.",
     text: "An edit shaped around your story, with considered pacing, sound and colour.",
-    image: "/cinematic/scene02_muhurtham_wide_ceremony.webp",
+    image: assetUrl("/cinematic/scene02_muhurtham_wide_ceremony.webp"),
     imageAlt: "The sacred fire beneath a flower-draped wedding canopy",
     deliverables: ["Film colour grade", "Narrative pacing", "4K master"],
     icon: Clapperboard,
@@ -214,11 +220,82 @@ export function formatRupees(amount: number) {
 
 export const film = {
   title: "A day in golden light",
-  poster: "/images/studio-reel-poster.webp",
+  poster: assetUrl("/images/studio-reel-poster.webp"),
   source: "/images/studio-reel.mp4",
+  // Paste your YouTube/Vimeo 4K embed URL here (e.g. "https://www.youtube.com/embed/VIDEO_ID?autoplay=1")
   embed: "",
   description: "Studio showreel",
 };
+
+export const filmstripFrames = [
+  {
+    id: "ceremony",
+    code: "01A",
+    title: "A vow in gold",
+    tamil: "முகூர்த்தம்",
+    image: assetUrl("/images/ceremony.webp"),
+    alt: "Tamil bride and groom laughing beneath a carved stone temple mandapam",
+  },
+  {
+    id: "candid",
+    code: "02A",
+    title: "In between",
+    tamil: "சிரிப்பு",
+    image: assetUrl("/images/candid.webp"),
+    alt: "Couple sharing an unposed moment in a sunlit Chettinad courtyard",
+  },
+  {
+    id: "portrait",
+    code: "03A",
+    title: "The quiet before",
+    tamil: "அமைதி",
+    image: assetUrl("/images/portrait.webp"),
+    alt: "Bride in ivory silk and jasmine beside a carved wooden window",
+  },
+  {
+    id: "golden-hour",
+    code: "04A",
+    title: "Courtyard at dusk",
+    tamil: "பொன்மாலை",
+    image: assetUrl("/cinematic/scene03_ponmaalai_golden_hour.webp"),
+    alt: "Late sunlight across the courtyard and a brass bowl of blossoms",
+  },
+  {
+    id: "prewedding",
+    code: "05A",
+    title: "Afternoon for two",
+    tamil: "நடைபயணம்",
+    image: assetUrl("/images/prewedding.webp"),
+    alt: "Couple walking hand in hand past sunlit sandstone temple pillars",
+  },
+  {
+    id: "twilight",
+    code: "06A",
+    title: "Lanterns lit",
+    tamil: "இரவு",
+    image: assetUrl("/cinematic/scene04_reception_twilight_lit.webp"),
+    alt: "Families gathered beneath warm glowing lanterns at twilight",
+  },
+] as const;
+
+export const colourGradeFrames = [
+  {
+    id: "mandapam",
+    label: "Mandapam Muhurtham",
+    caption:
+      "Warm brass lamp highlights, deep maroon Kanjeevaram silk, and natural skin tones.",
+    image: assetUrl("/images/ceremony.webp"),
+    alt: "Tamil bride and groom during muhurtham ceremony",
+  },
+  {
+    id: "twilight",
+    label: "Twilight Courtyard",
+    caption:
+      "Luminous lantern glow balanced against rich obsidian twilight shadows.",
+    image: assetUrl("/cinematic/scene04_reception_twilight_lit.webp"),
+    alt: "Families gathered beneath lanterns at a twilight wedding reception",
+  },
+] as const;
 
 export const processSteps = [
   [

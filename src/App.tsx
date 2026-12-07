@@ -26,8 +26,11 @@ import {
   proof,
 } from "./content";
 import { Contact } from "./sections/Contact";
+import { CinemaCursor } from "./components/CinemaCursor";
 import { HeroAmbienceCanvas } from "./components/three/HeroAmbienceCanvas";
 import { BookingFaq } from "./sections/StudioNotes";
+import { CinemaFilmstrip } from "./sections/CinemaFilmstrip";
+import { ColourGradeShowcase } from "./sections/ColourGradeShowcase";
 import { FilmShowcase } from "./sections/FilmAlbum";
 import { Gallery } from "./sections/Gallery";
 
@@ -57,20 +60,12 @@ function Brand() {
 function getQuality(reduced: boolean): Quality {
   if (reduced || matchMedia("(prefers-reduced-motion: reduce)").matches)
     return "low";
-  const mobile = matchMedia("(pointer: coarse) and (max-width: 900px)").matches;
   const device = navigator as Navigator & {
-    deviceMemory?: number;
     connection?: { saveData?: boolean };
   };
-  if (
-    device.connection?.saveData ||
-    (mobile &&
-      (navigator.hardwareConcurrency <= 4 ||
-        (device.deviceMemory ?? Infinity) <= 2))
-  )
-    return "low";
+  if (device.connection?.saveData) return "low";
   return matchMedia("(hover: hover) and (pointer: fine) and (min-width: 900px)")
-    .matches && navigator.hardwareConcurrency >= 6
+    .matches
     ? "high"
     : "medium";
 }
@@ -232,6 +227,7 @@ export default function App() {
       {createPortal(
         <>
           <div className="scroll-progress" aria-hidden="true" />
+          <CinemaCursor active={quality === "high"} />
           <a className="skip" href="#main">
             Skip to content
           </a>
@@ -404,7 +400,11 @@ export default function App() {
         <>
           <CinematicStory simplePlayback={quality === "low" && !reduced} />
           <Gallery />
+          <CinemaFilmstrip />
           <FilmShowcase motion={quality !== "low"} />
+          <ColourGradeShowcase
+            onEnquire={(type) => setEnquiry({ type, count: enquiry.count + 1 })}
+          />
           <section id="about" className="about" aria-labelledby="about-title">
             <div className="wrap about-grid">
               <figure className="about-photo" data-reveal>

@@ -2,6 +2,7 @@ import "photoswipe/style.css";
 import { useEffect, useRef, useState } from "react";
 import { Images } from "lucide-react";
 import {
+  ASSET_VERSION,
   categories,
   photographs,
   weddingEdit,
@@ -68,7 +69,7 @@ export function Gallery() {
         dataSource: visible.map((photo, photoIndex) => ({
           element: photoIndex === index ? trigger : undefined,
           thumbCropped: true,
-          src: `/images/${photo.id}.webp`,
+          src: `/images/${photo.id}.webp?${ASSET_VERSION}`,
           width: photo.width,
           height: photo.height,
           alt: photo.alt,
@@ -160,6 +161,7 @@ export function Gallery() {
                 type="button"
                 className="archive-frame"
                 data-tilt-card
+                data-cursor="VIEW"
                 aria-label={`View ${photo.title}`}
                 aria-disabled={opening}
                 onClick={(event) => void open(index, event.currentTarget)}
@@ -168,13 +170,13 @@ export function Gallery() {
                   <img
                     src={
                       photo.portrait
-                        ? `/images/${photo.id}.webp`
-                        : `/images/${photo.id}-small.webp`
+                        ? `/images/${photo.id}.webp?${ASSET_VERSION}`
+                        : `/images/${photo.id}-small.webp?${ASSET_VERSION}`
                     }
                     srcSet={
                       photo.portrait
                         ? undefined
-                        : `/images/${photo.id}-small.webp 768w, /images/${photo.id}.webp ${photo.width}w`
+                        : `/images/${photo.id}-small.webp?${ASSET_VERSION} 768w, /images/${photo.id}.webp?${ASSET_VERSION} ${photo.width}w`
                     }
                     sizes="(max-width: 760px) 92vw, (max-width: 960px) 46vw, 40vw"
                     width={photo.width}
