@@ -1,7 +1,70 @@
 import { useEffect, useRef, useState } from "react";
-import { BookOpen, ChevronLeft, ChevronRight } from "lucide-react";
+import {
+  BookOpen,
+  ChevronLeft,
+  ChevronRight,
+  Volume2,
+  VolumeX,
+} from "lucide-react";
 import type { PageFlip } from "page-flip";
-import { albumSpreads, type AlbumSpread } from "../content";
+import {
+  albumFabrics,
+  albumSpreads,
+  type AlbumFabricId,
+  type AlbumSpread,
+} from "../content";
+
+type WindowWithAudio = Window & {
+  AudioContext?: typeof AudioContext;
+  webkitAudioContext?: typeof AudioContext;
+};
+
+function playPageTurnSound(ctxRef: { current: AudioContext | null }) {
+  try {
+    const win = window as WindowWithAudio;
+    const Ctor = win.AudioContext ?? win.webkitAudioContext;
+    if (!Ctor) return;
+    if (!ctxRef.current) {
+      ctxRef.current = new Ctor();
+    }
+    const ctx = ctxRef.current;
+    if (ctx.state === "suspended") {
+      void ctx.resume();
+    }
+    const duration = 0.14;
+    const sampleCount = Math.floor(ctx.sampleRate * duration);
+    const buffer = ctx.createBuffer(1, sampleCount, ctx.sampleRate);
+    const channel = buffer.getChannelData(0);
+    for (let i = 0; i < sampleCount; i++) {
+      const env = Math.sin((i / sampleCount) * Math.PI);
+      channel[i] = (Math.random() * 2 - 1) * env;
+    }
+    const source = ctx.createBufferSource();
+    source.buffer = buffer;
+
+    const filter = ctx.createBiquadFilter();
+    filter.type = "bandpass";
+    filter.Q.setValueAtTime(1.6, ctx.currentTime);
+    filter.frequency.setValueAtTime(1500, ctx.currentTime);
+    filter.frequency.exponentialRampToValueAtTime(
+      460,
+      ctx.currentTime + duration,
+    );
+
+    const gain = ctx.createGain();
+    gain.gain.setValueAtTime(0.001, ctx.currentTime);
+    gain.gain.linearRampToValueAtTime(0.09, ctx.currentTime + 0.025);
+    gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + duration);
+
+    source.connect(filter);
+    filter.connect(gain);
+    gain.connect(ctx.destination);
+    source.start();
+    source.stop(ctx.currentTime + duration);
+  } catch {
+    // Ignore audio context restrictions
+  }
+}
 
 function buildAlbumPageNode(spread: AlbumSpread) {
   const page = document.createElement("article");
@@ -66,7 +129,22 @@ export function WeddingAlbum({
 }) {
   const stageRef = useRef<HTMLDivElement>(null);
   const flipRef = useRef<PageFlip | null>(null);
+  const audioCtxRef = useRef<AudioContext | null>(null);
+  const pageSoundRef = useRef(true);
   const [page, setPage] = useState(0);
+  const [fabric, setFabric] = useState<AlbumFabricId>("obsidian");
+  const [pageSound, setPageSound] = useState(true);
+
+  useEffect(() => {
+    pageSoundRef.current = pageSound;
+  }, [pageSound]);
+
+  useEffect(() => {
+    return () => {
+      void audioCtxRef.current?.close().catch(() => {});
+      audioCtxRef.current = null;
+    };
+  }, []);
 
   useEffect(() => {
     const container = stageRef.current;
@@ -106,6 +184,9 @@ export function WeddingAlbum({
           if (typeof event.data === "number") {
             setPage(event.data);
           }
+          if (pageSoundRef.current) {
+            playPageTurnSound(audioCtxRef);
+          }
         });
         instance = flip;
         flipRef.current = flip;
@@ -131,6 +212,7 @@ export function WeddingAlbum({
     if (interactive && flipRef.current) {
       flipRef.current.flipPrev("top");
     } else {
+      if (pageSound) playPageTurnSound(audioCtxRef);
       setPage((current) => Math.max(0, current - 1));
     }
   }
@@ -139,11 +221,14 @@ export function WeddingAlbum({
     if (interactive && flipRef.current) {
       flipRef.current.flipNext("top");
     } else {
+      if (pageSound) playPageTurnSound(audioCtxRef);
       setPage((current) => Math.min(albumSpreads.length - 1, current + 1));
     }
   }
 
   const currentSpread = albumSpreads[page] ?? albumSpreads[0];
+  const activeFabric =
+    albumFabrics.find((item) => item.id === fabric) ?? albumFabrics[0];
 
   return (
     <section id="album" className="wedding-album" aria-labelledby="album-title">
@@ -164,7 +249,52 @@ export function WeddingAlbum({
         </div>
 
         <div className="album-stage-wrap" data-reveal>
-          <div ref={stageRef} className="album-stage" data-cursor="DRAG">
+          <div className="album-toolbar">
+            <div
+              className="album-swatches"
+              role="group"
+              aria-label="Album cover material"
+            >
+              {albumFabrics.map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  className="album-swatch"
+                  aria-pressed={fabric === item.id}
+                  onClick={() => setFabric(item.id)}
+                >
+                  <span
+                    className="album-swatch-dot"
+                    style={{ backgroundColor: item.swatch }}
+                    aria-hidden="true"
+                  />
+                  <span>{item.label}</span>
+                </button>
+              ))}
+            </div>
+            <button
+              type="button"
+              className="album-sound-btn"
+              aria-pressed={pageSound}
+              onClick={() => setPageSound((on) => !on)}
+            >
+              {pageSound ? (
+                <Volume2 size={15} aria-hidden="true" />
+              ) : (
+                <VolumeX size={15} aria-hidden="true" />
+              )}
+              <span>{pageSound ? "Page sound: On" : "Page sound: Off"}</span>
+            </button>
+          </div>
+          <p className="album-fabric-note" aria-live="polite">
+            <span lang="ta">{activeFabric.tamil}</span> · {activeFabric.note}
+          </p>
+          <div
+            ref={stageRef}
+            className="album-stage"
+            data-fabric={fabric}
+            data-cursor="DRAG"
+          >
             {!interactive && (
               <article
                 className={`album-fallback-card album-page--${currentSpread.kind}`}

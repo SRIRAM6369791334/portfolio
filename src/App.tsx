@@ -33,9 +33,11 @@ import { HeroAmbienceCanvas } from "./components/three/HeroAmbienceCanvas";
 import { BookingFaq } from "./sections/StudioNotes";
 import { CinemaFilmstrip } from "./sections/CinemaFilmstrip";
 import { ColourGradeShowcase } from "./sections/ColourGradeShowcase";
+import { DarkroomLightTable } from "./sections/DarkroomLightTable";
 import { EditorialMarquee } from "./sections/EditorialMarquee";
 import { FilmShowcase } from "./sections/FilmAlbum";
 import { Gallery } from "./sections/Gallery";
+import { KeepsakeBox } from "./sections/KeepsakeBox";
 import { WeddingAlbum } from "./sections/WeddingAlbum";
 
 type Quality = "high" | "medium" | "low";
@@ -418,6 +420,7 @@ export default function App() {
             interactive={quality !== "low"}
             onEnquire={(type) => setEnquiry({ type, count: enquiry.count + 1 })}
           />
+          <DarkroomLightTable interactive={quality !== "low"} />
           <section id="about" className="about" aria-labelledby="about-title">
             <div className="wrap about-grid">
               <figure className="about-photo" data-reveal>
@@ -612,6 +615,10 @@ export default function App() {
             </div>
           </section>
 
+          <KeepsakeBox
+            interactive={quality !== "low"}
+            onEnquire={(type) => setEnquiry({ type, count: enquiry.count + 1 })}
+          />
           <BookingFaq />
           <Contact selection={enquiry} />
         </>,

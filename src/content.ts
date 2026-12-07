@@ -424,6 +424,218 @@ export const albumSpreads: readonly AlbumSpread[] = [
   },
 ];
 
+export type AlbumFabricId = "obsidian" | "maroon" | "ivory";
+
+export type AlbumFabric = {
+  readonly id: AlbumFabricId;
+  readonly label: string;
+  readonly tamil: string;
+  readonly swatch: string;
+  readonly note: string;
+};
+
+export const albumFabrics: readonly AlbumFabric[] = [
+  {
+    id: "obsidian",
+    label: "Obsidian Velvet",
+    tamil: "கருங்கல் வெல்வெட்",
+    swatch: "#1c1613",
+    note: "Deep velvet cover with 24k gold foil embossing.",
+  },
+  {
+    id: "maroon",
+    label: "Kanchipuram Maroon",
+    tamil: "காஞ்சிபுரம் மெரூன்",
+    swatch: "#53161d",
+    note: "Temple-silk maroon suede with antique brass crest.",
+  },
+  {
+    id: "ivory",
+    label: "Ivory Raw Silk",
+    tamil: "வெண்பட்டு லினன்",
+    swatch: "#e8dfd1",
+    note: "Handloom raw silk linen with debossed bronze foil.",
+  },
+];
+
+export type LightTablePrint = {
+  readonly id: string;
+  readonly printNo: string;
+  readonly title: string;
+  readonly tamil: string;
+  readonly image: string;
+  readonly alt: string;
+  readonly location: string;
+  readonly time: string;
+  readonly exif: string;
+  readonly note: string;
+  readonly scatter: {
+    readonly x: number;
+    readonly y: number;
+    readonly rotate: number;
+  };
+};
+
+export const lightTablePrints: readonly LightTablePrint[] = [
+  {
+    id: "ceremony",
+    printNo: "01",
+    title: "The Sacred Knot",
+    tamil: "திருமாங்கல்யம்",
+    image: assetUrl("/images/ceremony-small.webp"),
+    alt: "Tamil bride and groom during muhurtham ceremony",
+    location: "Madurai Mandapam",
+    time: "6:18 AM · Muhurtham",
+    exif: "85mm f/1.4 · 1/500s · ISO 640",
+    note: "Stepped beside the brass kuthuvilakku so morning incense caught the gold zari without using flash.",
+    scatter: { x: 5, y: 8, rotate: -5.5 },
+  },
+  {
+    id: "candid",
+    printNo: "02",
+    title: "Courtyard Laughter",
+    tamil: "சிரிப்பு",
+    image: assetUrl("/images/candid-small.webp"),
+    alt: "Couple laughing beneath banana leaves and teakwood pillars",
+    location: "Karaikudi Chettinad",
+    time: "9:40 AM · Courtyard",
+    exif: "35mm f/1.8 · 1/1000s · ISO 200",
+    note: "Caught mid-laugh beneath banana leaves and teakwood pillars moments after the garland exchange.",
+    scatter: { x: 35, y: 5, rotate: 3.5 },
+  },
+  {
+    id: "portrait",
+    printNo: "03",
+    title: "Before the Bells",
+    tamil: "அமைதி",
+    image: assetUrl("/images/portrait-small.webp"),
+    alt: "Tamil bride seated peacefully beside a carved courtyard window",
+    location: "Coimbatore Heritage Home",
+    time: "5:42 AM · Dawn Window",
+    exif: "50mm f/1.2 · 1/320s · ISO 400",
+    note: "Natural morning light through a carved wooden shutter — no strobes, keeping the quiet calm intact.",
+    scatter: { x: 64, y: 10, rotate: -3 },
+  },
+  {
+    id: "dusk",
+    printNo: "04",
+    title: "Ponmaalai Glow",
+    tamil: "பொன்மாலை",
+    image: assetUrl("/cinematic/scene03_ponmaalai_golden_hour.webp"),
+    alt: "Late sunlight across the courtyard and a brass bowl of blossoms",
+    location: "Pollachi Courtyard",
+    time: "5:24 PM · Golden Hour",
+    exif: "50mm f/1.4 · 1/800s · ISO 160",
+    note: "Fifteen minutes of low amber sunlight skimming across brass urulis and fresh jasmine petals.",
+    scatter: { x: 11, y: 45, rotate: 4.5 },
+  },
+  {
+    id: "prewedding",
+    printNo: "05",
+    title: "Temple Colonnade",
+    tamil: "நடைபயணம்",
+    image: assetUrl("/images/prewedding-small.webp"),
+    alt: "Couple walking hand in hand past sunlit sandstone pillars",
+    location: "Thanjavur Stone Walk",
+    time: "4:50 PM · Late Sun",
+    exif: "85mm f/1.8 · 1/1250s · ISO 200",
+    note: "Asked them to walk and talk unhurriedly while framing them through sunlit sandstone pillars.",
+    scatter: { x: 40, y: 47, rotate: -4 },
+  },
+  {
+    id: "twilight",
+    printNo: "06",
+    title: "Under the Lanterns",
+    tamil: "இரவு",
+    image: assetUrl("/cinematic/scene04_reception_twilight_lit.webp"),
+    alt: "Families gathered beneath glowing lanterns at twilight reception",
+    location: "Chennai Lawn Reception",
+    time: "8:35 PM · Twilight",
+    exif: "35mm f/1.4 · 1/200s · ISO 1600",
+    note: "Balanced the exposure for warm hanging lanterns so the whole family glows against twilight.",
+    scatter: { x: 68, y: 43, rotate: 3 },
+  },
+];
+
+export type KeepsakeItem = {
+  readonly id: string;
+  readonly label: string;
+  readonly tamil: string;
+  readonly badge: string;
+  readonly image: string;
+  readonly alt: string;
+  readonly description: string;
+  readonly specs: readonly string[];
+  readonly serviceName: string;
+};
+
+export const keepsakeItems: readonly KeepsakeItem[] = [
+  {
+    id: "heirloom-album",
+    label: "Linen Heirloom Album",
+    tamil: "திருமண ஆல்பம்",
+    badge: "40 Flush-Mount Spreads",
+    image: assetUrl("/images/ceremony-small.webp"),
+    alt: "Handcrafted wedding album spread from a Tamil ceremony",
+    description:
+      "Hand-bound lay-flat spreads colour-calibrated to your wedding film, built to stay vivid for decades.",
+    specs: [
+      "12×12 in archival cotton rag lay-flat pages",
+      "Choice of Obsidian Velvet, Maroon Suede, or Ivory Silk",
+      "24k gold foil embossed couple monogram",
+    ],
+    serviceName: "Wedding Photography",
+  },
+  {
+    id: "crystal-usb",
+    label: "Brass & Crystal USB",
+    tamil: "கிரிஸ்டல் USB",
+    badge: "4K Film + Full-Res Stills",
+    image: assetUrl("/cinematic/scene04_reception_twilight_lit.webp"),
+    alt: "Warm twilight reception frame from a 4K Tamil wedding film",
+    description:
+      "Weighted brass-and-crystal keepsake drive carrying every full-resolution photograph and mastered 4K film.",
+    specs: [
+      "Laser-engraved couple names and wedding date",
+      "Mastered 4K highlight film and full ceremony edit",
+      "Uncompressed print-ready photograph archive",
+    ],
+    serviceName: "Wedding Films & Cinematography",
+  },
+  {
+    id: "fine-art-prints",
+    label: "Deckle-Edge Art Prints",
+    tamil: "கலை அச்சுப் படங்கள்",
+    badge: "20 Museum Prints",
+    image: assetUrl("/images/portrait-small.webp"),
+    alt: "Bridal fine-art portrait ready for archival printing",
+    description:
+      "Twenty tactile fine-art prints tied in raw silk twine — ready for framing or gifting to parents and elders.",
+    specs: [
+      "310gsm archival matte cotton paper",
+      "Hand-torn deckle edges with brass display clip",
+      "Curated hero portraits and ritual frames",
+    ],
+    serviceName: "Candid & Editorial Portraits",
+  },
+  {
+    id: "gallery-pass",
+    label: "Private Family Gallery Card",
+    tamil: "குடும்ப ஆன்லைன் கேலரி",
+    badge: "10-Year Cloud Archive",
+    image: assetUrl("/images/candid-small.webp"),
+    alt: "Candid couple moment shared in the private online family gallery",
+    description:
+      "A gold-foil keepsake card with your private gallery QR and PIN so family anywhere in the world can revisit the day.",
+    specs: [
+      "PIN-protected private family sharing link",
+      "Instant mobile and full-resolution downloads",
+      "Organised by chapter from Haldi to Reception",
+    ],
+    serviceName: "Wedding Photography",
+  },
+];
+
 export const album: { name: string; quote: string; image: string }[] = [];
 
 export const dateCheckMessage =
