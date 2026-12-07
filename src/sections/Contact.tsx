@@ -110,22 +110,27 @@ export function Contact({
             personally with availability and an itemised quote.
           </p>
           <div className="contact-links">
-            <a href={whatsapp()} target="_blank" rel="noreferrer">
+            <a
+              href={whatsapp()}
+              target="_blank"
+              rel="noreferrer"
+              data-spotlight
+            >
               <MessageCircle size={17} aria-hidden="true" />
               <span>Enquire on WhatsApp</span>
             </a>
-            <a href={`mailto:${studio.email}`}>
+            <a href={`mailto:${studio.email}`} data-spotlight>
               <Mail size={17} aria-hidden="true" />
               <span>{studio.email}</span>
             </a>
-            <a href={`tel:${studio.phone}`}>
+            <a href={`tel:${studio.phone}`} data-spotlight>
               <Phone size={17} aria-hidden="true" />
               <span>{studio.phoneLabel}</span>
             </a>
           </div>
         </div>
 
-        <div className="enquiry-bezel">
+        <div className="enquiry-bezel" data-spotlight>
           <form
             className="enquiry"
             onSubmit={handleSubmit(send)}
@@ -218,6 +223,7 @@ export function Contact({
               <button
                 type="submit"
                 className="button button-gold"
+                data-magnetic
                 disabled={isSubmitting}
               >
                 {isSubmitting ? "Preparing…" : "Prepare enquiry"}

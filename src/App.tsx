@@ -26,13 +26,17 @@ import {
   proof,
 } from "./content";
 import { Contact } from "./sections/Contact";
+import { AmbientSoundPlayer } from "./components/AmbientSoundPlayer";
 import { CinemaCursor } from "./components/CinemaCursor";
+import { CinemaPreloader } from "./components/CinemaPreloader";
 import { HeroAmbienceCanvas } from "./components/three/HeroAmbienceCanvas";
 import { BookingFaq } from "./sections/StudioNotes";
 import { CinemaFilmstrip } from "./sections/CinemaFilmstrip";
 import { ColourGradeShowcase } from "./sections/ColourGradeShowcase";
+import { EditorialMarquee } from "./sections/EditorialMarquee";
 import { FilmShowcase } from "./sections/FilmAlbum";
 import { Gallery } from "./sections/Gallery";
+import { WeddingAlbum } from "./sections/WeddingAlbum";
 
 type Quality = "high" | "medium" | "low";
 
@@ -227,6 +231,7 @@ export default function App() {
       {createPortal(
         <>
           <div className="scroll-progress" aria-hidden="true" />
+          <CinemaPreloader active={quality !== "low"} />
           <CinemaCursor active={quality === "high"} />
           <a className="skip" href="#main">
             Skip to content
@@ -281,20 +286,23 @@ export default function App() {
                   Book Your Date
                 </a>
               </nav>
-              <a href="#contact" className="button nav-cta">
-                Book Your Date
-              </a>
-              <button
-                ref={menuButton}
-                type="button"
-                className="menu-toggle"
-                aria-label={menuOpen ? "Close menu" : "Open menu"}
-                aria-expanded={menuOpen}
-                aria-controls="navigation"
-                onClick={() => setMenuOpen(!menuOpen)}
-              >
-                {menuOpen ? <X size={20} /> : <Menu size={20} />}
-              </button>
+              <div className="nav-actions">
+                <AmbientSoundPlayer />
+                <a href="#contact" className="button nav-cta" data-magnetic>
+                  Book Your Date
+                </a>
+                <button
+                  ref={menuButton}
+                  type="button"
+                  className="menu-toggle"
+                  aria-label={menuOpen ? "Close menu" : "Open menu"}
+                  aria-expanded={menuOpen}
+                  aria-controls="navigation"
+                  onClick={() => setMenuOpen(!menuOpen)}
+                >
+                  {menuOpen ? <X size={20} /> : <Menu size={20} />}
+                </button>
+              </div>
             </div>
           </header>
           <nav className="scroll-rail" aria-label="Chapter progress">
@@ -399,10 +407,15 @@ export default function App() {
       {createPortal(
         <>
           <CinematicStory simplePlayback={quality === "low" && !reduced} />
+          <EditorialMarquee />
           <Gallery />
           <CinemaFilmstrip />
           <FilmShowcase motion={quality !== "low"} />
           <ColourGradeShowcase
+            onEnquire={(type) => setEnquiry({ type, count: enquiry.count + 1 })}
+          />
+          <WeddingAlbum
+            interactive={quality !== "low"}
             onEnquire={(type) => setEnquiry({ type, count: enquiry.count + 1 })}
           />
           <section id="about" className="about" aria-labelledby="about-title">
@@ -500,7 +513,7 @@ export default function App() {
               </div>
 
               <div className="services-split">
-                <figure className="service-preview" data-reveal>
+                <figure className="service-preview" data-reveal data-spotlight>
                   <div
                     className="service-preview-stage"
                     key={currentService.name}
@@ -538,6 +551,7 @@ export default function App() {
                         activeService === index ? "is-active" : undefined
                       }
                       data-reveal
+                      data-spotlight
                     >
                       <span className="service-index" aria-hidden="true">
                         {String(index + 1).padStart(2, "0")}

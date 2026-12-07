@@ -528,6 +528,28 @@ export function enableMotion(high: boolean) {
       });
     }
 
+    // 8. Kinetic masked headline reveals for below-the-fold sections
+    const headings = gsap.utils.toArray<HTMLElement>("section:not(#home) h2");
+    headings.forEach((heading) => {
+      if (heading.getBoundingClientRect().top < innerHeight + 40) return;
+      gsap.fromTo(
+        heading,
+        { clipPath: "inset(0 0 100% 0)", y: 34 },
+        {
+          clipPath: "inset(0 0 0% 0)",
+          y: 0,
+          duration: 0.9,
+          ease: "power4.out",
+          clearProps: "clipPath,transform",
+          scrollTrigger: {
+            trigger: heading,
+            start: "top 90%",
+            once: true,
+          },
+        },
+      );
+    });
+
     if (high) {
       gsap.utils.toArray<HTMLElement>("[data-parallax]").forEach((mediaEl) => {
         gsap.fromTo(
@@ -552,13 +574,19 @@ export function enableMotion(high: boolean) {
     void document.fonts.ready.then(() => ScrollTrigger.refresh());
   }
 
-  // Subtle 3D magnetic tilt for curated photo cards on desktop fine pointers
+  // Subtle 3D magnetic tilt, magnetic buttons, and candlelight spotlight glow
   const pointerEffects = matchMedia(
     "(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)",
   ).matches;
 
   const tiltCards = [
     ...document.querySelectorAll<HTMLElement>("[data-tilt-card]"),
+  ];
+  const magneticButtons = [
+    ...document.querySelectorAll<HTMLElement>("[data-magnetic]"),
+  ];
+  const spotlightCards = [
+    ...document.querySelectorAll<HTMLElement>("[data-spotlight]"),
   ];
 
   function onTiltMove(event: PointerEvent) {
@@ -584,10 +612,55 @@ export function enableMotion(high: boolean) {
     card.style.setProperty("--ry", "0deg");
   }
 
+  const magneticCleanups: (() => void)[] = [];
+  function onSpotlightMove(event: PointerEvent) {
+    if (
+      event.pointerType !== "mouse" ||
+      !(event.currentTarget instanceof HTMLElement)
+    )
+      return;
+    const el = event.currentTarget;
+    const rect = el.getBoundingClientRect();
+    el.style.setProperty("--mx", `${(event.clientX - rect.left).toFixed(1)}px`);
+    el.style.setProperty("--my", `${(event.clientY - rect.top).toFixed(1)}px`);
+  }
+
   if (pointerEffects) {
     tiltCards.forEach((card) => {
       card.addEventListener("pointermove", onTiltMove);
       card.addEventListener("pointerleave", onTiltLeave);
+    });
+    magneticButtons.forEach((btn) => {
+      const moveX = gsap.quickTo(btn, "x", {
+        duration: 0.35,
+        ease: "power3.out",
+      });
+      const moveY = gsap.quickTo(btn, "y", {
+        duration: 0.35,
+        ease: "power3.out",
+      });
+      const onMove = (event: PointerEvent) => {
+        if (event.pointerType !== "mouse") return;
+        const rect = btn.getBoundingClientRect();
+        const dx = (event.clientX - (rect.left + rect.width / 2)) * 0.22;
+        const dy = (event.clientY - (rect.top + rect.height / 2)) * 0.28;
+        moveX(Math.max(-9, Math.min(9, dx)));
+        moveY(Math.max(-7, Math.min(7, dy)));
+      };
+      const onLeave = () => {
+        moveX(0);
+        moveY(0);
+      };
+      btn.addEventListener("pointermove", onMove);
+      btn.addEventListener("pointerleave", onLeave);
+      magneticCleanups.push(() => {
+        btn.removeEventListener("pointermove", onMove);
+        btn.removeEventListener("pointerleave", onLeave);
+        gsap.set(btn, { clearProps: "x,y" });
+      });
+    });
+    spotlightCards.forEach((card) => {
+      card.addEventListener("pointermove", onSpotlightMove);
     });
   }
 
@@ -605,6 +678,12 @@ export function enableMotion(high: boolean) {
       card.removeEventListener("pointerleave", onTiltLeave);
       card.style.removeProperty("--rx");
       card.style.removeProperty("--ry");
+    });
+    magneticCleanups.forEach((clean) => clean());
+    spotlightCards.forEach((card) => {
+      card.removeEventListener("pointermove", onSpotlightMove);
+      card.style.removeProperty("--mx");
+      card.style.removeProperty("--my");
     });
   };
 }

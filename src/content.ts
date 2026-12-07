@@ -320,6 +320,110 @@ export const processSteps = [
   ],
 ] as const;
 
+export const marqueeItems = [
+  "முகூர்த்தம்",
+  "Candid Storytelling",
+  "4K Wedding Cinema",
+  "பொன்மாலை",
+  "Heirloom Albums",
+  "Tamil Weddings",
+  "Natural Light",
+  "கவியரசு",
+] as const;
+
+export type AlbumSpread = {
+  readonly id: string;
+  readonly kind: "cover" | "photo" | "back";
+  readonly pageNo: string;
+  readonly tamil: string;
+  readonly title: string;
+  readonly caption: string;
+  readonly image?: string;
+  readonly alt?: string;
+};
+
+export const albumSpreads: readonly AlbumSpread[] = [
+  {
+    id: "album-cover",
+    kind: "cover",
+    pageNo: "01",
+    tamil: "திருமண நினைவுகள்",
+    title: "Kaviarasu Heirloom",
+    caption:
+      "Handcrafted flush-mount wedding albums printed on archival cotton rag.",
+  },
+  {
+    id: "album-ceremony",
+    kind: "photo",
+    pageNo: "02",
+    tamil: "முகூர்த்தம்",
+    title: "A vow in gold",
+    caption:
+      "Warm brass lamps and shared laughter beneath the carved mandapam.",
+    image: assetUrl("/images/ceremony-small.webp"),
+    alt: "Tamil bride and groom during muhurtham ceremony",
+  },
+  {
+    id: "album-candid",
+    kind: "photo",
+    pageNo: "03",
+    tamil: "சிரிப்பு",
+    title: "In between",
+    caption: "The unscripted glance in a sunlit Chettinad courtyard.",
+    image: assetUrl("/images/candid-small.webp"),
+    alt: "Couple laughing beneath banana leaves and teakwood pillars",
+  },
+  {
+    id: "album-portrait",
+    kind: "photo",
+    pageNo: "04",
+    tamil: "அமைதி",
+    title: "The quiet before",
+    caption: "Ivory silk, temple gold, and morning stillness by the window.",
+    image: assetUrl("/images/portrait-small.webp"),
+    alt: "Tamil bride seated peacefully beside a carved courtyard window",
+  },
+  {
+    id: "album-dusk",
+    kind: "photo",
+    pageNo: "05",
+    tamil: "பொன்மாலை",
+    title: "Courtyard at dusk",
+    caption: "Late golden light crossing brass vessels and jasmine petals.",
+    image: assetUrl("/cinematic/scene03_ponmaalai_golden_hour.webp"),
+    alt: "Late sunlight across the courtyard and a brass bowl of blossoms",
+  },
+  {
+    id: "album-prewedding",
+    kind: "photo",
+    pageNo: "06",
+    tamil: "நடைபயணம்",
+    title: "Afternoon for two",
+    caption: "Unhurried footsteps past sandstone temple colonnades.",
+    image: assetUrl("/images/prewedding-small.webp"),
+    alt: "Couple walking hand in hand past sunlit sandstone pillars",
+  },
+  {
+    id: "album-twilight",
+    kind: "photo",
+    pageNo: "07",
+    tamil: "இரவு",
+    title: "Lanterns lit",
+    caption: "Families gathered beneath warm twilight lanterns at dusk.",
+    image: assetUrl("/cinematic/scene04_reception_twilight_lit.webp"),
+    alt: "Families gathered beneath glowing lanterns at twilight reception",
+  },
+  {
+    id: "album-back",
+    kind: "back",
+    pageNo: "08",
+    tamil: "அன்புடன்",
+    title: "Made to be held.",
+    caption:
+      "Every wedding quote includes bespoke album design and archival print guidance.",
+  },
+];
+
 export const album: { name: string; quote: string; image: string }[] = [];
 
 export const dateCheckMessage =
