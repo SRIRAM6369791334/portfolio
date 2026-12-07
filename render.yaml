@@ -3,6 +3,6 @@ services:
     name: kaviarasu-photography
     runtime: static
     branch: main
-    autoDeployTrigger: "off"
+    autoDeployTrigger: "commit"
     buildCommand: npm ci --include=dev && npm run build
     staticPublishPath: ./dist
